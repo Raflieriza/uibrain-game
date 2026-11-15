@@ -1,0 +1,15 @@
+{% load django_vite %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UIBrain</title>
+    {% vite_react_refresh %}
+    {% vite_hmr_client %}
+    {% vite_asset 'js/main.tsx' %}
+</head>
+<body>
+    {% block inertia %}{% endblock %}
+</body>
+</html>
