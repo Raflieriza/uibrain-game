@@ -1,15 +1,28 @@
 {% load django_vite %}
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>UIBrain</title>
-    {% vite_react_refresh %}
-    {% vite_hmr_client %}
-    {% vite_asset 'js/main.tsx' %}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UIBrain - Game Memori Kampus UIB</title>
+
+  <!-- Preload hero mascot image for fast first paint -->
+  <link rel="preload" as="image" href="/images/ui/mascot.png" />
+
+  <!-- Google Fonts with graceful offline system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Press+Start+2P&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+
+  {% vite_hmr_client %}
+  {% vite_react_refresh %}
+  {% vite_asset 'src/main.tsx' %}
+  {% block inertia_head %}{% endblock inertia_head %}
 </head>
-<body>
-    {% block inertia %}{% endblock %}
+<body class="bg-[#130b2e] text-[#f8f7fc] antialiased overflow-x-hidden">
+  {% block inertia %}{% endblock inertia %}
 </body>
 </html>

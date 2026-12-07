@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+/* ========================================================================= */
+/* TAILWIND V4 CUSTOM 3D UTILITIES (GPU-Accelerated CSS 3D Transforms)       */
+/* ========================================================================= */
+@utility perspective-1000 {
+  perspective: 1000px;
+}
+
+@utility preserve-3d {
+  transform-style: preserve-3d;
+}
+
+@utility backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@utility rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* ========================================================================= */
+/* BASE ACCESSIBILITY, POINTER AFFORDANCE, & REDUCED MOTION                  */
+/* ========================================================================= */
+@layer base {
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    background-color: #0d1042;
+    color: #f8f7fc;
+    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #5eead4;
+    color: #0d1042;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role='button']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='slider'] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid #f6d365;
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.font-display {
+  font-family: 'Press Start 2P', 'Space Mono', ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+
+.font-mono-num {
+  font-family: 'Space Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ========================================================================= */
+/* FIGMA FRAMES 7-12 COSMIC MYTHICAL AURORA SKY                              */
+/* Kaya kedalaman: royal navy, cobalt, luminous lilac, & mint-cyan aurora    */
+/* dengan vignette lembut di bagian atas/bawah agar judul selalu terbaca     */
+/* ========================================================================= */
+.figma-aurora-bg {
+  background-color: #11134a;
+  background-image:
+    linear-gradient(180deg, rgba(8, 11, 52, 0.55) 0%, transparent 22%, transparent 80%, rgba(8, 11, 52, 0.5) 100%),
+    radial-gradient(ellipse 56% 50% at 8% 12%, #081063 0%, transparent 66%),
+    radial-gradient(ellipse 54% 46% at 92% 16%, rgba(232, 188, 245, 0.58) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 50% at 46% 70%, rgba(94, 234, 212, 0.42) 0%, transparent 64%),
+    radial-gradient(ellipse 48% 46% at 10% 88%, rgba(216, 180, 254, 0.48) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 54% at 90% 90%, #09115e 0%, transparent 65%),
+    linear-gradient(135deg, #131863 0%, #2b3287 46%, #1f2873 100%);
+}
+
+.hex-crystal {
+  clip-path: polygon(50% 0%, 100% 14%, 100% 86%, 50% 100%, 0% 86%, 0% 14%);
+}
+
+/* Panel Kosmik-Mitis yang rapi dengan kontras teks WCAG AA */
+.cosmic-read-panel {
+  background: linear-gradient(180deg, rgba(18, 16, 66, 0.94) 0%, rgba(13, 12, 50, 0.96) 100%);
+  border: 1.5px solid rgba(196, 181, 253, 0.42);
+  box-shadow:
+    0 16px 36px rgba(6, 7, 34, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Kilau shimmer halus di dalam progress bar */
+@keyframes barSheen {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 36px 0;
+  }
+}
+
+.animate-bar-sheen {
+  animation: barSheen 1.4s linear infinite;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0d1042;
+}
+::-webkit-scrollbar-thumb {
+  background: #6f59c9;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #5eead4;
+}

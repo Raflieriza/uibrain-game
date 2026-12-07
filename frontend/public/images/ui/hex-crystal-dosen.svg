@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 390" width="240" height="390">
+  <defs>
+    <linearGradient id="g-dosen" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#164e63"/>
+      <stop offset="52%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#132a4a"/>
+    </linearGradient>
+  </defs>
+  <polygon points="120,10 232,62 232,328 120,380 8,328 8,62" fill="url(#g-dosen)" stroke="#f6d365" stroke-width="3.5"/>
+  <polygon points="120,12 230,63 230,155 10,210 10,63" fill="#ffffff" opacity="0.12"/>
+  <polygon points="120,24 220,70 220,320 120,366 20,320 20,70" fill="none" stroke="#f6d365" stroke-opacity="0.6" stroke-width="1.5"/>
+  <polygon points="120,0 132,12 120,24 108,12" fill="#f6d365" stroke="#ffffff" stroke-width="1.5"/>
+  <polygon points="120,366 132,378 120,390 108,378" fill="#f6d365" stroke="#ffffff" stroke-width="1.5"/>
+  <circle cx="8" cy="195" r="4" fill="#f6d365" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="232" cy="195" r="4" fill="#f6d365" stroke="#ffffff" stroke-width="1.2"/>
+</svg>

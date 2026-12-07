@@ -1,26 +1,32 @@
 {
-  "name": "uibrain-game",
+  "name": "uibrain-memory-match",
   "private": true,
+  "version": "1.0.0",
+  "description": "UIBrain • Cosmic Memory Match (Universitas Internasional Batam) - Django 6 + Inertia + React 19 + Tailwind CSS + Framer Motion (Offline-First EXPO Edition)",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "django": ".venv\\Scripts\\python manage.py runserver 127.0.0.1:8000",
+    "expo": ".venv\\Scripts\\python manage.py runserver 0.0.0.0:8000",
+    "start": "concurrently -n \"VITE,DJANGO\" -c \"cyan,green\" \"npm run dev\" \"npm run django\""
   },
   "dependencies": {
     "@inertiajs/react": "^3.11.0",
-    "@react-three/fiber": "^9.8.2",
+    "framer-motion": "^15.0.1",
+    "lucide-react": "^1.70.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "three": "^0.187.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.187.0",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.2.1",
+    "concurrently": "^10.0.7",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8"
+    "vite": "^8.3.6"
   }
 }

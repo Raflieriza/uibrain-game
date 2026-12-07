@@ -1,8 +1,27 @@
-.venv/
+# Python & Django
 __pycache__/
 *.py[cod]
+*$py.class
+.venv/
+venv/
+env/
 db.sqlite3
-node_modules/
-frontend/dist/
-.env
+db.sqlite3-journal
+staticfiles/
 media/
+
+# Node & Vite
+node_modules/
+static/dist/
+dist/
+.vite/
+npm-debug.log*
+
+# Environment & IDE
+.env
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
