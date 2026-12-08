@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 140" shape-rendering="crispEdges" aria-hidden="true">
+  <!-- climbing pixel vine -->
+  <g fill="#166534">
+    <rect x="12" y="0" width="4" height="140"/>
+  </g>
+  <g fill="#22C55E">
+    <rect x="13" y="0" width="2" height="140"/>
+  </g>
+  <!-- leaves -->
+  <g fill="#4ADE80">
+    <rect x="4" y="18" width="10" height="4"/>
+    <rect x="2" y="22" width="8" height="4"/>
+    <rect x="16" y="36" width="10" height="4"/>
+    <rect x="18" y="40" width="8" height="4"/>
+    <rect x="4" y="54" width="10" height="4"/>
+    <rect x="2" y="58" width="8" height="4"/>
+    <rect x="16" y="72" width="10" height="4"/>
+    <rect x="18" y="76" width="8" height="4"/>
+    <rect x="4" y="92" width="10" height="4"/>
+    <rect x="2" y="96" width="8" height="4"/>
+    <rect x="16" y="112" width="10" height="4"/>
+    <rect x="18" y="116" width="8" height="4"/>
+  </g>
+  <g fill="#86EFAC">
+    <rect x="6" y="18" width="4" height="2"/>
+    <rect x="18" y="36" width="4" height="2"/>
+    <rect x="6" y="54" width="4" height="2"/>
+    <rect x="18" y="72" width="4" height="2"/>
+    <rect x="6" y="92" width="4" height="2"/>
+    <rect x="18" y="112" width="4" height="2"/>
+  </g>
+</svg>

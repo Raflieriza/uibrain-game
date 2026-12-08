@@ -1,15 +1,18 @@
 /**
- * Screen 2 - Loading Screen (Referensi Figma Frame 8).
- * Maskot otak UIBrain di tengah dengan progres 60fps mulus dan tahapan status singkat.
+ * Screen 2 - Loading UIBrain (tampilan baru + logika progress yang sama).
  */
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CosmicProgressBar } from '../cosmic/CosmicProgressBar';
-import { UIBrainLogo } from '../cosmic/UIBrainLogo';
+import UIBrainLoading from './UIBrainLoading';
 
 interface LoadingScreenProps {
   onComplete: () => void;
 }
+
+const MASCOT_SRC = '/images/ui/mascot-loop-test.png';
+const BACKGROUND_SRC = '/images/ui/loading-temple-background.jpg';
+const BACKGROUND_PORTRAIT_SRC = '/images/ui/loading-temple-background-portrait.jpg';
+const PLATFORM_SRC = '/images/ui/loading-platform.png';
 
 export function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [progress, setProgress] = useState(0);
@@ -18,23 +21,37 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
     const start = performance.now();
     const durationMs = 1200;
     let rafId = 0;
+    let intervalId = 0;
     let doneTimeout = 0;
+    let finished = false;
 
-    const tick = (now: number) => {
+    const update = (now: number) => {
+      if (finished) return;
       const t = Math.min(1, (now - start) / durationMs);
       const eased = 1 - Math.pow(1 - t, 3);
       setProgress(eased * 100);
 
-      if (t < 1) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
+      if (t >= 1) {
+        finished = true;
+        window.cancelAnimationFrame(rafId);
+        window.clearInterval(intervalId);
         doneTimeout = window.setTimeout(onComplete, 180);
       }
     };
 
-    rafId = window.requestAnimationFrame(tick);
+    const rafLoop = (now: number) => {
+      update(now);
+      if (!finished) rafId = window.requestAnimationFrame(rafLoop);
+    };
+
+    // rAF untuk frame halus; interval sebagai cadangan saat tab hidden (rAF di-throttle)
+    rafId = window.requestAnimationFrame(rafLoop);
+    intervalId = window.setInterval(() => update(performance.now()), 50);
+
     return () => {
+      finished = true;
       window.cancelAnimationFrame(rafId);
+      window.clearInterval(intervalId);
       window.clearTimeout(doneTimeout);
     };
   }, [onComplete]);
@@ -47,35 +64,21 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
         : 'Siap dimainkan!';
 
   return (
-    <motion.section
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, y: -12 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className="flex min-h-screen w-full flex-col items-center justify-center px-6 py-10"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.28 }}
+      className="min-h-screen w-full"
     >
-      <h1 className="sr-only">Memuat Permainan UIBrain</h1>
-
-      <motion.div
-        initial={{ scale: 0.88, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 200, damping: 18 }}
-      >
-        <UIBrainLogo size="lg" priority />
-      </motion.div>
-
-      <div className="mt-10 w-full max-w-md space-y-3 text-center">
-        <CosmicProgressBar
-          percent={progress}
-          mode="smooth"
-          ariaLabel="Memuat arena permainan"
-        />
-
-        <div className="flex items-center justify-between px-2 text-xs font-bold text-[#f8f7fc] drop-shadow-[0_1px_4px_rgba(8,10,45,0.9)]">
-          <span>{statusText}</span>
-          <span className="font-mono-num text-[#99f6e4]">{Math.round(progress)}%</span>
-        </div>
-      </div>
-    </motion.section>
+      <UIBrainLoading
+        progress={progress}
+        status={statusText}
+        mascotSrc={MASCOT_SRC}
+        backgroundSrc={BACKGROUND_SRC}
+        backgroundPortraitSrc={BACKGROUND_PORTRAIT_SRC}
+        platformSrc={PLATFORM_SRC}
+      />
+    </motion.div>
   );
 }

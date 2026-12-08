@@ -1,7 +1,5 @@
 /**
- * Komponen Logo & Maskot UIBrain.
- * Menampilkan maskot otak kosmik merah muda (/images/ui/mascot.png)
- * dengan cincin orbit dan tipografi melengkung "UIB" / "BRAIN" sesuai Frame 7 dan Frame 8.
+ * Logo & maskot UIBrain bergaya pixel mythic.
  */
 import { motion } from 'framer-motion';
 
@@ -45,17 +43,25 @@ export function UIBrainLogo({
             cy="110"
             r="96"
             fill="none"
-            stroke="rgba(196, 181, 253, 0.38)"
-            strokeWidth="1.5"
-            strokeDasharray="6 7"
+            stroke="rgba(196, 181, 253, 0.55)"
+            strokeWidth="3"
+            strokeDasharray="6 6"
+          />
+          <circle
+            cx="110"
+            cy="110"
+            r="88"
+            fill="none"
+            stroke="rgba(94, 234, 212, 0.25)"
+            strokeWidth="2"
+            strokeDasharray="2 6"
           />
 
           <text
             fill="#f8f7fc"
-            fontSize="16"
-            fontWeight="700"
-            letterSpacing="9"
-            className="font-mono-num"
+            fontSize="15"
+            fontFamily="'Press Start 2P', monospace"
+            letterSpacing="6"
           >
             <textPath href={`#${uid}-top`} startOffset="50%" textAnchor="middle">
               UIB
@@ -64,10 +70,9 @@ export function UIBrainLogo({
 
           <text
             fill="#c4b5fd"
-            fontSize="15"
-            fontWeight="700"
-            letterSpacing="8"
-            className="font-mono-num"
+            fontSize="14"
+            fontFamily="'Press Start 2P', monospace"
+            letterSpacing="5"
           >
             <textPath href={`#${uid}-bottom`} startOffset="50%" textAnchor="middle">
               BRAIN
@@ -76,16 +81,21 @@ export function UIBrainLogo({
         </svg>
       )}
 
-      {/* TEMPORARY TEST: Transparent animated PNG (APNG) mascot loop (hapus saat diminta) */}
-      <img
-        src="/images/ui/mascot-loop-test.png"
-        alt="Animasi sementara maskot UIBrain"
-        width={dims.imgPx}
-        height={dims.imgPx}
-        fetchPriority={priority ? 'high' : 'auto'}
-        draggable={false}
-        className="pixelated relative z-10 h-[62%] w-[62%] object-contain"
-      />
+      <motion.div
+        className="relative z-10 flex h-[68%] w-[68%] items-center justify-center border-[3px] border-[#e8bcf5] bg-[#12103a] shadow-[4px_4px_0_#04031a] px-corners"
+        animate={{ y: [0, -3, 0] }}
+        transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <img
+          src="/images/ui/mascot-loop-test.png"
+          alt="Animasi maskot UIBrain"
+          width={dims.imgPx}
+          height={dims.imgPx}
+          fetchPriority={priority ? 'high' : 'auto'}
+          draggable={false}
+          className="pixelated h-[88%] w-[88%] object-contain"
+        />
+      </motion.div>
     </div>
   );
 }

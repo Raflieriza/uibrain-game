@@ -86,7 +86,8 @@ export default function GameIndexPage({
           variant={screen === 'loading' ? 'loading' : screen === 'menu' ? 'menu' : 'default'}
         />
 
-        <AnimatePresence mode="wait">
+        {/* sync: hindari stuck exit saat tab/browser hidden (mode=wait bisa menahan layar berikutnya) */}
+        <AnimatePresence mode="sync">
           {screen === 'menu' && (
             <MainMenuScreen
               key="menu"
@@ -94,6 +95,8 @@ export default function GameIndexPage({
               topFive={topFive}
               profile={profile}
               totalGamesPlayed={campusMeta.totalGamesPlayed}
+              audio={audio}
+              onToggleMute={handleToggleMute}
               onStart={() => {
                 startBgm();
                 setScreen('loading');

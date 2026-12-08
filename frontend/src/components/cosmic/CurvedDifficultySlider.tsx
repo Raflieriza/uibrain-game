@@ -183,7 +183,7 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
         ref={svgRef}
         tabIndex={0}
         viewBox="0 0 600 220"
-        className={`h-auto w-full touch-none overflow-visible rounded-xl ${
+        className={`h-auto w-full touch-none overflow-visible ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
         onPointerDown={handlePointerDown}
@@ -216,17 +216,17 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
           fill="none"
           stroke="rgba(216, 212, 242, 0.35)"
           strokeWidth="1.8"
-          strokeDasharray="4 6"
-          strokeLinecap="round"
+          strokeDasharray="6 6"
+          strokeLinecap="square"
         />
 
         {/* Bingkai luar rel lengkung */}
         <path
           d={`M ${P0.x} ${P0.y} Q ${P1.x} ${P1.y} ${P2.x} ${P2.y}`}
           fill="none"
-          stroke="rgba(181, 207, 249, 0.35)"
-          strokeWidth="32"
-          strokeLinecap="round"
+          stroke="rgba(181, 207, 249, 0.45)"
+          strokeWidth="34"
+          strokeLinecap="square"
         />
 
         {/* Lapisan dasar trek lengkung */}
@@ -235,16 +235,16 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
           fill="none"
           stroke="url(#arcCasingGrad)"
           strokeWidth="26"
-          strokeLinecap="round"
+          strokeLinecap="square"
         />
 
         {/* Rel redup penuh */}
         <path
           d={`M ${P0.x} ${P0.y} Q ${P1.x} ${P1.y} ${P2.x} ${P2.y}`}
           fill="none"
-          stroke="rgba(196, 181, 253, 0.22)"
-          strokeWidth="7"
-          strokeLinecap="round"
+          stroke="rgba(196, 181, 253, 0.28)"
+          strokeWidth="8"
+          strokeLinecap="square"
         />
 
         {/* Lintasan aktif bercahaya mengikuti posisi berlian */}
@@ -253,7 +253,7 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
           fill="none"
           stroke="url(#arcTrackGrad)"
           strokeWidth="8"
-          strokeLinecap="round"
+          strokeLinecap="square"
         />
 
         {/* 3 Titik Pemberhentian: Easy, Medium, Hard */}
@@ -320,16 +320,16 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
           transform={`translate(${thumbPos.x}, ${thumbPos.y - 24}) rotate(${thumbTilt.toFixed(1)}) scale(${
             isDragging ? 1.12 : 1
           })`}
-          style={{ filter: `drop-shadow(0 0 12px ${activeMeta.accent})` }}
+          style={{ filter: `drop-shadow(3px 3px 0 #04031a)` }}
         >
           <polygon
             points="0,-24 16,0 0,24 -16,0"
             fill={activeMeta.accent}
             stroke="#f8f7fc"
-            strokeWidth="2.5"
+            strokeWidth="3"
           />
-          <polygon points="0,-13 8,0 0,13 -8,0" fill="#f8f7fc" opacity="0.52" />
-          <circle cx="0" cy="-4" r="2.5" fill="#ffffff" />
+          <polygon points="0,-13 8,0 0,13 -8,0" fill="#f8f7fc" opacity="0.55" />
+          <rect x="-2" y="-6" width="4" height="4" fill="#ffffff" />
         </g>
       </svg>
 
@@ -344,10 +344,10 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
               type="button"
               onClick={() => selectStop(stop.key)}
               aria-pressed={isCurrent}
-              className={`min-h-[44px] rounded-xl border-2 px-4 py-2 text-xs font-extrabold transition-all duration-200 ${
+              className={`min-h-[44px] border-[3px] px-4 py-2 font-display text-[10px] uppercase tracking-wide transition-colors px-corners-sm ${
                 isCurrent
-                  ? 'scale-[1.03] border-[#f6d365] bg-[#1e1756] text-[#f8f7fc] shadow-[0_6px_16px_rgba(8,10,48,0.45)]'
-                  : 'border-[#7c5cff]/55 bg-[#120e3d]/90 text-[#d8d4f2] hover:border-[#c4b5fd] hover:text-[#f8f7fc]'
+                  ? 'border-[#f6d365] bg-[#1e1756] text-[#f8f7fc] shadow-[3px_3px_0_#04031a]'
+                  : 'border-[#7c5cff] bg-[#120e3d] text-[#d8d4f2] hover:border-[#c4b5fd] hover:text-[#f8f7fc]'
               }`}
             >
               {meta.label} ({meta.gridLabel})

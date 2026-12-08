@@ -1,0 +1,661 @@
+/* ========================================================================= */
+/* HOMESCREEN ONLY — scoped to .home-screen                                   */
+/* Scene desktop mengikuti aset kuil 1024×576 (koordinat % sama).             */
+/* ========================================================================= */
+.home-screen {
+  --home-midnight: #101029;
+  --home-abyss: #0b0920;
+  --home-lavender: #c5aaff;
+  --home-cyan: #78e8f5;
+  --home-moon: #f4efff;
+  --home-gold: #f6d365;
+  --home-navy-portal: #07071f;
+  /* Jarak acuan scene ~1440px lebar */
+  --home-btn-gap: clamp(14px, 1.25vw, 20px);
+  --home-rank-gap: clamp(18px, 1.55vw, 24px);
+  --home-profile-gap: clamp(12px, 1.05vw, 16px);
+  --home-stack-gap: clamp(8px, 0.7vw, 12px);
+
+  position: relative;
+  z-index: 2;
+  min-height: 100dvh;
+  width: 100%;
+  background: var(--home-abyss);
+  color: var(--home-moon);
+  overflow-x: hidden;
+}
+
+.home-screen__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 100dvh;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Wrapper scene: rasio tetap seperti aset latar */
+.home-screen__scene {
+  position: relative;
+  width: min(100vw, calc(100dvh * 1024 / 576));
+  aspect-ratio: 1024 / 576;
+  max-height: 100dvh;
+  overflow: hidden;
+  background: var(--home-midnight);
+}
+
+.home-screen__scene-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  user-select: none;
+}
+
+/*
+ * Kolom kiri dalam bukaan bingkai batu (satu sistem koordinat scene).
+ * Flex: portal mengisi sisa ruang; plakat+badge di bawah tanpa overlap.
+ */
+.home-screen__left {
+  position: absolute;
+  z-index: 2;
+  left: 12%;
+  top: 18.5%;
+  width: 46%;
+  height: 72%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 1vh, 12px);
+  box-sizing: border-box;
+  min-height: 0;
+}
+
+.home-screen__portal {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--home-navy-portal);
+  border-radius: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-screen__portal-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Plakat + badge di BAWAH portal (aliran flex, bukan absolute overlap) */
+.home-screen__left-copy {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(8px, 0.9vh, 12px);
+  box-sizing: border-box;
+}
+
+.home-screen__plaque {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1008 / 190;
+  max-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.home-screen__plaque-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
+.home-screen__plaque-text {
+  position: relative;
+  z-index: 1;
+  width: 78%;
+  max-width: 22em;
+  text-align: center;
+  padding: 0.15em 0.35em;
+  box-sizing: border-box;
+}
+
+.home-screen__desc-title {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(0.5rem, 1.05vw, 0.72rem);
+  letter-spacing: 0.05em;
+  line-height: 1.35;
+  color: var(--home-moon);
+  text-shadow: 2px 2px 0 #0b0920;
+}
+
+.home-screen__desc-body {
+  margin: 0.55em 0 0;
+  font-family: var(--font-pixel-soft);
+  font-size: clamp(0.8rem, 1.35vw, 1.05rem);
+  line-height: 1.3;
+  color: #e8e2ff;
+}
+
+.home-screen__session {
+  position: relative;
+  width: min(70%, 260px);
+  aspect-ratio: 974 / 229;
+  max-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.home-screen__session-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+}
+
+.home-screen__session-text {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--font-pixel-soft);
+  font-size: clamp(0.8rem, 1.25vw, 1.05rem);
+  color: var(--home-cyan);
+  text-shadow: 2px 2px 0 #0b0920;
+}
+
+/* Menu kanan — kelompok konten dipusatkan vertikal */
+.home-screen__menu {
+  position: absolute;
+  z-index: 5;
+  left: 62.6%;
+  top: 7%;
+  width: 30.5%;
+  height: 80%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.home-screen__menu-stack {
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  padding: 0 2%;
+  box-sizing: border-box;
+}
+
+.home-screen__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  margin-bottom: var(--home-stack-gap);
+}
+
+.home-screen__wordmark {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(1.05rem, 2.45vw, 1.7rem);
+  line-height: 1.15;
+  color: var(--home-moon);
+  text-shadow: 3px 3px 0 #8b6fd1;
+  letter-spacing: 0.04em;
+}
+
+.home-screen__wordmark-line {
+  margin-top: 0.3em;
+  height: 3px;
+  width: 78%;
+  background: var(--home-cyan);
+  box-shadow: 0 2px 0 #28134d;
+}
+
+.home-screen__mascot {
+  flex-shrink: 0;
+  width: clamp(88px, 14vh, 138px);
+  height: clamp(88px, 14vh, 138px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 0 var(--home-stack-gap);
+}
+
+.home-screen__mascot img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.home-screen__tagline {
+  margin: 0 0 var(--home-stack-gap);
+  text-align: center;
+  font-family: var(--font-pixel);
+  font-size: clamp(0.45rem, 0.9vw, 0.58rem);
+  line-height: 1.55;
+  color: var(--home-moon);
+  text-shadow: 2px 2px 0 #0b0920;
+  flex-shrink: 0;
+}
+
+.home-screen__nav {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--home-btn-gap);
+  flex-shrink: 0;
+  margin: 0;
+}
+
+/*
+ * Tombol memakai aset trim (padding transparan sudah dipangkas non-destruktif).
+ * Tinggi diseragamkan; lebar penuh kolom menu. Gap dihitung antar tepi visual.
+ */
+.home-menu-btn {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: clamp(52px, 7.5vh, 68px);
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+  transition: filter 0.12s ease;
+  cursor: pointer;
+}
+
+.home-menu-btn__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.home-menu-btn--start {
+  color: #101029;
+}
+
+.home-menu-btn--secondary {
+  color: #f4efff;
+}
+
+.home-menu-btn:hover {
+  filter: brightness(1.08);
+}
+
+.home-menu-btn:active {
+  filter: brightness(0.95);
+}
+
+.home-menu-btn:focus-visible {
+  outline: 3px solid var(--home-gold);
+  outline-offset: 2px;
+}
+
+.home-menu-btn__inner {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0 0.7rem;
+}
+
+.home-menu-btn__label {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.55rem, 1.05vw, 0.72rem);
+  letter-spacing: 0.07em;
+  line-height: 1;
+}
+
+.home-menu-btn__icon {
+  display: inline-flex;
+}
+
+.home-menu-btn__icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.home-screen__rank {
+  margin-top: var(--home-rank-gap);
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  border: 3px solid var(--home-gold);
+  background: #1a1340;
+  box-shadow: 0 4px 0 #3a2808;
+  color: var(--home-gold);
+  font-family: var(--font-pixel);
+  font-size: clamp(0.42rem, 0.85vw, 0.55rem);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.home-screen__rank:hover {
+  background: #24185a;
+}
+
+.home-screen__rank:focus-visible {
+  outline: 3px solid var(--home-cyan);
+  outline-offset: 2px;
+}
+
+.home-screen__profile {
+  margin-top: var(--home-profile-gap);
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.55rem;
+  border: 3px solid var(--home-lavender);
+  background: rgba(40, 19, 77, 0.94);
+  box-shadow: 0 4px 0 #120820;
+  text-align: left;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.home-screen__profile:hover {
+  border-color: var(--home-cyan);
+}
+
+.home-screen__profile:focus-visible {
+  outline: 3px solid var(--home-gold);
+  outline-offset: 2px;
+}
+
+.home-screen__avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 2px solid var(--home-cyan);
+  background: #101029;
+  image-rendering: pixelated;
+}
+
+.home-screen__profile-name {
+  font-family: var(--font-pixel);
+  font-size: clamp(0.48rem, 0.95vw, 0.62rem);
+  color: var(--home-moon);
+  line-height: 1.35;
+}
+
+.home-screen__profile-npm {
+  margin-top: 0.15rem;
+  font-family: var(--font-pixel-soft);
+  font-size: clamp(0.9rem, 1.3vw, 1.05rem);
+  color: var(--home-lavender);
+}
+
+.home-screen__mute {
+  position: absolute;
+  z-index: 6;
+  right: 3.2%;
+  bottom: 4.5%;
+  display: inline-flex;
+  width: clamp(36px, 4.2vw, 44px);
+  height: clamp(36px, 4.2vw, 44px);
+  align-items: center;
+  justify-content: center;
+  border: 3px solid var(--home-cyan);
+  background: #101029;
+  color: var(--home-moon);
+  box-shadow: 3px 3px 0 #05262a;
+  cursor: pointer;
+}
+
+.home-screen__mute:hover {
+  background: #1a1458;
+}
+
+.home-screen__mute:focus-visible {
+  outline: 3px solid var(--home-gold);
+  outline-offset: 2px;
+}
+
+@keyframes homeFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.home-screen__mascot.is-animated {
+  animation: homeFloat 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-screen__mascot.is-animated {
+    animation: none;
+  }
+}
+
+/* ---------- Mobile: stack vertikal ---------- */
+@media (max-width: 1023px) {
+  .home-screen {
+    --home-btn-gap: 16px;
+    --home-rank-gap: 18px;
+    --home-profile-gap: 12px;
+    --home-stack-gap: 10px;
+  }
+
+  .home-screen__stage {
+    display: block;
+    min-height: auto;
+    padding: 0;
+  }
+
+  .home-screen__scene {
+    width: 100%;
+    max-height: none;
+    aspect-ratio: auto;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+    background: var(--home-abyss);
+  }
+
+  .home-screen__scene-bg {
+    display: none;
+  }
+
+  .home-screen__left {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    order: 1;
+    gap: 0.65rem;
+    padding: 0;
+  }
+
+  .home-screen__portal {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    flex: none;
+    aspect-ratio: 1024 / 768;
+    max-height: 46vh;
+    border-radius: 0;
+  }
+
+  .home-screen__portal-img {
+    object-fit: contain;
+    object-position: center;
+    background: var(--home-navy-portal);
+  }
+
+  .home-screen__left-copy {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    padding: 0 1rem 0.25rem;
+    gap: 0.65rem;
+  }
+
+  .home-screen__plaque {
+    width: min(94%, 420px);
+    max-height: none;
+    margin: 0 auto;
+  }
+
+  .home-screen__session {
+    width: min(72%, 300px);
+    max-height: none;
+    min-height: 44px;
+    margin: 0 auto;
+  }
+
+  .home-screen__menu {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    order: 2;
+    padding: 1rem 1.25rem 1.75rem;
+    justify-content: flex-start;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 20%, #28134d66, transparent 70%),
+      linear-gradient(180deg, #1a1340 0%, #0b0920 100%);
+    overflow: visible;
+  }
+
+  .home-screen__menu-stack {
+    max-width: 320px;
+    margin: 0 auto;
+    height: auto;
+    padding: 0;
+    gap: 0;
+  }
+
+  .home-screen__wordmark {
+    font-size: 1.35rem;
+  }
+
+  .home-screen__mascot {
+    width: 128px;
+    height: 128px;
+  }
+
+  .home-screen__tagline {
+    font-size: 0.5rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .home-menu-btn {
+    height: 52px;
+    min-height: 48px;
+  }
+
+  .home-menu-btn__label {
+    font-size: 0.68rem;
+  }
+
+  .home-screen__rank {
+    min-height: 44px;
+    font-size: 0.5rem;
+  }
+
+  .home-screen__profile {
+    min-height: 52px;
+  }
+
+  .home-screen__mute {
+    position: fixed;
+    right: 0.85rem;
+    bottom: 0.85rem;
+    width: 44px;
+    height: 44px;
+    z-index: 30;
+  }
+
+  .home-screen__desc-title {
+    font-size: 0.62rem;
+  }
+
+  .home-screen__desc-body {
+    font-size: 0.95rem;
+    margin-top: 0.5em;
+  }
+
+  .home-screen__session-text {
+    font-size: 0.95rem;
+  }
+}

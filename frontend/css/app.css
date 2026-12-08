@@ -1,7 +1,79 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
+@import "./home-screen.css";
 
 /* ========================================================================= */
-/* TAILWIND V4 CUSTOM 3D UTILITIES (GPU-Accelerated CSS 3D Transforms)       */
+/* LOCAL FONTS (offline-friendly pixel + body)                               */
+/* ========================================================================= */
+@font-face {
+  font-family: 'Press Start 2P';
+  src: url('/fonts/PressStart2P-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'VT323';
+  src: url('/fonts/VT323-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('/fonts/nunito-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('/fonts/nunito-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ========================================================================= */
+/* 12-BIT MYTHIC COSMIC TOKENS                                               */
+/* ========================================================================= */
+:root {
+  --px-void: #07061a;
+  --px-night: #0d1042;
+  --px-indigo: #16124a;
+  --px-panel: #12103a;
+  --px-panel-deep: #0c0a2c;
+  --px-lavender: #c4b5fd;
+  --px-lilac: #e8bcf5;
+  --px-cyan: #5eead4;
+  --px-mint: #99f6e4;
+  --px-pink: #f9a8d4;
+  --px-gold: #f6d365;
+  --px-amber: #fbbf24;
+  --px-rose: #fb7185;
+  --px-ink: #f8f7fc;
+  --px-muted: #d8d4f2;
+  --px-dim: #9b93c9;
+
+  --px-border: 3px;
+  --px-border-inner: 2px;
+  --px-gap: 8px;
+  --px-radius-cut: 0;
+
+  --px-shadow-block: 4px 4px 0 #04031a;
+  --px-shadow-block-lg: 6px 6px 0 #04031a;
+  --px-shadow-inset: inset 2px 2px 0 rgba(255, 255, 255, 0.18),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.35);
+
+  --font-pixel: 'Press Start 2P', 'VT323', ui-monospace, monospace;
+  --font-pixel-soft: 'VT323', 'Press Start 2P', ui-monospace, monospace;
+  --font-body: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ========================================================================= */
+/* TAILWIND V4 CUSTOM 3D UTILITIES                                           */
 /* ========================================================================= */
 @utility perspective-1000 {
   perspective: 1000px;
@@ -21,7 +93,7 @@
 }
 
 /* ========================================================================= */
-/* BASE ACCESSIBILITY, POINTER AFFORDANCE, & REDUCED MOTION                  */
+/* BASE                                                                      */
 /* ========================================================================= */
 @layer base {
   * {
@@ -31,16 +103,19 @@
 
   html,
   body {
-    background-color: #0d1042;
-    color: #f8f7fc;
-    font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background-color: var(--px-night);
+    color: var(--px-ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.5;
     min-height: 100vh;
     overflow-x: hidden;
+    image-rendering: auto;
   }
 
   ::selection {
-    background-color: #5eead4;
-    color: #0d1042;
+    background-color: var(--px-cyan);
+    color: var(--px-night);
   }
 
   a[href],
@@ -62,8 +137,14 @@
   }
 
   :focus-visible {
-    outline: 2.5px solid #f6d365;
+    outline: 3px solid var(--px-gold);
     outline-offset: 3px;
+  }
+
+  input,
+  textarea,
+  select {
+    font-family: var(--font-body);
   }
 }
 
@@ -78,77 +159,497 @@
   }
 }
 
+/* ========================================================================= */
+/* TYPOGRAPHY                                                                */
+/* ========================================================================= */
 .font-display {
-  font-family: 'Press Start 2P', 'Space Mono', ui-monospace, monospace;
+  font-family: var(--font-pixel);
+  letter-spacing: 0.06em;
+  line-height: 1.55;
+  font-weight: 400;
+}
+
+.font-pixel-soft {
+  font-family: var(--font-pixel-soft);
   letter-spacing: 0.04em;
-  line-height: 1.35;
+  line-height: 1.25;
 }
 
 .font-mono-num {
-  font-family: 'Space Mono', ui-monospace, monospace;
+  font-family: var(--font-pixel-soft);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  font-size: 1.15em;
 }
 
+.font-body {
+  font-family: var(--font-body);
+}
+
+/* Hanya aset pixel art — jangan terapkan ke foto asli / teks */
 .pixelated {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
 /* ========================================================================= */
-/* FIGMA FRAMES 7-12 COSMIC MYTHICAL AURORA SKY                              */
-/* Kaya kedalaman: royal navy, cobalt, luminous lilac, & mint-cyan aurora    */
-/* dengan vignette lembut di bagian atas/bawah agar judul selalu terbaca     */
+/* PIXEL GEOMETRY HELPERS                                                    */
+/* Sudut bertangga (chamfer) tanpa memotong focus ring (outline di luar)     */
+/* ========================================================================= */
+.px-corners {
+  clip-path: polygon(
+    0 6px,
+    6px 6px,
+    6px 0,
+    calc(100% - 6px) 0,
+    calc(100% - 6px) 6px,
+    100% 6px,
+    100% calc(100% - 6px),
+    calc(100% - 6px) calc(100% - 6px),
+    calc(100% - 6px) 100%,
+    6px 100%,
+    6px calc(100% - 6px),
+    0 calc(100% - 6px)
+  );
+}
+
+.px-corners-sm {
+  clip-path: polygon(
+    0 4px,
+    4px 4px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+}
+
+.px-frame {
+  position: relative;
+  background: var(--px-panel);
+  border: var(--px-border) solid var(--px-lavender);
+  box-shadow: var(--px-shadow-block), var(--px-shadow-inset);
+  color: var(--px-ink);
+}
+
+.px-frame::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: var(--px-border-inner) solid rgba(94, 234, 212, 0.35);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.px-frame > * {
+  position: relative;
+  z-index: 2;
+}
+
+.px-panel,
+.cosmic-read-panel {
+  position: relative;
+  background: linear-gradient(180deg, #16124e 0%, #0e0c32 100%);
+  border: 3px solid var(--px-lavender);
+  box-shadow: var(--px-shadow-block-lg), var(--px-shadow-inset);
+  clip-path: polygon(
+    0 8px,
+    8px 8px,
+    8px 0,
+    calc(100% - 8px) 0,
+    calc(100% - 8px) 8px,
+    100% 8px,
+    100% calc(100% - 8px),
+    calc(100% - 8px) calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    8px 100%,
+    8px calc(100% - 8px),
+    0 calc(100% - 8px)
+  );
+}
+
+.px-panel-gold {
+  border-color: var(--px-gold);
+  box-shadow: 6px 6px 0 #3a2808, var(--px-shadow-inset);
+}
+
+.px-panel-cyan {
+  border-color: var(--px-cyan);
+  box-shadow: 6px 6px 0 #05352f, var(--px-shadow-inset);
+}
+
+.px-panel-rose {
+  border-color: var(--px-rose);
+  box-shadow: 6px 6px 0 #3a1020, var(--px-shadow-inset);
+}
+
+.px-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 28px;
+  padding: 0.25rem 0.65rem;
+  border: 2px solid var(--px-lavender);
+  background: var(--px-indigo);
+  color: var(--px-ink);
+  font-family: var(--font-pixel-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  box-shadow: 2px 2px 0 #04031a;
+  clip-path: polygon(
+    0 3px,
+    3px 3px,
+    3px 0,
+    calc(100% - 3px) 0,
+    calc(100% - 3px) 3px,
+    100% 3px,
+    100% calc(100% - 3px),
+    calc(100% - 3px) calc(100% - 3px),
+    calc(100% - 3px) 100%,
+    3px 100%,
+    3px calc(100% - 3px),
+    0 calc(100% - 3px)
+  );
+}
+
+.px-badge-gold {
+  border-color: var(--px-gold);
+  background: #2a1d4d;
+  color: var(--px-gold);
+}
+
+.px-badge-cyan {
+  border-color: var(--px-cyan);
+  background: #0b363a;
+  color: var(--px-mint);
+}
+
+.px-badge-locked {
+  border-color: #6f59c9;
+  background: #100c36;
+  color: var(--px-dim);
+  opacity: 0.9;
+}
+
+.px-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  color: var(--px-ink);
+  background: var(--px-panel-deep);
+  border: 3px solid #7c5cff;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45);
+  clip-path: polygon(
+    0 4px,
+    4px 4px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+  transition: border-color 0.15s ease;
+}
+
+.px-input::placeholder {
+  color: rgba(201, 195, 230, 0.65);
+}
+
+.px-input:focus {
+  outline: none;
+  border-color: var(--px-gold);
+}
+
+.px-input:focus-visible {
+  outline: 3px solid var(--px-gold);
+  outline-offset: 2px;
+}
+
+.px-tab {
+  position: relative;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 2px solid transparent;
+  color: var(--px-muted);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.75rem;
+  background: transparent;
+  clip-path: polygon(
+    0 4px,
+    4px 4px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 4px) calc(100% - 4px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+}
+
+.px-tab[aria-selected='true'],
+.px-tab.is-active {
+  color: var(--px-void);
+  background: var(--px-cyan);
+  border-color: #f8f7fc;
+  box-shadow: 2px 2px 0 #04031a;
+}
+
+.px-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--px-ink);
+  background: var(--px-indigo);
+  border: 3px solid var(--px-ink);
+  box-shadow: 3px 3px 0 #04031a, var(--px-shadow-inset);
+  clip-path: polygon(
+    0 5px,
+    5px 5px,
+    5px 0,
+    calc(100% - 5px) 0,
+    calc(100% - 5px) 5px,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    5px calc(100% - 5px),
+    0 calc(100% - 5px)
+  );
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.px-icon-btn:hover {
+  border-color: var(--px-cyan);
+  background: #241954;
+}
+
+.px-icon-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #04031a;
+}
+
+.px-hud {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0.9rem;
+  background: rgba(16, 12, 54, 0.95);
+  border: 3px solid rgba(124, 92, 255, 0.75);
+  box-shadow: 3px 3px 0 #04031a;
+  clip-path: polygon(
+    0 5px,
+    5px 5px,
+    5px 0,
+    calc(100% - 5px) 0,
+    calc(100% - 5px) 5px,
+    100% 5px,
+    100% calc(100% - 5px),
+    calc(100% - 5px) calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    5px calc(100% - 5px),
+    0 calc(100% - 5px)
+  );
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.px-overlay-scrim {
+  background-color: rgba(7, 6, 26, 0.88);
+  backdrop-filter: none;
+}
+
+.px-slider-track {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  border: 2px solid rgba(94, 234, 212, 0.55);
+  background: #0b1530;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5);
+  image-rendering: pixelated;
+}
+
+.px-slider-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #0d9488 0 6px,
+    #5eead4 6px 12px
+  );
+}
+
+.px-slider-fill-sfx {
+  background: repeating-linear-gradient(
+    90deg,
+    #5b3cc4 0 6px,
+    #e8bcf5 6px 12px
+  );
+}
+
+/* ========================================================================= */
+/* BACKGROUND — blocky aurora + pixel ornaments                              */
 /* ========================================================================= */
 .figma-aurora-bg {
-  background-color: #11134a;
+  background-color: #0c0f3d;
   background-image:
-    linear-gradient(180deg, rgba(8, 11, 52, 0.55) 0%, transparent 22%, transparent 80%, rgba(8, 11, 52, 0.5) 100%),
-    radial-gradient(ellipse 56% 50% at 8% 12%, #081063 0%, transparent 66%),
-    radial-gradient(ellipse 54% 46% at 92% 16%, rgba(232, 188, 245, 0.58) 0%, transparent 62%),
-    radial-gradient(ellipse 52% 50% at 46% 70%, rgba(94, 234, 212, 0.42) 0%, transparent 64%),
-    radial-gradient(ellipse 48% 46% at 10% 88%, rgba(216, 180, 254, 0.48) 0%, transparent 60%),
-    radial-gradient(ellipse 55% 54% at 90% 90%, #09115e 0%, transparent 65%),
-    linear-gradient(135deg, #131863 0%, #2b3287 46%, #1f2873 100%);
+    linear-gradient(180deg, rgba(7, 6, 26, 0.72) 0%, transparent 18%, transparent 82%, rgba(7, 6, 26, 0.75) 100%),
+    linear-gradient(90deg, rgba(8, 16, 99, 0.35) 0%, transparent 40%, transparent 60%, rgba(42, 20, 88, 0.3) 100%),
+    radial-gradient(circle at 12% 18%, rgba(124, 92, 255, 0.35) 0%, transparent 28%),
+    radial-gradient(circle at 88% 22%, rgba(232, 188, 245, 0.28) 0%, transparent 26%),
+    radial-gradient(circle at 50% 78%, rgba(94, 234, 212, 0.22) 0%, transparent 32%),
+    linear-gradient(160deg, #0d1042 0%, #1a1660 45%, #12184e 100%);
+}
+
+.px-star {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #f8f7fc;
+  box-shadow: 0 -3px 0 #f8f7fc, 0 3px 0 #f8f7fc, -3px 0 0 #f8f7fc, 3px 0 0 #f8f7fc;
+  image-rendering: pixelated;
+  opacity: 0.85;
+}
+
+.px-star-sm {
+  width: 4px;
+  height: 4px;
+  box-shadow: 0 -2px 0 #c4b5fd, 0 2px 0 #c4b5fd, -2px 0 0 #c4b5fd, 2px 0 0 #c4b5fd;
+  background: #c4b5fd;
+}
+
+.px-moon {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  background: #fde68a;
+  box-shadow:
+    inset -8px -2px 0 #f6d365,
+    3px 3px 0 #3a2808;
+  clip-path: polygon(
+    0 6px,
+    6px 6px,
+    6px 0,
+    22px 0,
+    22px 6px,
+    28px 6px,
+    28px 22px,
+    22px 22px,
+    22px 28px,
+    6px 28px,
+    6px 22px,
+    0 22px
+  );
 }
 
 .hex-crystal {
   clip-path: polygon(50% 0%, 100% 14%, 100% 86%, 50% 100%, 0% 86%, 0% 14%);
 }
 
-/* Panel Kosmik-Mitis yang rapi dengan kontras teks WCAG AA */
-.cosmic-read-panel {
-  background: linear-gradient(180deg, rgba(18, 16, 66, 0.94) 0%, rgba(13, 12, 50, 0.96) 100%);
-  border: 1.5px solid rgba(196, 181, 253, 0.42);
-  box-shadow:
-    0 16px 36px rgba(6, 7, 34, 0.52),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+/* ========================================================================= */
+/* PIXEL PROGRESS BAR                                                        */
+/* ========================================================================= */
+.px-progress-shell {
+  position: relative;
+  height: 28px;
+  flex: 1;
+  overflow: hidden;
+  border: 3px solid #f8f7fc;
+  background: #100c36;
+  box-shadow: 3px 3px 0 #04031a, inset 2px 2px 0 rgba(0, 0, 0, 0.55);
+  image-rendering: pixelated;
 }
 
-/* Kilau shimmer halus di dalam progress bar */
+.px-progress-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    #3b1fa8 0 8px,
+    #7c3aed 8px 16px,
+    #c084fc 16px 24px
+  );
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.2);
+}
+
+.px-progress-fill.is-urgent {
+  background: repeating-linear-gradient(
+    90deg,
+    #881337 0 8px,
+    #e11d48 8px 16px,
+    #fda4af 16px 24px
+  );
+}
+
+.px-progress-segments {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 10px,
+    rgba(7, 6, 26, 0.45) 10px 12px
+  );
+}
+
 @keyframes barSheen {
   0% {
     background-position: 0 0;
   }
   100% {
-    background-position: 36px 0;
+    background-position: 24px 0;
   }
 }
 
 .animate-bar-sheen {
-  animation: barSheen 1.4s linear infinite;
+  animation: barSheen 1.2s steps(8) infinite;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .animate-bar-sheen {
+    animation: none;
+  }
+}
+
+/* ========================================================================= */
+/* SCROLLBAR PIXEL                                                           */
+/* ========================================================================= */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
   background: #0d1042;
+  border-left: 2px solid #241c63;
 }
 ::-webkit-scrollbar-thumb {
   background: #6f59c9;
-  border-radius: 4px;
+  border: 2px solid #0d1042;
+  box-shadow: inset 0 0 0 1px #c4b5fd;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #5eead4;
 }
+

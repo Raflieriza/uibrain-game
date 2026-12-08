@@ -285,7 +285,7 @@ export function GameArenaScreen({
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 rounded-xl border border-[#7c5cff]/40 bg-[#100c36]/88 px-4 py-1.5 text-xs font-semibold text-[#f8f7fc]">
+        <div className="px-hud font-body">
           <span className="text-[#99f6e4]">
             {modeMeta.shortTitle} ({diffMeta.label} {diffMeta.gridLabel})
           </span>
@@ -297,11 +297,11 @@ export function GameArenaScreen({
             {streak >= 2 && (
               <motion.span
                 key={streak}
-                initial={{ opacity: 0, scale: 0.75 }}
+                initial={{ opacity: 0, scale: 0.85 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.75 }}
+                exit={{ opacity: 0, scale: 0.85 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 20 }}
-                className="rounded-md bg-[#f6d365] px-2 py-0.5 font-mono-num text-[11px] font-extrabold text-[#120b2e]"
+                className="px-badge px-badge-gold"
               >
                 {streak}x Beruntun!
               </motion.span>
@@ -313,8 +313,8 @@ export function GameArenaScreen({
       {/* BAGIAN TENGAH: Grid Kartu Memory Match 3D */}
       <div className="my-auto flex w-full items-center justify-center py-3">
         {deck.length === 0 ? (
-          <div className="cosmic-read-panel max-w-md rounded-2xl p-6 text-center">
-            <p className="text-sm font-bold text-[#f8f7fc]">
+          <div className="cosmic-read-panel max-w-md p-6 text-center">
+            <p className="font-body text-sm font-bold text-[#f8f7fc]">
               Kartu kategori {modeMeta.title} belum tersedia di basis data.
             </p>
             <div className="mt-4">
@@ -342,21 +342,21 @@ export function GameArenaScreen({
         )}
       </div>
 
-      {/* POJOK KANAN BAWAH DALAM ALUR DOKUMEN: Teks + 2 Tombol Bulat Sound & Pause (Frame 11) */}
+      {/* POJOK KANAN BAWAH: petunjuk + tombol ikon pixel Sound & Pause */}
       <footer className="mt-1 flex w-full items-center justify-between gap-4">
-        <p className="rounded-xl border border-[#7c5cff]/35 bg-[#100c36]/82 px-3 py-1.5 text-left text-xs font-semibold text-[#f8f7fc]">
+        <p className="border-[3px] border-[#7c5cff]/70 bg-[#100c36]/90 px-3 py-1.5 text-left font-body text-xs font-semibold text-[#f8f7fc] shadow-[3px_3px_0_#04031a] px-corners-sm">
           Cocokkan pasangan kartu untuk melihat perbandingan pixel &amp; foto asli UIB.
         </p>
 
         <div className="flex shrink-0 items-center gap-3">
           <motion.button
             type="button"
-            whileHover={{ scale: 1.07 }}
-            whileTap={{ scale: 0.94 }}
+            whileHover={{ y: -2 }}
+            whileTap={{ y: 2, x: 2 }}
             onClick={onToggleMute}
             aria-label={audio.muted ? 'Aktifkan suara permainan' : 'Matikan suara permainan'}
             aria-pressed={audio.muted}
-            className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#f8f7fc] bg-[#161042] text-[#99f6e4] shadow-md transition-colors hover:border-[#99f6e4] hover:bg-[#241954]"
+            className="px-icon-btn text-[#99f6e4]"
           >
             {audio.muted ? (
               <svg aria-hidden="true" viewBox="0 0 24 24" width={20} height={20} fill="none">
@@ -393,18 +393,18 @@ export function GameArenaScreen({
 
           <motion.button
             type="button"
-            whileHover={{ scale: 1.07 }}
-            whileTap={{ scale: 0.94 }}
+            whileHover={{ y: -2 }}
+            whileTap={{ y: 2, x: 2 }}
             onClick={() => {
               playClick();
               setPaused(true);
             }}
             aria-label="Buka menu jeda permainan"
-            className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#f8f7fc] bg-[#161042] text-[#f8f7fc] shadow-md transition-colors hover:border-[#fde68a] hover:bg-[#241954]"
+            className="px-icon-btn"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" width={20} height={20} fill="currentColor">
-              <rect x="6" y="5" width="4" height="14" rx="1" />
-              <rect x="14" y="5" width="4" height="14" rx="1" />
+              <rect x="6" y="5" width="4" height="14" />
+              <rect x="14" y="5" width="4" height="14" />
             </svg>
           </motion.button>
         </div>
@@ -432,18 +432,18 @@ export function GameArenaScreen({
             role="dialog"
             aria-modal="true"
             aria-labelledby="arena-dialog-title"
-            className="fixed inset-0 z-40 flex items-center justify-center bg-[#090624]/82 p-5 backdrop-blur-sm"
+            className="px-overlay-scrim fixed inset-0 z-40 flex items-center justify-center overflow-y-auto p-5"
           >
             <motion.div
               initial={{ scale: 0.94, y: 10 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.94, y: 10 }}
-              className="cosmic-read-panel w-full max-w-sm rounded-2xl p-6 text-center"
+              className={`cosmic-read-panel w-full max-w-sm p-6 text-center ${timeUp ? 'px-panel-rose' : ''}`}
             >
-              <h2 id="arena-dialog-title" className="font-display text-lg text-[#fde68a]">
+              <h2 id="arena-dialog-title" className="font-display text-sm text-[#fde68a] sm:text-base">
                 {timeUp ? 'WAKTU HABIS!' : 'GAME DIJEDA'}
               </h2>
-              <p className="mt-2 text-sm text-[#e8e6fa]">
+              <p className="mt-2 font-body text-sm text-[#e8e6fa]">
                 {timeUp
                   ? `Kamu mencocokkan ${matchedPairKeys.length} dari ${diffMeta.pairs} pasangan. Coba ulangi lagi.`
                   : 'Tekan Lanjutkan atau tombol Escape untuk kembali bermain.'}

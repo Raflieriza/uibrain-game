@@ -20,5 +20,10 @@ urlpatterns = [
         serve,
         {"document_root": settings.BASE_DIR / "frontend" / "public" / "images"},
     ),
+    re_path(
+        r"^fonts/(?P<path>.*)$",
+        serve,
+        {"document_root": settings.BASE_DIR / "frontend" / "public" / "fonts"},
+    ),
     path("", include("apps.game.urls")),
 ]

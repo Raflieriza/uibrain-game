@@ -1,8 +1,5 @@
 /**
- * Kartu Memori 3D GPU-Accelerated (CSS 3D Transforms + Framer Motion).
- * Sisi belakang mengimpor aset kartu terpisah (`/images/ui/card-back.svg`),
- * sedangkan sisi depan menampilkan aset Pixel Art kartu kampus (`card.imagePixel`).
- * Mendukung animasi flip 3D, getar salah (mismatch shake), dan pop cocok (match burst).
+ * Kartu memori 3D pixel mythic (CSS 3D + Framer Motion).
  */
 import { useState } from 'react';
 import { motion } from 'framer-motion';
@@ -30,26 +27,30 @@ export function MemoryCard({
   const [imgError, setImgError] = useState(false);
   const revealed = isFlipped || isMatched;
 
+  const faceBorder = isMismatched
+    ? 'border-[#fb7185] shadow-[4px_4px_0_#3a1020]'
+    : isMatched
+      ? 'border-[#2dd4bf] shadow-[4px_4px_0_#05352f]'
+      : 'border-[#f8f7fc] shadow-[4px_4px_0_#04031a]';
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: -28, rotateY: -50, rotateX: 14, scale: 0.86 }}
+      initial={{ opacity: 0, y: -20, rotateY: -40, scale: 0.9 }}
       animate={{
         opacity: 1,
         y: 0,
         rotateY: 0,
-        rotateX: 0,
-        scale: isMatched ? [1, 1.06, 1] : 1,
-        x: isMismatched ? [0, -7, 7, -5, 5, -2, 0] : 0,
+        scale: isMatched ? [1, 1.05, 1] : 1,
+        x: isMismatched ? [0, -6, 6, -4, 4, 0] : 0,
       }}
       transition={{
-        opacity: { delay: index * 0.04, duration: 0.3 },
-        y: { delay: index * 0.04, type: 'spring', stiffness: 190, damping: 20 },
-        rotateY: { delay: index * 0.04, type: 'spring', stiffness: 190, damping: 20 },
-        rotateX: { delay: index * 0.04, type: 'spring', stiffness: 190, damping: 20 },
+        opacity: { delay: index * 0.04, duration: 0.28 },
+        y: { delay: index * 0.04, type: 'spring', stiffness: 200, damping: 20 },
+        rotateY: { delay: index * 0.04, type: 'spring', stiffness: 200, damping: 20 },
         scale: isMatched
-          ? { duration: 0.36, ease: 'easeOut' }
-          : { delay: index * 0.04, type: 'spring', stiffness: 190, damping: 20 },
-        x: isMismatched ? { delay: 0.22, duration: 0.38, ease: 'easeInOut' } : { duration: 0.15 },
+          ? { duration: 0.34, ease: 'easeOut' }
+          : { delay: index * 0.04, type: 'spring', stiffness: 200, damping: 20 },
+        x: isMismatched ? { delay: 0.2, duration: 0.36, ease: 'easeInOut' } : { duration: 0.12 },
       }}
       className="perspective-1000 h-full w-full"
     >
@@ -57,19 +58,23 @@ export function MemoryCard({
         type="button"
         onClick={() => onFlip(card)}
         disabled={revealed}
-        whileHover={revealed ? undefined : { y: -5, scale: 1.025 }}
-        whileTap={revealed ? undefined : { scale: 0.96 }}
+        whileHover={revealed ? undefined : { y: -4 }}
+        whileTap={revealed ? undefined : { scale: 0.97 }}
         animate={{ rotateY: revealed ? 180 : 0 }}
         transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-        className={`preserve-3d relative h-full w-full rounded-xl ${
-          revealed ? '' : 'hover:ring-2 hover:ring-[#e8bcf5]/75'
+        className={`preserve-3d relative h-full w-full ${
+          revealed ? '' : 'hover:brightness-110'
         }`}
         aria-label={
           revealed ? `${card.title}, ${card.category}` : `Kartu tertutup nomor ${index + 1}`
         }
       >
-        {/* SISI BELAKANG KARTU (Diimpor langsung dari aset /images/ui/card-back.svg) */}
-        <div className="backface-hidden absolute inset-0 overflow-hidden rounded-xl shadow-[0_8px_18px_rgba(9,6,34,0.52)]">
+        {/* BELAKANG */}
+        <div
+          className={`backface-hidden absolute inset-0 overflow-hidden border-[3px] border-[#c4b5fd] bg-[#12103a] shadow-[4px_4px_0_#04031a] px-corners ${
+            revealed ? '' : ''
+          }`}
+        >
           <img
             src="/images/ui/card-back.svg"
             alt=""
@@ -77,19 +82,17 @@ export function MemoryCard({
             draggable={false}
             width={240}
             height={320}
-            className="h-full w-full object-cover"
+            className="pixelated h-full w-full object-cover"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-[5px] border-2 border-[#5eead4]/35"
           />
         </div>
 
-        {/* SISI DEPAN KARTU (Pixel Art + Label Solid + Indikator Status) */}
+        {/* DEPAN */}
         <div
-          className={`backface-hidden rotate-y-180 absolute inset-0 flex flex-col overflow-hidden rounded-xl border-2 bg-[#100c36] transition-colors duration-200 ${
-            isMismatched
-              ? 'border-[#fb7185] shadow-[0_0_16px_rgba(251,113,133,0.5)]'
-              : isMatched
-                ? 'border-[#2dd4bf] shadow-[0_0_14px_rgba(45,212,191,0.5)]'
-                : 'border-[#f8f7fc]'
-          }`}
+          className={`backface-hidden rotate-y-180 absolute inset-0 flex flex-col overflow-hidden border-[3px] bg-[#100c36] px-corners ${faceBorder}`}
         >
           <div className="relative flex-1 overflow-hidden bg-[#100c36]">
             {!imgError ? (
@@ -108,31 +111,36 @@ export function MemoryCard({
               </div>
             )}
 
-            {/* Lencana Centang Cocok (indikator non-warna agar status cocok langsung terbaca) */}
             {isMatched && (
               <span
                 aria-hidden="true"
-                className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-[#0b363a] bg-[#2dd4bf] text-[#091c22] shadow-sm"
+                className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center border-2 border-[#0b363a] bg-[#2dd4bf] text-[#091c22] shadow-[2px_2px_0_#05352f]"
               >
                 <svg viewBox="0 0 16 16" width={12} height={12} fill="none">
                   <path
-                    d="M3.5 8.5 L6.5 11.5 L12.5 4.5"
+                    d="M3 8 L6 11 L13 4"
                     stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
+                    strokeWidth="2.5"
+                    strokeLinecap="square"
                   />
                 </svg>
               </span>
             )}
+
+            {isMismatched && (
+              <span
+                aria-hidden="true"
+                className="absolute left-1.5 top-1.5 h-2 w-2 bg-[#fb7185] shadow-[6px_0_0_#fb7185,0_6px_0_#fb7185,6px_6px_0_#fb7185]"
+              />
+            )}
           </div>
 
           <div
-            className={`border-t border-[#6f59c9]/40 bg-[#100c36] px-1.5 text-center ${
+            className={`border-t-[3px] border-[#6f59c9] bg-[#12103a] px-1.5 text-center ${
               isCompact ? 'py-1' : 'py-1.5'
             }`}
           >
-            <p className="truncate text-[10px] font-extrabold text-[#f8f7fc] sm:text-xs">
+            <p className="truncate font-pixel-soft text-sm text-[#f8f7fc] sm:text-base">
               {card.title}
             </p>
           </div>
