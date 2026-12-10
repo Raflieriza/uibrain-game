@@ -1,17 +1,12 @@
-/**
- * Screen 5 - Game Arena (Referensi Figma Frame 11) + Match Reveal Float Showcase.
- * - Atas tengah: Timer bar kapsul kosmik + HUD status & lencana combo beruntun
- * - Tengah: Grid simetris kartu 3D pixel art (2x3, 3x4, atau 4x4) dengan ukuran pas viewport
- * - Saat kartu cocok: efek pop + kedua kartu melayang ke tengah (Kiri: Pixel Art, Kanan: Foto Asli UIB)
- * - Saat kartu salah: getar horizontal & bingkai merah muda selama 1000ms sebelum tertutup kembali
- * - Pojok kanan bawah: 2 tombol bulat Sound & Pause
- */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Settings } from 'lucide-react';
 import {
   DIFFICULTY_OPTIONS,
   MODE_OPTIONS,
   estimateScore,
+  formatDuration,
   type AudioSettings,
   type CardItem,
   type DeckCard,
@@ -30,15 +25,20 @@ import {
 import { CosmicProgressBar } from '../cosmic/CosmicProgressBar';
 import { MatchRevealOverlay } from '../cosmic/MatchRevealOverlay';
 import { MemoryCard } from '../cosmic/MemoryCard';
+import { MythicBadge } from '../cosmic/MythicBadge';
+import { OrnateBanner } from '../cosmic/OrnateBanner';
 import { OrnateButton } from '../cosmic/OrnateButton';
+import { SettingsPanel } from '../cosmic/SettingsPanel';
 
 interface GameArenaScreenProps {
   cards: CardItem[];
   theme: ThemeKey;
   difficulty: DifficultyKey;
   audio: AudioSettings;
+  skipMatchReveal: boolean;
   onToggleMute: () => void;
-  onOpenOptions: () => void;
+  onUpdateAudio: (next: AudioSettings) => void;
+  onToggleSkipReveal: () => void;
   onGoHome: () => void;
   onWin: (result: GameResult) => void;
 }
@@ -65,19 +65,15 @@ function buildDeck(allCards: CardItem[], theme: ThemeKey, pairs: number): DeckCa
   return shuffleArray(doubled);
 }
 
-function formatSeconds(totalSeconds: number): string {
-  const mins = Math.floor(totalSeconds / 60);
-  const secs = totalSeconds % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
-
 export function GameArenaScreen({
   cards,
   theme,
   difficulty,
   audio,
+  skipMatchReveal,
   onToggleMute,
-  onOpenOptions,
+  onUpdateAudio,
+  onToggleSkipReveal,
   onGoHome,
   onWin,
 }: GameArenaScreenProps) {
@@ -93,13 +89,15 @@ export function GameArenaScreen({
   const [moves, setMoves] = useState(0);
   const [timeLeft, setTimeLeft] = useState(diffMeta.timeLimitSec);
   const [paused, setPaused] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [timeUp, setTimeUp] = useState(false);
 
-  // State khusus Match Reveal Overlay (kiri pixel art, kanan foto asli + deskripsi)
   const [revealedMatchCard, setRevealedMatchCard] = useState<CardItem | null>(null);
   const [pendingWinResult, setPendingWinResult] = useState<GameResult | null>(null);
 
   const mismatchTimerRef = useRef<number | null>(null);
+  const seamlessWinTimerRef = useRef<number | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
 
   const deck = useMemo(
     () => buildDeck(cards, theme, diffMeta.pairs),
@@ -110,24 +108,79 @@ export function GameArenaScreen({
   useEffect(() => {
     return () => {
       if (mismatchTimerRef.current) window.clearTimeout(mismatchTimerRef.current);
+      if (seamlessWinTimerRef.current) window.clearTimeout(seamlessWinTimerRef.current);
     };
   }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && paused && !timeUp && !revealedMatchCard) {
+      const target = e.target as HTMLElement | null;
+      const inInput =
+        target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (inInput || revealedMatchCard) return;
+
+      if (e.key === 'Escape' && showSettings) {
+        setShowSettings(false);
+        return;
+      }
+
+      if (e.key === 'Escape' && paused && !timeUp) {
         setPaused(false);
+        return;
+      }
+
+      if (e.key.toLowerCase() === 'p' && !timeUp && !showSettings) {
+        e.preventDefault();
+        playClick();
+        setPaused((prev) => !prev);
+        return;
+      }
+
+      if (e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        onToggleMute();
+        return;
+      }
+
+      if (!paused && !showSettings && !timeUp && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        const container = gridRef.current;
+        if (!container) return;
+        const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('button'));
+        const currentIdx = buttons.findIndex((btn) => btn === document.activeElement);
+        if (currentIdx === -1) return;
+
+        const cols = diffMeta.cols;
+
+        let nextIdx = currentIdx;
+        if (e.key === 'ArrowRight') nextIdx = Math.min(buttons.length - 1, currentIdx + 1);
+        if (e.key === 'ArrowLeft') nextIdx = Math.max(0, currentIdx - 1);
+        if (e.key === 'ArrowDown') nextIdx = Math.min(buttons.length - 1, currentIdx + cols);
+        if (e.key === 'ArrowUp') nextIdx = Math.max(0, currentIdx - cols);
+
+        if (nextIdx !== currentIdx) {
+          e.preventDefault();
+          buttons[nextIdx]?.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [paused, timeUp, revealedMatchCard]);
+  }, [paused, showSettings, timeUp, revealedMatchCard, onToggleMute, difficulty, diffMeta.cols]);
 
   const allMatched = deck.length > 0 && matchedPairKeys.length === diffMeta.pairs;
 
-  // Timer otomatis berhenti sementara pemain membaca Match Reveal Overlay atau saat jeda
+  // Pause timer whenever paused, adjusting settings, resolving mismatch, or viewing a match reveal.
+  const isTimerPaused =
+    paused ||
+    showSettings ||
+    timeUp ||
+    allMatched ||
+    isChecking ||
+    Boolean(revealedMatchCard) ||
+    deck.length === 0;
+
   useEffect(() => {
-    if (paused || timeUp || allMatched || Boolean(revealedMatchCard) || deck.length === 0) return;
+    if (isTimerPaused) return;
 
     const interval = window.setInterval(() => {
       setTimeLeft((prev) => {
@@ -142,10 +195,11 @@ export function GameArenaScreen({
     }, 1000);
 
     return () => window.clearInterval(interval);
-  }, [paused, timeUp, allMatched, revealedMatchCard, deck.length]);
+  }, [isTimerPaused]);
 
   const handleRestart = useCallback(() => {
     if (mismatchTimerRef.current) window.clearTimeout(mismatchTimerRef.current);
+    if (seamlessWinTimerRef.current) window.clearTimeout(seamlessWinTimerRef.current);
     playClick();
     setFlippedUids([]);
     setMismatchedUids([]);
@@ -155,6 +209,7 @@ export function GameArenaScreen({
     setMoves(0);
     setTimeLeft(diffMeta.timeLimitSec);
     setPaused(false);
+    setShowSettings(false);
     setTimeUp(false);
     setRevealedMatchCard(null);
     setPendingWinResult(null);
@@ -173,7 +228,7 @@ export function GameArenaScreen({
 
   const handleFlipCard = useCallback(
     (card: DeckCard) => {
-      if (paused || timeUp || isChecking || allMatched || revealedMatchCard) return;
+      if (paused || showSettings || timeUp || isChecking || allMatched || revealedMatchCard) return;
       if (flippedUids.includes(card.uid) || matchedPairKeys.includes(card.pairKey)) return;
 
       playCardFlip();
@@ -203,23 +258,38 @@ export function GameArenaScreen({
         setIsChecking(false);
         playCardMatch();
 
-        // Tampilkan Match Reveal Float Overlay (kiri Pixel Art, kanan Foto Asli + deskripsi)
-        setRevealedMatchCard(card);
+        const isWin = nextMatched.length === diffMeta.pairs;
+        const winResult: GameResult | null = isWin
+          ? {
+              theme,
+              difficulty,
+              moves: nextMoves,
+              elapsedSeconds: Math.max(1, diffMeta.timeLimitSec - timeLeft),
+              estimatedScore: estimateScore(
+                nextMoves,
+                Math.max(1, diffMeta.timeLimitSec - timeLeft),
+                difficulty
+              ),
+              unlockedIds: nextMatched,
+            }
+          : null;
 
-        if (nextMatched.length === diffMeta.pairs) {
-          const elapsed = Math.max(1, diffMeta.timeLimitSec - timeLeft);
-          const score = estimateScore(nextMoves, elapsed, difficulty);
-          setPendingWinResult({
-            theme,
-            difficulty,
-            moves: nextMoves,
-            elapsedSeconds: elapsed,
-            estimatedScore: score,
-            unlockedIds: nextMatched,
-          });
+        if (skipMatchReveal) {
+          if (winResult) {
+            seamlessWinTimerRef.current = window.setTimeout(() => {
+              playVictory();
+              onWin(winResult);
+            }, 280);
+          }
+          return;
+        }
+
+        setRevealedMatchCard(card);
+        if (winResult) {
+          setPendingWinResult(winResult);
         }
       } else {
-        // Tandai mismatch untuk efek getar horizontal + jeda tutup otomatis 1000ms
+        // Mismatch lingers for 800ms so the player can memorize card positions before flip-back.
         setStreak(0);
         setMismatchedUids(nextFlipped);
         mismatchTimerRef.current = window.setTimeout(() => {
@@ -227,11 +297,12 @@ export function GameArenaScreen({
           setFlippedUids([]);
           setMismatchedUids([]);
           setIsChecking(false);
-        }, 1000);
+        }, 800);
       }
     },
     [
       paused,
+      showSettings,
       timeUp,
       isChecking,
       allMatched,
@@ -246,42 +317,46 @@ export function GameArenaScreen({
       timeLeft,
       difficulty,
       theme,
+      skipMatchReveal,
+      onWin,
     ]
   );
 
   const timePct = Math.max(0, Math.min(100, (timeLeft / diffMeta.timeLimitSec) * 100));
 
-  // Skala lebar grid agar papan 2x3, 3x4, dan 4x4 pas di dalam viewport desktop 1280x800
   const gridLayoutClass =
     difficulty === 'EASY'
-      ? 'grid-cols-2 sm:grid-cols-3 max-w-[540px]'
+      ? 'grid-cols-3 max-w-[580px]'
       : difficulty === 'MEDIUM'
-        ? 'grid-cols-3 sm:grid-cols-4 max-w-[660px]'
-        : 'grid-cols-4 max-w-[550px]';
+        ? 'grid-cols-4 max-w-[700px]'
+        : 'grid-cols-4 max-w-[560px]';
 
   const cardAspectClass =
-    difficulty === 'HARD' ? 'aspect-[3/3.25] sm:aspect-[3/3.3]' : 'aspect-[3/3.6]';
+    difficulty === 'HARD' ? 'aspect-[4/3.35]' : 'aspect-[3/3.45]';
 
   return (
     <motion.section
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
-      className="relative mx-auto flex min-h-screen w-full max-w-5xl flex-col items-center justify-between px-4 py-4 sm:px-8 sm:py-6"
+      transition={{ duration: 0.22 }}
+      className="relative mx-auto flex min-h-[100dvh] w-full max-w-[1440px] flex-col items-center justify-between px-14 py-6"
     >
       <h1 className="sr-only">Arena Permainan UIBrain</h1>
 
-      {/* BAGIAN ATAS: Timer Bar Kapsul Kosmik-Mitis di Tengah (Frame 11) */}
       <header className="flex w-full flex-col items-center gap-2">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-xl">
           <CosmicProgressBar
             percent={timePct}
             mode="linear"
             urgent={timeLeft <= 12}
-            centerLabel={formatSeconds(timeLeft)}
+            centerLabel={
+              paused || showSettings || isChecking || revealedMatchCard
+                ? `${formatDuration(timeLeft)} (JEDA)`
+                : formatDuration(timeLeft)
+            }
             role="timer"
-            ariaLabel={`Sisa waktu ${formatSeconds(timeLeft)}`}
+            ariaLabel={`Sisa waktu ${formatDuration(timeLeft)}`}
           />
         </div>
 
@@ -293,6 +368,11 @@ export function GameArenaScreen({
             Pasangan: {matchedPairKeys.length}/{diffMeta.pairs}
           </span>
           <span className="font-mono-num">Langkah: {moves}</span>
+          {timeLeft <= 12 && !timeUp && !allMatched && (
+            <span className="font-pixel-soft text-xs text-[#fda4af] uppercase">
+              Waktu Kritis
+            </span>
+          )}
           <AnimatePresence>
             {streak >= 2 && (
               <motion.span
@@ -301,16 +381,14 @@ export function GameArenaScreen({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.85 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 20 }}
-                className="px-badge px-badge-gold"
               >
-                {streak}x Beruntun!
+                <MythicBadge tone="gold">{streak}x Beruntun!</MythicBadge>
               </motion.span>
             )}
           </AnimatePresence>
         </div>
       </header>
 
-      {/* BAGIAN TENGAH: Grid Kartu Memory Match 3D */}
       <div className="my-auto flex w-full items-center justify-center py-3">
         {deck.length === 0 ? (
           <div className="cosmic-read-panel max-w-md p-6 text-center">
@@ -324,7 +402,11 @@ export function GameArenaScreen({
             </div>
           </div>
         ) : (
-          <div key={roundId} className={`grid w-full gap-2.5 sm:gap-3.5 ${gridLayoutClass}`}>
+          <div
+            ref={gridRef}
+            key={roundId}
+            className={`grid w-full gap-3 ${gridLayoutClass}`}
+          >
             {deck.map((card, index) => (
               <div key={card.uid} className={cardAspectClass}>
                 <MemoryCard
@@ -342,21 +424,24 @@ export function GameArenaScreen({
         )}
       </div>
 
-      {/* POJOK KANAN BAWAH: petunjuk + tombol ikon pixel Sound & Pause */}
       <footer className="mt-1 flex w-full items-center justify-between gap-4">
-        <p className="border-[3px] border-[#7c5cff]/70 bg-[#100c36]/90 px-3 py-1.5 text-left font-body text-xs font-semibold text-[#f8f7fc] shadow-[3px_3px_0_#04031a] px-corners-sm">
-          Cocokkan pasangan kartu untuk melihat perbandingan pixel &amp; foto asli UIB.
+        <p className="inline-flex items-center gap-2 font-body text-xs font-semibold text-[#e8e6fa] drop-shadow-[1px_2px_0_#04031a]">
+          <span aria-hidden="true" className="h-2 w-2 shrink-0 bg-[#5eead4]" />
+          <span>
+            Cocokkan pasangan kartu untuk melihat perbandingan pixel &amp; foto asli UIB.
+            <span className="text-[#c4b5fd]"> (Pintasan P: Jeda, M: Suara)</span>
+          </span>
         </p>
 
         <div className="flex shrink-0 items-center gap-3">
           <motion.button
             type="button"
             whileHover={{ y: -2 }}
-            whileTap={{ y: 2, x: 2 }}
+            whileTap={{ y: 3 }}
             onClick={onToggleMute}
             aria-label={audio.muted ? 'Aktifkan suara permainan' : 'Matikan suara permainan'}
             aria-pressed={audio.muted}
-            className="px-icon-btn text-[#99f6e4]"
+            className="px-icon-btn !bg-[#26c9ff] !text-[#062842]"
           >
             {audio.muted ? (
               <svg aria-hidden="true" viewBox="0 0 24 24" width={20} height={20} fill="none">
@@ -397,6 +482,20 @@ export function GameArenaScreen({
             whileTap={{ y: 2, x: 2 }}
             onClick={() => {
               playClick();
+              setShowSettings(true);
+            }}
+            aria-label="Buka pengaturan permainan"
+            className="px-icon-btn !bg-[#7c3aed] !text-[#f8f7fc]"
+          >
+            <Settings className="h-5 w-5" aria-hidden="true" />
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileHover={{ y: -2 }}
+            whileTap={{ y: 2, x: 2 }}
+            onClick={() => {
+              playClick();
               setPaused(true);
             }}
             aria-label="Buka menu jeda permainan"
@@ -410,7 +509,6 @@ export function GameArenaScreen({
         </div>
       </footer>
 
-      {/* OVERLAY MATCH REVEAL: Kiri Pixel Art, Kanan Foto Asli UIB + Deskripsi */}
       <AnimatePresence>
         {revealedMatchCard && (
           <MatchRevealOverlay
@@ -422,7 +520,6 @@ export function GameArenaScreen({
         )}
       </AnimatePresence>
 
-      {/* OVERLAY PAUSE & WAKTU HABIS */}
       <AnimatePresence>
         {(paused || timeUp) && !revealedMatchCard && (
           <motion.div
@@ -440,7 +537,7 @@ export function GameArenaScreen({
               exit={{ scale: 0.94, y: 10 }}
               className={`cosmic-read-panel w-full max-w-sm p-6 text-center ${timeUp ? 'px-panel-rose' : ''}`}
             >
-              <h2 id="arena-dialog-title" className="font-display text-sm text-[#fde68a] sm:text-base">
+              <h2 id="arena-dialog-title" className="font-display text-base text-[#fde68a]">
                 {timeUp ? 'WAKTU HABIS!' : 'GAME DIJEDA'}
               </h2>
               <p className="mt-2 font-body text-sm text-[#e8e6fa]">
@@ -452,7 +549,7 @@ export function GameArenaScreen({
               <div className="mt-6 flex flex-col items-center gap-3">
                 {!timeUp && (
                   <OrnateButton
-                    variant="ice"
+                    variant="green"
                     size="md"
                     onClick={() => setPaused(false)}
                     className="w-full"
@@ -461,22 +558,26 @@ export function GameArenaScreen({
                   </OrnateButton>
                 )}
 
-                <OrnateButton variant="gold" size="md" onClick={handleRestart} className="w-full">
+                <OrnateButton variant="ice" size="md" onClick={handleRestart} className="w-full">
                   ULANGI LEVEL
                 </OrnateButton>
 
                 {!timeUp && (
                   <OrnateButton
-                    variant="lavender"
+                    variant="gold"
                     size="md"
-                    onClick={onOpenOptions}
+                    onClick={() => {
+                      playClick();
+                      setPaused(false);
+                      setShowSettings(true);
+                    }}
                     className="w-full"
                   >
                     OPTIONS
                   </OrnateButton>
                 )}
 
-                <OrnateButton variant="cosmic" size="md" onClick={onGoHome} className="w-full">
+                <OrnateButton variant="rose" size="md" onClick={onGoHome} className="w-full">
                   MENU UTAMA
                 </OrnateButton>
               </div>
@@ -484,6 +585,59 @@ export function GameArenaScreen({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {createPortal(
+        <AnimatePresence>
+          {showSettings && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowSettings(false)}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="arena-settings-title"
+              className="px-overlay-scrim fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto p-5"
+            >
+              <motion.div
+                initial={{ scale: 0.94, y: 10 }}
+                animate={{ scale: 1, y: 0 }}
+                exit={{ scale: 0.95, y: 8 }}
+                transition={{ type: 'spring', stiffness: 280, damping: 24 }}
+                onClick={(e) => e.stopPropagation()}
+                className="cosmic-read-panel px-panel-cyan w-full max-w-xl p-6"
+              >
+                <OrnateBanner variant="cosmic" size="sm" className="-mt-2 mb-4">
+                  <h2 id="arena-settings-title" className="text-xs text-[#fde68a]">
+                    PENGATURAN (TIMER DIJEDA)
+                  </h2>
+                </OrnateBanner>
+
+                <SettingsPanel
+                  audio={audio}
+                  skipMatchReveal={skipMatchReveal}
+                  onUpdateAudio={onUpdateAudio}
+                  onToggleSkipReveal={onToggleSkipReveal}
+                />
+
+                <div className="mt-6 flex justify-center">
+                  <OrnateButton
+                    variant="green"
+                    size="md"
+                    onClick={() => {
+                      playClick();
+                      setShowSettings(false);
+                    }}
+                  >
+                    KEMBALI BERMAIN
+                  </OrnateButton>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </motion.section>
   );
 }

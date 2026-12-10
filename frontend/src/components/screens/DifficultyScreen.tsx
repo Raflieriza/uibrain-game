@@ -1,14 +1,13 @@
-/**
- * Screen 4 - Difficulty Level (slider tetap, visual pixel).
- */
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   DIFFICULTY_OPTIONS,
   MODE_OPTIONS,
+  estimateScore,
   type DifficultyKey,
   type ThemeKey,
 } from '../../types/game';
 import { CurvedDifficultySlider } from '../cosmic/CurvedDifficultySlider';
+import { MythicBadge } from '../cosmic/MythicBadge';
 import { OrnateButton } from '../cosmic/OrnateButton';
 import { playGameStart } from '../../utils/sound';
 
@@ -29,6 +28,7 @@ export function DifficultyScreen({
 }: DifficultyScreenProps) {
   const modeMeta = MODE_OPTIONS.find((m) => m.key === theme) ?? MODE_OPTIONS[0];
   const diffMeta = DIFFICULTY_OPTIONS[difficulty];
+  const baseMaxScore = estimateScore(diffMeta.pairs, 0, difficulty);
 
   const handleLaunch = () => {
     playGameStart();
@@ -44,47 +44,47 @@ export function DifficultyScreen({
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.28 }}
-      className="mx-auto flex min-h-screen w-full max-w-4xl flex-col items-center justify-between px-5 py-6 sm:px-8 sm:py-8"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22 }}
+      className="mx-auto flex min-h-[100dvh] w-full max-w-[1440px] flex-col items-center justify-between px-14 py-7"
     >
       <header className="flex w-full flex-wrap items-center justify-between gap-3">
-        <OrnateButton variant="cosmic" size="sm" onClick={onBack}>
+        <OrnateButton variant="gold" size="sm" onClick={onBack}>
           Ganti Mode
         </OrnateButton>
 
-        <span className="px-badge px-badge-cyan">Mode: {modeMeta.title}</span>
+        <MythicBadge tone="cyan">Mode: {modeMeta.title}</MythicBadge>
       </header>
 
-      <div className="mt-4 text-center">
-        <h1 className="font-display text-base text-[#f8f7fc] drop-shadow-[3px_3px_0_#04031a] sm:text-2xl">
+      <div className="mt-2 text-center">
+        <h1 className="font-display text-2xl text-[#f8f7fc] drop-shadow-[3px_3px_0_#04031a]">
           DIFFICULTY LEVEL
         </h1>
-        <p className="mt-3 font-body text-xs font-semibold text-[#eef2ff] sm:text-sm">
+        <p className="mt-2.5 font-body text-sm font-semibold text-[#eef2ff]">
           Geser berlian di sepanjang lengkungan untuk memilih ukuran papan kartu.
         </p>
       </div>
 
-      <div className="my-2 flex w-full flex-col items-center justify-center px-2 py-2 sm:py-4">
+      <div className="my-1 flex w-full flex-col items-center justify-center px-2 py-1">
         <CurvedDifficultySlider value={difficulty} onChange={onChangeDifficulty} />
       </div>
 
       <div
-        className={`flex w-full max-w-2xl flex-col items-center gap-5 border-[3px] bg-[#12103a]/95 p-5 shadow-[5px_5px_0_#04031a] transition-colors duration-200 sm:flex-row sm:justify-between sm:p-6 px-corners ${panelBorder}`}
+        className={`cosmic-read-panel flex w-full max-w-4xl flex-row items-center justify-between gap-6 p-6 transition-colors duration-200 ${panelBorder}`}
       >
-        <div className="flex shrink-0 flex-col items-center gap-2 border-[3px] border-white/20 bg-[#0c092a] px-4 py-3 shadow-[3px_3px_0_#04031a]">
+        <div className="flex shrink-0 flex-col items-center gap-2 border border-white/15 bg-[#0b0926]/85 px-4 py-3">
           <span className="font-pixel-soft text-sm tracking-wider text-[#d8d4f2] uppercase">
             Papan {diffMeta.gridLabel}
           </span>
           <AnimatePresence mode="wait">
             <motion.div
               key={difficulty}
-              initial={{ opacity: 0, scale: 0.92 }}
+              initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.92 }}
-              transition={{ duration: 0.18 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              transition={{ duration: 0.16 }}
               className="grid gap-1.5"
               style={{
                 gridTemplateColumns: `repeat(${diffMeta.cols}, minmax(0, 1fr))`,
@@ -94,14 +94,13 @@ export function DifficultyScreen({
               {Array.from({ length: diffMeta.totalCards }).map((_, idx) => (
                 <motion.span
                   key={idx}
-                  initial={{ opacity: 0, scale: 0.7 }}
+                  initial={{ opacity: 0, scale: 0.75 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: idx * 0.015, duration: 0.15 }}
-                  className="h-4 w-4 border-2"
+                  transition={{ delay: idx * 0.012, duration: 0.14 }}
+                  className="h-3.5 w-3.5 border"
                   style={{
                     borderColor: diffMeta.accent,
-                    backgroundColor: 'rgba(255, 255, 255, 0.12)',
-                    boxShadow: '1px 1px 0 #04031a',
+                    backgroundColor: 'rgba(255, 255, 255, 0.14)',
                   }}
                 />
               ))}
@@ -109,34 +108,37 @@ export function DifficultyScreen({
           </AnimatePresence>
         </div>
 
-        <div className="flex flex-1 flex-col items-center text-center sm:items-start sm:text-left">
-          <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold sm:justify-start">
+        <div className="flex flex-1 flex-col items-start text-left">
+          <div className="flex flex-wrap items-center justify-start gap-2 text-xs font-bold">
             <span
-              className="border-2 border-[#120b2e] px-3 py-1 font-pixel-soft text-sm text-[#120b2e] shadow-[2px_2px_0_#04031a]"
+              className="px-2.5 py-1 font-pixel-soft text-sm text-[#120b2e]"
               style={{ backgroundColor: diffMeta.accent }}
             >
               {diffMeta.label}: {diffMeta.totalCards} Kartu
             </span>
-            <span className="border-2 border-[#7c5cff] bg-[#130b2e] px-3 py-1 font-mono-num text-[#f8f7fc] shadow-[2px_2px_0_#04031a]">
+            <span className="border border-[#7c5cff]/75 bg-[#0e0b2e] px-2.5 py-1 font-mono-num text-[#f8f7fc]">
               Waktu: {diffMeta.timeLimitSec} Detik
+            </span>
+            <span className="border border-[#f6d365]/65 bg-[#1b1442] px-2.5 py-1 font-mono-num text-[#fde68a]">
+              Skor Maks: {baseMaxScore}
             </span>
           </div>
 
           <AnimatePresence mode="wait">
             <motion.p
               key={difficulty}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
               className="mt-2.5 font-body text-sm text-[#e8e6fa]"
             >
               {diffMeta.description}
             </motion.p>
           </AnimatePresence>
 
-          <div className="mt-4 w-full sm:w-auto">
-            <OrnateButton variant="gold" size="lg" onClick={handleLaunch}>
+          <div className="mt-4 w-auto">
+            <OrnateButton variant="green" size="lg" onClick={handleLaunch}>
               MULAI ARENA
             </OrnateButton>
           </div>

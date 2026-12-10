@@ -1,6 +1,3 @@
-/**
- * Screen 3 - Select Mode pixel mythic.
- */
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
@@ -10,6 +7,7 @@ import {
   type ThemeKey,
 } from '../../types/game';
 import { HexModeCard } from '../cosmic/HexModeCard';
+import { MythicBadge } from '../cosmic/MythicBadge';
 import { OrnateButton } from '../cosmic/OrnateButton';
 
 interface SelectModeScreenProps {
@@ -39,21 +37,21 @@ export function SelectModeScreen({
 
   return (
     <motion.section
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.28 }}
-      className="mx-auto flex min-h-screen w-full max-w-5xl flex-col justify-between px-5 py-6 sm:px-8 sm:py-9"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22 }}
+      className="mx-auto flex min-h-[100dvh] w-full max-w-[1440px] flex-col justify-between px-14 py-7"
     >
       <header className="flex items-center justify-between gap-4">
-        <OrnateButton variant="cosmic" size="sm" onClick={onBack}>
+        <OrnateButton variant="gold" size="sm" onClick={onBack}>
           Menu
         </OrnateButton>
-        <span className="px-badge px-badge-cyan">Langkah 1 / 2</span>
+        <MythicBadge tone="cyan">Langkah 1 / 2</MythicBadge>
       </header>
 
       <div className="my-4 text-center">
-        <h1 className="font-display text-base text-[#f8f7fc] drop-shadow-[3px_3px_0_#04031a] sm:text-2xl">
+        <h1 className="font-display text-2xl text-[#f8f7fc] drop-shadow-[3px_3px_0_#04031a]">
           SELECT MODE
         </h1>
         <p className="mt-3 font-body text-sm font-semibold text-[#f8f7fc]">
@@ -61,18 +59,15 @@ export function SelectModeScreen({
         </p>
       </div>
 
-      <div className="my-auto grid grid-cols-1 place-items-center gap-6 py-4 md:grid-cols-3 md:gap-5">
+      <div className="my-auto mx-auto grid w-full max-w-6xl grid-cols-3 place-items-center gap-8 py-4">
         {MODE_OPTIONS.map((mode, idx) => {
           const categoryCards = cards.filter((c) => c.theme === mode.key);
           const unlockedCount = categoryCards.filter((c) => unlockedIds.includes(c.id)).length;
-          const previewImage =
-            categoryCards[0]?.imagePixel || `/images/${mode.folder}/pixel-1.png`;
 
           return (
             <HexModeCard
               key={mode.key}
               mode={mode}
-              previewImage={previewImage}
               index={idx}
               selected={(confirmingKey ?? selectedTheme) === mode.key}
               unlockedCount={unlockedCount}

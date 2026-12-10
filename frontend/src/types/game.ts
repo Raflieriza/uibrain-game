@@ -1,8 +1,3 @@
-/**
- * Definisi Tipe Data & Konfigurasi Game UIBrain.
- * Disusun terpusat agar mudah dipahami saat presentasi EXPO UIB.
- */
-
 export type ScreenName =
   | 'menu'
   | 'loading'
@@ -22,20 +17,16 @@ export interface CardItem {
   title: string;
   theme: ThemeKey;
   category: string;
-  constellationCode: string;
   subtitle: string;
   description: string;
   accentColor: string;
   sortOrder: number;
-  imageUrl: string;
   imagePixel: string;
   imageReal: string;
 }
 
 export interface DeckCard extends CardItem {
-  /** Kunci unik pasangan untuk mengecek kecocokan 2 kartu */
   pairKey: number;
-  /** ID unik setiap instance kartu di grid */
   uid: string;
 }
 
@@ -44,7 +35,6 @@ export interface LeaderboardEntry {
   rank: number;
   playerName: string;
   npm: string;
-  nim: string;
   programStudi: string;
   theme: ThemeKey;
   difficulty: DifficultyKey;
@@ -61,15 +51,9 @@ export interface CampusMeta {
   totalGamesPlayed: number;
 }
 
-export interface PlayerProfile {
-  nama: string;
-  npm: string;
-  programStudi: string;
-}
-
 export interface AudioSettings {
-  bgmVolume: number; // 0.0 - 1.0
-  sfxVolume: number; // 0.0 - 1.0
+  bgmVolume: number;
+  sfxVolume: number;
   muted: boolean;
 }
 
@@ -82,12 +66,19 @@ export interface GameResult {
   unlockedIds: number[];
 }
 
+export interface ScoreSubmitResponse {
+  status: string;
+  savedScore: LeaderboardEntry;
+  boards: Record<string, LeaderboardEntry[]>;
+  totalGamesPlayed: number;
+}
+
 export interface GameIndexProps {
   cards: CardItem[];
-  topFive: LeaderboardEntry[];
-  leaderboard: LeaderboardEntry[];
+  boards: Record<string, LeaderboardEntry[]>;
   lastSavedScore: LeaderboardEntry | null;
   campusMeta: CampusMeta;
+  onScoreSaved?: (response: ScoreSubmitResponse) => void;
 }
 
 export interface ModeOption {
@@ -154,7 +145,7 @@ export const DIFFICULTY_OPTIONS: Record<DifficultyKey, DifficultyOption> = {
     cols: 3,
     rows: 2,
     timeLimitSec: 60,
-    sliderT: 0.15,
+    sliderT: 0.16,
     description: 'Grid 2×3 (6 kartu / 3 pasang). Cocok untuk pemanasan cepat!',
     accent: '#4fd1c5',
   },
@@ -180,7 +171,7 @@ export const DIFFICULTY_OPTIONS: Record<DifficultyKey, DifficultyOption> = {
     cols: 4,
     rows: 4,
     timeLimitSec: 180,
-    sliderT: 0.85,
+    sliderT: 0.84,
     description: 'Grid 4×4 (16 kartu / 8 pasang). Uji fokus dan ketajaman ingatan!',
     accent: '#fbbf24',
   },
@@ -206,4 +197,11 @@ export function estimateScore(
   const movePenalty = Math.max(0, moves - ideal) * 35;
   const timePenalty = Math.max(0, elapsedSeconds) * 8;
   return Math.max(150, base - movePenalty - timePenalty);
+}
+
+export function formatDuration(totalSeconds: number): string {
+  const clamped = Math.max(0, Math.floor(totalSeconds));
+  const mins = Math.floor(clamped / 60);
+  const secs = clamped % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }

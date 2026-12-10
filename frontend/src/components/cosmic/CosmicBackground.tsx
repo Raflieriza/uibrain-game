@@ -1,70 +1,50 @@
-/**
- * Latar mythic cosmic pixel: aurora blok + bintang/bulan pixel.
- */
+import { Gradient } from '../ui/gradient';
+
 interface CosmicBackgroundProps {
-  variant?: 'default' | 'loading' | 'menu';
+  variant?: 'default' | 'loading' | 'menu' | 'mode' | 'difficulty';
 }
 
-const STARS = [
-  { top: '8%', left: '12%', sm: false },
-  { top: '14%', left: '78%', sm: true },
-  { top: '22%', left: '42%', sm: true },
-  { top: '18%', left: '88%', sm: false },
-  { top: '36%', left: '6%', sm: true },
-  { top: '48%', left: '92%', sm: true },
-  { top: '62%', left: '18%', sm: false },
-  { top: '70%', left: '70%', sm: true },
-  { top: '82%', left: '40%', sm: true },
-  { top: '28%', left: '58%', sm: true },
+export const SHADCN_GRADIENT_COLORS = [
+  '#11188a',
+  '#ffffff',
+  '#7df7e0',
+  '#f4b5ff',
+  '#ffffff',
+  '#5e46d6',
+  '#11188a',
 ];
 
+export const SHADCN_FALLBACK_BG = [
+  'radial-gradient(ellipse 68% 66% at 52% 62%, #7df7e0 0%, rgba(125,247,224,0) 64%)',
+  'radial-gradient(ellipse 56% 52% at 62% 24%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0) 62%)',
+  'radial-gradient(ellipse 64% 62% at 14% 92%, #f4b5ff 0%, rgba(244,181,255,0) 68%)',
+  '#11188a',
+].join(', ');
+
 export function CosmicBackground({ variant = 'default' }: CosmicBackgroundProps) {
+  if (variant === 'loading' || variant === 'menu') {
+    return null;
+  }
+
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden figma-aurora-bg"
-    >
-      {/* Tekstur grid pixel lembut */}
-      <div
-        className="absolute inset-0 opacity-[0.07]"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(248,247,252,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(248,247,252,0.5) 1px, transparent 1px)',
-          backgroundSize: '16px 16px',
-          imageRendering: 'pixelated',
-        }}
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#11188a]">
+      <Gradient
+        colors={SHADCN_GRADIENT_COLORS}
+        angle={135}
+        scale={1.85}
+        warp={1.55}
+        detail={0.75}
+        flow={0.75}
+        speed={0.85}
+        softness={1}
+        contrast={1.15}
+        intensity={2}
+        grain={0.07}
+        fallback={SHADCN_FALLBACK_BG}
+        className="h-full w-full bg-[#11188a] dark:bg-[#11188a]"
       />
 
-      {STARS.map((star, idx) => (
-        <span
-          key={idx}
-          className={`px-star ${star.sm ? 'px-star-sm' : ''}`}
-          style={{ top: star.top, left: star.left }}
-        />
-      ))}
-
-      <span className="px-moon" style={{ top: '10%', right: '14%' }} />
-
-      {variant === 'loading' && (
-        <svg
-          viewBox="0 0 24 24"
-          width={64}
-          height={64}
-          className="absolute right-[12%] top-[16%] text-white drop-shadow-[3px_3px_0_#04031a]"
-        >
-          <path
-            d="M10 0 H14 V4 H18 V6 H20 V10 H24 V14 H20 V18 H18 V20 H14 V24 H10 V20 H6 V18 H4 V14 H0 V10 H4 V6 H6 V4 H10 Z"
-            fill="currentColor"
-          />
-        </svg>
-      )}
-
-      {variant === 'menu' && (
-        <span
-          className="px-star"
-          style={{ bottom: '18%', left: '8%', width: 10, height: 10, opacity: 0.7 }}
-        />
-      )}
+      <div className="absolute inset-0 bg-[#050842]/12" />
     </div>
   );
 }

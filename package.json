@@ -2,22 +2,25 @@
   "name": "uibrain-memory-match",
   "private": true,
   "version": "1.0.0",
-  "description": "UIBrain • Cosmic Memory Match (Universitas Internasional Batam) - Django 6 + Inertia + React 19 + Tailwind CSS + Framer Motion (Offline-First EXPO Edition)",
+  "description": "UIBrain - Cosmic Memory Match (Universitas Internasional Batam) - FastAPI + SQLite + React 19 + Vite + Tailwind CSS + Framer Motion",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "django": ".venv\\Scripts\\python manage.py runserver 127.0.0.1:8000",
-    "expo": ".venv\\Scripts\\python manage.py runserver 0.0.0.0:8000",
-    "start": "concurrently -n \"VITE,DJANGO\" -c \"cyan,green\" \"npm run dev\" \"npm run django\""
+    "api": ".venv\\Scripts\\python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload",
+    "expo": ".venv\\Scripts\\python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000",
+    "start": "concurrently -n \"VITE,FASTAPI\" -c \"cyan,green\" \"npm run dev\" \"npm run api\""
   },
   "dependencies": {
-    "@inertiajs/react": "^3.11.0",
+    "@radix-ui/react-progress": "^1.2.4",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "framer-motion": "^15.0.1",
     "lucide-react": "^1.70.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

@@ -1,7 +1,3 @@
-/**
- * Banner judul pixel mythic (bukan tombol).
- * Tetap memakai aset frame lokal sebagai ornamen, dibungkus gaya pixel.
- */
 import type { ReactNode } from 'react';
 
 interface OrnateBannerProps {
@@ -13,31 +9,31 @@ interface OrnateBannerProps {
 
 const BANNER_META = {
   gold: {
-    src: '/images/ui/frame-gold.png',
-    aspect: 'aspect-[616/245]',
+    src: '/images/ui/banner-gold.png',
+    aspect: 'aspect-[220/64]',
     text: 'text-[#241304]',
-    inset: 'px-[15%]',
+    inset: 'px-[15%] pt-1',
     border: 'border-[#f6d365]',
   },
   cosmic: {
-    src: '/images/ui/frame-cosmic.png',
-    aspect: 'aspect-[600/240]',
+    src: '/images/ui/banner-cosmic.png',
+    aspect: 'aspect-[220/64]',
     text: 'text-[#fde68a]',
-    inset: 'px-[14%]',
+    inset: 'px-[14%] pt-1',
     border: 'border-[#c4b5fd]',
   },
   ice: {
-    src: '/images/ui/frame-ice.png',
-    aspect: 'aspect-[603/160]',
-    text: 'text-[#120b36]',
-    inset: 'px-[12%]',
+    src: '/images/ui/banner-ice.png',
+    aspect: 'aspect-[220/64]',
+    text: 'text-[#05242e]',
+    inset: 'px-[13%] pt-1',
     border: 'border-[#99f6e4]',
   },
   lavender: {
-    src: '/images/ui/frame-lavender-gold.png',
-    aspect: 'aspect-[616/216]',
+    src: '/images/ui/banner-lavender.png',
+    aspect: 'aspect-[220/64]',
     text: 'text-[#140b38]',
-    inset: 'px-[14%]',
+    inset: 'px-[14%] pt-1',
     border: 'border-[#e8bcf5]',
   },
 };
@@ -58,12 +54,8 @@ export function OrnateBanner({
 
   return (
     <div
-      className={`relative mx-auto flex items-center justify-center select-none px-corners ${WIDTH_CLASSES[size]} ${meta.aspect} ${className}`}
+      className={`relative mx-auto flex items-center justify-center select-none drop-shadow-[0_6px_0_#04031a] ${WIDTH_CLASSES[size]} ${meta.aspect} ${className}`}
     >
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 border-[3px] bg-[#12103a] shadow-[5px_5px_0_#04031a] ${meta.border}`}
-      />
       <img
         src={meta.src}
         alt=""

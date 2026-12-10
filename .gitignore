@@ -1,4 +1,4 @@
-# Python & Django
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -7,6 +7,8 @@ venv/
 env/
 db.sqlite3
 db.sqlite3-journal
+db.sqlite3-shm
+db.sqlite3-wal
 staticfiles/
 media/
 
@@ -17,8 +19,9 @@ dist/
 .vite/
 npm-debug.log*
 
-# Environment & IDE
+# Environment, tooling & IDE
 .env
+.impeccable/
 .vscode/
 .idea/
 *.swp

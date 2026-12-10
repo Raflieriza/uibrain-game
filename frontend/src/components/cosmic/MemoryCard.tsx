@@ -1,9 +1,6 @@
-/**
- * Kartu memori 3D pixel mythic (CSS 3D + Framer Motion).
- */
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import type { DeckCard } from '../../types/game';
+import type { DeckCard, ThemeKey } from '../../types/game';
 
 interface MemoryCardProps {
   card: DeckCard;
@@ -14,6 +11,24 @@ interface MemoryCardProps {
   isCompact?: boolean;
   onFlip: (card: DeckCard) => void;
 }
+
+const THEME_BACK_META: Record<ThemeKey, { src: string; border: string; glow: string }> = {
+  DOSEN: {
+    src: '/images/ui/card-back-dosen.png',
+    border: 'border-[#f6d365]/60',
+    glow: 'from-[#4f46e5]/30 via-[#12103a] to-[#0a0826]',
+  },
+  FASILITAS: {
+    src: '/images/ui/card-back-fasilitas.png',
+    border: 'border-[#5eead4]/55',
+    glow: 'from-[#0d9488]/25 via-[#12103a] to-[#0a0826]',
+  },
+  ORGANISASI: {
+    src: '/images/ui/card-back-organisasi.png',
+    border: 'border-[#e8bcf5]/60',
+    glow: 'from-[#9333ea]/25 via-[#12103a] to-[#0a0826]',
+  },
+};
 
 export function MemoryCard({
   card,
@@ -26,6 +41,7 @@ export function MemoryCard({
 }: MemoryCardProps) {
   const [imgError, setImgError] = useState(false);
   const revealed = isFlipped || isMatched;
+  const backTheme = THEME_BACK_META[card.theme] ?? THEME_BACK_META.FASILITAS;
 
   const faceBorder = isMismatched
     ? 'border-[#fb7185] shadow-[4px_4px_0_#3a1020]'
@@ -69,28 +85,24 @@ export function MemoryCard({
           revealed ? `${card.title}, ${card.category}` : `Kartu tertutup nomor ${index + 1}`
         }
       >
-        {/* BELAKANG */}
         <div
-          className={`backface-hidden absolute inset-0 overflow-hidden border-[3px] border-[#c4b5fd] bg-[#12103a] shadow-[4px_4px_0_#04031a] px-corners ${
-            revealed ? '' : ''
-          }`}
+          className={`backface-hidden absolute inset-0 flex items-center justify-center overflow-hidden border-[3px] border-[#c4b5fd] bg-gradient-to-b ${backTheme.glow} shadow-[4px_4px_0_#04031a] px-corners`}
         >
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-[6px] border-2 ${backTheme.border}`}
+          />
           <img
-            src="/images/ui/card-back.svg"
+            src={backTheme.src}
             alt=""
             aria-hidden="true"
             draggable={false}
-            width={240}
-            height={320}
-            className="pixelated h-full w-full object-cover"
-          />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-[5px] border-2 border-[#5eead4]/35"
+            width={180}
+            height={240}
+            className="pixelated relative z-10 h-[76%] w-[76%] object-contain drop-shadow-[0_4px_10px_rgba(4,3,26,0.8)]"
           />
         </div>
 
-        {/* DEPAN */}
         <div
           className={`backface-hidden rotate-y-180 absolute inset-0 flex flex-col overflow-hidden border-[3px] bg-[#100c36] px-corners ${faceBorder}`}
         >
@@ -140,9 +152,7 @@ export function MemoryCard({
               isCompact ? 'py-1' : 'py-1.5'
             }`}
           >
-            <p className="truncate font-pixel-soft text-sm text-[#f8f7fc] sm:text-base">
-              {card.title}
-            </p>
+            <p className="truncate font-pixel-soft text-base text-[#f8f7fc]">{card.title}</p>
           </div>
         </div>
       </motion.button>

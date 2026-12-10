@@ -1,1 +1,0 @@
-"""UIBrain Game application."""

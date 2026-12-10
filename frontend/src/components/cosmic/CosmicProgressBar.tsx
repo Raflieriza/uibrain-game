@@ -1,6 +1,3 @@
-/**
- * Progress / timer bar bersegmen pixel 12-bit.
- */
 interface CosmicProgressBarProps {
   percent: number;
   mode?: 'smooth' | 'linear';

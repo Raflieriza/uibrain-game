@@ -1,13 +1,16 @@
-/**
- * Mesin Audio Offline (Web Audio API) untuk UIBrain.
- * Menghasilkan efek suara (SFX) dan musik latar kosmik (BGM) secara real-time
- * tanpa bergantung pada file MP3 eksternal atau koneksi internet.
- */
 import type { AudioSettings } from '../types/game';
 
+export type BgmTrack = 'menu' | 'game';
+
+const TRACK_URLS: Record<BgmTrack, string> = {
+  menu: '/audio/bgm-menu.mp3',
+  game: '/audio/bgm-game.mp3',
+};
+const CLICK_SFX_URL = '/audio/click.mp3';
+
 let audioCtx: AudioContext | null = null;
-let bgmTimer: number | null = null;
-let bgmStep = 0;
+let activeTrack: BgmTrack = 'menu';
+const bgmElements: Partial<Record<BgmTrack, HTMLAudioElement>> = {};
 
 let settings: AudioSettings = {
   bgmVolume: 0.45,
@@ -31,27 +34,91 @@ function getContext(): AudioContext | null {
   return audioCtx;
 }
 
+function getBgmAudio(track: BgmTrack): HTMLAudioElement | null {
+  if (typeof window === 'undefined') return null;
+  let el = bgmElements[track];
+  if (!el) {
+    el = new Audio(TRACK_URLS[track]);
+    el.loop = true;
+    el.preload = 'auto';
+    bgmElements[track] = el;
+  }
+  return el;
+}
+
+function syncBgmPlayback(): void {
+  const current = getBgmAudio(activeTrack);
+  const otherTrack: BgmTrack = activeTrack === 'menu' ? 'game' : 'menu';
+  const other = bgmElements[otherTrack];
+
+  if (other && !other.paused) {
+    other.pause();
+    other.currentTime = 0;
+  }
+
+  if (!current) return;
+  const effectiveVolume = settings.muted ? 0 : Math.max(0, Math.min(1, settings.bgmVolume));
+  current.volume = effectiveVolume;
+  current.muted = settings.muted;
+
+  if (settings.muted || effectiveVolume <= 0.005) {
+    if (!current.paused) {
+      current.pause();
+    }
+    return;
+  }
+
+  if (current.paused) {
+    // Browser autoplay policies may reject before the first user gesture.
+    current.play().catch(() => {});
+  }
+}
+
 export function applyAudioSettings(next: AudioSettings): void {
   settings = { ...next };
-  if (settings.muted || settings.bgmVolume <= 0.01) {
-    stopBgm();
-  }
+  syncBgmPlayback();
 }
 
 export function getAudioSettings(): AudioSettings {
   return { ...settings };
 }
 
+export function setBgmTrack(track: BgmTrack): void {
+  const changed = activeTrack !== track;
+  activeTrack = track;
+  if (changed) {
+    const nextAudio = getBgmAudio(track);
+    if (nextAudio) {
+      nextAudio.currentTime = 0;
+    }
+  }
+  syncBgmPlayback();
+}
+
+export function startBgm(track?: BgmTrack): void {
+  if (track) {
+    setBgmTrack(track);
+    return;
+  }
+  syncBgmPlayback();
+}
+
+export function stopBgm(): void {
+  Object.values(bgmElements).forEach((el) => {
+    if (el && !el.paused) {
+      el.pause();
+    }
+  });
+}
+
 function playTone(
   freq: number,
   type: OscillatorType,
   duration: number,
-  baseVolume: number,
-  isBgm = false
+  baseVolume: number
 ): void {
   if (settings.muted) return;
-  const scale = isBgm ? settings.bgmVolume : settings.sfxVolume;
-  const finalVol = baseVolume * scale;
+  const finalVol = baseVolume * settings.sfxVolume;
   if (finalVol <= 0.002) return;
 
   try {
@@ -74,15 +141,21 @@ function playTone(
     osc.start();
     osc.stop(ctx.currentTime + duration + 0.02);
   } catch {
-    // Abaikan jika browser belum mengizinkan audio sebelum interaksi pengguna
+    // Ignore playback errors before the first user interaction.
   }
 }
 
-/* ========================================================================= */
-/* EFEK SUARA INTERAKTIF (SFX)                                               */
-/* ========================================================================= */
 export function playClick(): void {
-  playTone(580, 'triangle', 0.09, 0.14);
+  if (typeof window === 'undefined' || settings.muted || settings.sfxVolume <= 0.005) return;
+  try {
+    const sfx = new Audio(CLICK_SFX_URL);
+    sfx.volume = Math.max(0, Math.min(1, settings.sfxVolume));
+    sfx.play().catch(() => {
+      playTone(580, 'triangle', 0.09, 0.14);
+    });
+  } catch {
+    playTone(580, 'triangle', 0.09, 0.14);
+  }
 }
 
 export function playHover(): void {
@@ -98,9 +171,9 @@ export function playCardFlip(): void {
 }
 
 export function playCardMatch(): void {
-  playTone(523.25, 'sine', 0.16, 0.16); // C5
-  window.setTimeout(() => playTone(659.25, 'sine', 0.18, 0.18), 75); // E5
-  window.setTimeout(() => playTone(783.99, 'triangle', 0.28, 0.2), 155); // G5
+  playTone(523.25, 'sine', 0.16, 0.16);
+  window.setTimeout(() => playTone(659.25, 'sine', 0.18, 0.18), 75);
+  window.setTimeout(() => playTone(783.99, 'triangle', 0.28, 0.2), 155);
 }
 
 export function playCardMismatch(): void {
@@ -126,29 +199,4 @@ export function playTimeUp(): void {
   notes.forEach((freq, idx) => {
     window.setTimeout(() => playTone(freq, 'sawtooth', 0.25, 0.09), idx * 140);
   });
-}
-
-/* ========================================================================= */
-/* MUSIK LATAR KOSMIK (AMBIENT BGM)                                          */
-/* ========================================================================= */
-const COSMIC_ARPEGGIO = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 349.23];
-
-export function startBgm(): void {
-  if (typeof window === 'undefined') return;
-  if (settings.muted || settings.bgmVolume <= 0.01) return;
-  if (bgmTimer !== null) return;
-
-  bgmTimer = window.setInterval(() => {
-    if (settings.muted || settings.bgmVolume <= 0.01) return;
-    const freq = COSMIC_ARPEGGIO[bgmStep % COSMIC_ARPEGGIO.length];
-    bgmStep += 1;
-    playTone(freq, 'sine', 0.65, 0.075, true);
-  }, 720);
-}
-
-export function stopBgm(): void {
-  if (bgmTimer !== null) {
-    window.clearInterval(bgmTimer);
-    bgmTimer = null;
-  }
 }

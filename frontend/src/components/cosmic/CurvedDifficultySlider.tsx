@@ -1,13 +1,5 @@
-/**
- * Curved Difficulty Slider (Screen 4 - Referensi Figma Frame 10).
- * Menggunakan SVG Quadratic Bezier Path melengkung ke bawah dengan indikator berlian
- * yang meluncur mulus mengikuti garis lengkung + kemiringan tangen kurva,
- * mendukung geser pointer/sentuhan dan navigasi keyboard (Panah Kiri/Kanan/Home/End).
- *
- * Kurva: B(t) = (1-t)^2 * P0 + 2(1-t)t * P1 + t^2 * P2
- */
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { useMotionValue, useMotionValueEvent, useReducedMotion, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring } from 'framer-motion';
 import { DIFFICULTY_OPTIONS, type DifficultyKey } from '../../types/game';
 import { playSliderTick } from '../../utils/sound';
 
@@ -16,17 +8,16 @@ interface CurvedDifficultySliderProps {
   onChange: (level: DifficultyKey) => void;
 }
 
-const P0 = { x: 60, y: 65 };
-const P1 = { x: 300, y: 175 };
-const P2 = { x: 540, y: 65 };
+const P0 = { x: 64, y: 58 };
+const P1 = { x: 300, y: 162 };
+const P2 = { x: 536, y: 58 };
 
 const ORDER: DifficultyKey[] = ['EASY', 'MEDIUM', 'HARD'];
 
-const STOPS: Array<{ key: DifficultyKey; t: number }> = [
-  { key: 'EASY', t: 0.15 },
-  { key: 'MEDIUM', t: 0.5 },
-  { key: 'HARD', t: 0.85 },
-];
+const STOPS: Array<{ key: DifficultyKey; t: number }> = ORDER.map((key) => ({
+  key,
+  t: DIFFICULTY_OPTIONS[key].sliderT,
+}));
 
 function getPointOnCurve(t: number): { x: number; y: number } {
   const u = 1 - t;
@@ -36,14 +27,6 @@ function getPointOnCurve(t: number): { x: number; y: number } {
   };
 }
 
-/** Hitung sudut tangen kurva Bezier pada parameter t (dalam derajat, dibatasi lembut) */
-function getCurveAngleDeg(t: number): number {
-  const dx = 2 * (1 - t) * (P1.x - P0.x) + 2 * t * (P2.x - P1.x);
-  const dy = 2 * (1 - t) * (P1.y - P0.y) + 2 * t * (P2.y - P1.y);
-  return (Math.atan2(dy, dx) * 180) / Math.PI * 0.55;
-}
-
-/** Sub-kurva Bezier eksak dari P0 hingga parameter t menggunakan algoritma De Casteljau */
 function getActiveSubCurvePath(t: number): string {
   const clamped = Math.min(1, Math.max(0, t));
   const q0x = P0.x + clamped * (P1.x - P0.x);
@@ -73,7 +56,7 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
 
   const initialT = DIFFICULTY_OPTIONS[value].sliderT;
   const targetT = useMotionValue(initialT);
-  const springT = useSpring(targetT, { stiffness: 320, damping: 28, mass: 0.65 });
+  const springT = useSpring(targetT, { stiffness: 310, damping: 28, mass: 0.65 });
   const [renderT, setRenderT] = useState(initialT);
 
   useMotionValueEvent(springT, 'change', (latest) => {
@@ -94,7 +77,6 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
   }, [value, isDragging, prefersReduced, targetT, springT]);
 
   const thumbPos = getPointOnCurve(renderT);
-  const thumbTilt = getCurveAngleDeg(renderT);
   const activeMeta = DIFFICULTY_OPTIONS[value];
 
   const clientXToT = useCallback((clientX: number): number => {
@@ -103,10 +85,11 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
     const rect = svg.getBoundingClientRect();
     const viewX = ((clientX - rect.left) / rect.width) * 600;
     const rawT = (viewX - P0.x) / (P2.x - P0.x);
-    return Math.min(0.85, Math.max(0.15, rawT));
+    return Math.min(0.84, Math.max(0.16, rawT));
   }, []);
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     setIsDragging(true);
     const nextT = clientXToT(e.clientX);
@@ -178,12 +161,12 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
   };
 
   return (
-    <div className="w-full max-w-2xl select-none">
+    <div className="flex w-full max-w-2xl flex-col items-center select-none">
       <svg
         ref={svgRef}
         tabIndex={0}
-        viewBox="0 0 600 220"
-        className={`h-auto w-full touch-none overflow-visible ${
+        viewBox="0 0 600 205"
+        className={`h-auto w-full touch-none select-none overflow-visible outline-none focus:outline-none focus-visible:outline-none ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
         onPointerDown={handlePointerDown}
@@ -205,58 +188,43 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
             <stop offset="100%" stopColor="#f6d365" />
           </linearGradient>
           <linearGradient id="arcCasingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stopColor="#2c226b" />
-            <stop offset="100%" stopColor="#140d3a" />
+            <stop offset="0%" stopColor="#261d5c" />
+            <stop offset="100%" stopColor="#120c36" />
           </linearGradient>
         </defs>
 
-        {/* Garis konstelasi tipis di atas lengkungan (referensi Frame 10) */}
-        <path
-          d="M 105 54 Q 165 34 225 54 T 345 54 T 465 54"
-          fill="none"
-          stroke="rgba(216, 212, 242, 0.35)"
-          strokeWidth="1.8"
-          strokeDasharray="6 6"
-          strokeLinecap="square"
-        />
-
-        {/* Bingkai luar rel lengkung */}
         <path
           d={`M ${P0.x} ${P0.y} Q ${P1.x} ${P1.y} ${P2.x} ${P2.y}`}
           fill="none"
-          stroke="rgba(181, 207, 249, 0.45)"
-          strokeWidth="34"
-          strokeLinecap="square"
+          stroke="rgba(181, 207, 249, 0.35)"
+          strokeWidth="28"
+          strokeLinecap="round"
         />
 
-        {/* Lapisan dasar trek lengkung */}
         <path
           d={`M ${P0.x} ${P0.y} Q ${P1.x} ${P1.y} ${P2.x} ${P2.y}`}
           fill="none"
           stroke="url(#arcCasingGrad)"
-          strokeWidth="26"
-          strokeLinecap="square"
+          strokeWidth="22"
+          strokeLinecap="round"
         />
 
-        {/* Rel redup penuh */}
         <path
           d={`M ${P0.x} ${P0.y} Q ${P1.x} ${P1.y} ${P2.x} ${P2.y}`}
           fill="none"
-          stroke="rgba(196, 181, 253, 0.28)"
-          strokeWidth="8"
-          strokeLinecap="square"
+          stroke="rgba(196, 181, 253, 0.2)"
+          strokeWidth="6"
+          strokeLinecap="round"
         />
 
-        {/* Lintasan aktif bercahaya mengikuti posisi berlian */}
         <path
           d={getActiveSubCurvePath(renderT)}
           fill="none"
           stroke="url(#arcTrackGrad)"
-          strokeWidth="8"
-          strokeLinecap="square"
+          strokeWidth="7"
+          strokeLinecap="round"
         />
 
-        {/* 3 Titik Pemberhentian: Easy, Medium, Hard */}
         {STOPS.map((stop) => {
           const pos = getPointOnCurve(stop.t);
           const meta = DIFFICULTY_OPTIONS[stop.key];
@@ -271,41 +239,44 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
               }}
               className="cursor-pointer"
             >
+              {/* Expand hit area without altering the rendered stop crystal. */}
+              <circle cx={pos.x} cy={pos.y} r="30" fill="transparent" />
+
               {isCurrent && (
-                <circle
-                  cx={pos.x}
-                  cy={pos.y}
-                  r="16"
+                <polygon
+                  points={`${pos.x},${pos.y - 16} ${pos.x + 16},${pos.y} ${pos.x},${pos.y + 16} ${pos.x - 16},${pos.y}`}
                   fill={meta.accent}
                   opacity="0.22"
                 />
               )}
-              <circle
-                cx={pos.x}
-                cy={pos.y}
-                r={isCurrent ? 10 : 7}
+
+              <polygon
+                points={`${pos.x},${pos.y - (isCurrent ? 10 : 7)} ${pos.x + (isCurrent ? 10 : 7)},${pos.y} ${pos.x},${pos.y + (isCurrent ? 10 : 7)} ${pos.x - (isCurrent ? 10 : 7)},${pos.y}`}
                 fill={isCurrent ? meta.accent : '#130b2e'}
                 stroke="#f8f7fc"
-                strokeWidth="2.5"
+                strokeWidth="2"
               />
 
               <text
                 x={pos.x}
-                y={pos.y + 48}
+                y={pos.y + 40}
                 textAnchor="middle"
                 fill={isCurrent ? '#f8f7fc' : '#d8d4f2'}
-                fontSize={isCurrent ? '18' : '15'}
+                fontSize={isCurrent ? '17' : '15'}
                 fontWeight={isCurrent ? '800' : '600'}
-                style={{ textShadow: '0 2px 8px rgba(8, 10, 48, 0.9)' }}
+                style={{
+                  fontFamily: 'var(--font-body)',
+                  textShadow: '0 2px 6px rgba(4, 3, 26, 0.9)',
+                }}
               >
                 {meta.label}
               </text>
               <text
                 x={pos.x}
-                y={pos.y + 68}
+                y={pos.y + 58}
                 textAnchor="middle"
                 fill={isCurrent ? meta.accent : '#c9c3e6'}
-                fontSize="12"
+                fontSize="14"
                 fontWeight="700"
                 className="font-mono-num"
               >
@@ -315,26 +286,26 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
           );
         })}
 
-        {/* Diamond / Crystal Thumb yang meluncur mulus dan miring mengikuti tangen lengkungan */}
         <g
-          transform={`translate(${thumbPos.x}, ${thumbPos.y - 24}) rotate(${thumbTilt.toFixed(1)}) scale(${
-            isDragging ? 1.12 : 1
-          })`}
-          style={{ filter: `drop-shadow(3px 3px 0 #04031a)` }}
+          transform={`translate(${thumbPos.x}, ${thumbPos.y}) scale(${isDragging ? 1.12 : 1})`}
+          style={{ filter: 'drop-shadow(2px 3px 0 #04031a)' }}
         >
           <polygon
-            points="0,-24 16,0 0,24 -16,0"
+            points="0,-20 15,0 0,20 -15,0"
             fill={activeMeta.accent}
             stroke="#f8f7fc"
-            strokeWidth="3"
+            strokeWidth="2.5"
           />
-          <polygon points="0,-13 8,0 0,13 -8,0" fill="#f8f7fc" opacity="0.55" />
-          <rect x="-2" y="-6" width="4" height="4" fill="#ffffff" />
+          <polygon points="0,-11 8,0 0,11 -8,0" fill="#f8f7fc" opacity="0.48" />
+          <rect x="-2" y="-2" width="4" height="4" fill="#ffffff" />
         </g>
       </svg>
 
-      {/* Tombol Pilihan Langsung (target sentuh >= 44px untuk HP & aksesibilitas) */}
-      <div className="mt-2 flex flex-wrap items-center justify-center gap-3">
+      <div
+        role="group"
+        aria-label="Pilihan cepat tingkat kesulitan"
+        className="px-9slice px-9slice-cosmic mt-2 inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5"
+      >
         {STOPS.map((stop) => {
           const meta = DIFFICULTY_OPTIONS[stop.key];
           const isCurrent = value === stop.key;
@@ -344,13 +315,22 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
               type="button"
               onClick={() => selectStop(stop.key)}
               aria-pressed={isCurrent}
-              className={`min-h-[44px] border-[3px] px-4 py-2 font-display text-[10px] uppercase tracking-wide transition-colors px-corners-sm ${
-                isCurrent
-                  ? 'border-[#f6d365] bg-[#1e1756] text-[#f8f7fc] shadow-[3px_3px_0_#04031a]'
-                  : 'border-[#7c5cff] bg-[#120e3d] text-[#d8d4f2] hover:border-[#c4b5fd] hover:text-[#f8f7fc]'
+              className={`relative z-10 min-h-[44px] px-4 py-2 font-body text-xs font-extrabold transition-colors ${
+                isCurrent ? 'text-[#fde68a]' : 'text-[#d8d4f2] hover:text-[#f8f7fc]'
               }`}
             >
-              {meta.label} ({meta.gridLabel})
+              {isCurrent && (
+                <motion.span
+                  layoutId="difficulty-active-chip"
+                  transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 border-2 border-[#f6d365] bg-[#291b4c] shadow-[inset_0_2px_0_rgba(254,240,138,0.22)]"
+                />
+              )}
+              <span className="relative z-10">
+                {meta.label}{' '}
+                <span className="font-mono-num text-[13px] opacity-90">({meta.gridLabel})</span>
+              </span>
             </button>
           );
         })}
