@@ -21,6 +21,7 @@ npm-debug.log*
 
 # Environment, tooling & IDE
 .env
+.vercel
 .impeccable/
 .vscode/
 .idea/
@@ -28,3 +29,6 @@ npm-debug.log*
 *.swo
 .DS_Store
 Thumbs.db
+
+.vercel
+.env*

@@ -1,13 +1,16 @@
 """SQLite database helpers for UIBrain cards and category leaderboards."""
 
 from datetime import datetime, timezone
+import os
 from pathlib import Path
 import sqlite3
 
 from .seed_data import DEFAULT_LEADERBOARD_SCORES, DEFAULT_UIB_CARDS
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "db.sqlite3"
+# Serverless environments have a read-only repo filesystem, so store ephemeral SQLite data in /tmp.
+DB_PATH = Path("/tmp/db.sqlite3") if os.environ.get("VERCEL") else BASE_DIR / "db.sqlite3"
+_db_initialized = False
 
 BASE_SCORE_BY_DIFFICULTY = {"EASY": 1000, "MEDIUM": 2000, "HARD": 3500}
 IDEAL_MOVES_BY_DIFFICULTY = {"EASY": 3, "MEDIUM": 6, "HARD": 8}
@@ -15,13 +18,19 @@ THEMES = ("DOSEN", "FASILITAS", "ORGANISASI")
 DIFFICULTIES = ("EASY", "MEDIUM", "HARD")
 
 
-def get_connection() -> sqlite3.Connection:
-    """Open a SQLite connection configured for concurrent local reads and writes."""
+def _open_raw_connection() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH, timeout=5.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=5000")
     return conn
+
+
+def get_connection() -> sqlite3.Connection:
+    """Open a SQLite connection, lazily initializing tables on fresh serverless containers."""
+    if not _db_initialized:
+        init_db()
+    return _open_raw_connection()
 
 
 def get_card_image_paths(theme: str, sort_order: int) -> tuple[str, str]:
@@ -93,8 +102,9 @@ def _create_tables(conn: sqlite3.Connection) -> None:
 
 def init_db() -> None:
     """Create tables and seed default cards and scores when the database is empty."""
+    global _db_initialized
     now_iso = datetime.now(timezone.utc).isoformat()
-    with get_connection() as conn:
+    with _open_raw_connection() as conn:
         _create_tables(conn)
 
         card_count = conn.execute("SELECT COUNT(*) FROM game_campuscard").fetchone()[0]
@@ -151,6 +161,7 @@ def init_db() -> None:
                         now_iso,
                     ),
                 )
+    _db_initialized = True
 
 
 def _row_to_card_dict(row: sqlite3.Row) -> dict:

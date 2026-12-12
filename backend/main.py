@@ -127,8 +127,8 @@ if (PUBLIC_DIR / "fonts").exists():
 if (PUBLIC_DIR / "audio").exists():
     app.mount("/audio", StaticFiles(directory=PUBLIC_DIR / "audio"), name="audio")
 
-(DIST_DIR / "assets").mkdir(parents=True, exist_ok=True)
-app.mount("/assets", StaticFiles(directory=DIST_DIR / "assets"), name="assets")
+if (DIST_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=DIST_DIR / "assets"), name="assets")
 
 
 @app.get("/")
