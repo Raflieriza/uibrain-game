@@ -1,67 +1,65 @@
 # UIBrain Design Direction (`DESIGN.md`)
 
-> **Design Read:** Reading this as an interactive **Cosmic Mythical** campus memory-match pixel game for Universitas Internasional Batam EXPO visitors, anchored directly to Figma Frames 7 to 12 and the 4 ornate mythical banner frames, dial `ENERGY 3 / RHYTHM 2 / MOTION 2`.
+> **Design Read:** Cosmic Mythical 12-bit/16-bit pixel arcade game for Universitas Internasional Batam (UIB) Campus EXPO, tuned for a single-laptop local desktop demo (`ENERGY 3 / RHYTHM 2 / MOTION 2`).
 
-## 1. Visual Identity: Cosmic Mythical (Multi-Tone Palette from Figma)
-- Never flatten the UI into a single monotone dark purple. Combine the full Cosmic Mythical Figma swatch range so every surface has distinct mythical depth:
-  - **Royal Night Navy & Cobalt:** `#081063`, `#1a2cb0`, `#151454` (deep cosmos & starry anchors)
-  - **Luminous Lilac & Lavender:** `#e8bcf5`, `#c4b5fd`, `#7c5cff` (aurora glow, timer bars, secondary panels)
-  - **Periwinkle & Icy Sky:** `#b5cff9`, `#93c5fd` (icy ornate menu buttons & highlights)
-  - **Emerald Mint Crystal:** `#19cfa8`, `#5eead4`, `#d2ecc4` (hexagonal mode crystals, time telemetry, matched cards)
-  - **Mythical Gold & Bronze:** `#f6d365`, `#d4a359`, `#fde68a` (victory banners, #1 podium, score highlights, hard mode)
-- **Banner UI vs Button UI:**
-  - Ornate raster PNG banners (`frame-gold.png`, `frame-cosmic.png`, `frame-lavender-gold.png`) are rendered via `OrnateBanner` at their locked natural aspect ratio (`object-contain`), never stretched across wide forms.
-  - Main Menu buttons (`START`, `OPTIONS`, `GALLERY`) use the natural-ratio `frame-ice.png` asset (`~260x72px`), while full-width/variable buttons (`SIMPAN SKOR`, `MULAI ARENA`, `LANJUTKAN`) use scalable mythical beveled `OrnateButton`s so zero warping ever occurs.
+## 1. Visual Identity & Surfaces
+- **Multi-Tone Cosmic Palette:** Pair deep cobalt night blues with luminous lilac, icy sky blue, mint cyan, and arcade gold so every state has clear contrast.
+- **Shader Backdrop (`CosmicBackground` & `Gradient`):** Uses the local shadcn WebGL2 `<Gradient>` scene (`colors: ["#11188a", "#ffffff", "#7df7e0", "#f4b5ff", "#ffffff", "#5e46d6", "#11188a"]`, `intensity={2}`, `grain={0.07}`) with a CSS radial fallback on `mode`, `difficulty`, `arena`, `victory`, `gallery`, and `options` screens, and directly behind `loading` and the `MainMenuScreen` right rail.
+- **No Unnecessary Scrollbars:** Transitions sit inside a `1x1` stacked CSS grid (`grid-cols-1 grid-rows-1`) so entering and exiting screens overlap cleanly without triggering vertical scrollbar flicker.
+- **Desktop-Only Expo Canvas:** Designed strictly for desktop laptop viewports (`1280px` to `1440px` max width). Do not add responsive mobile breakpoints (`sm:`, `md:`, `lg:`, `xl:`, `2xl:`).
 
-## 1. Visual Identity & Liveliness Dials
-- **Dial ENERGY 3 (Bold):** Full-screen tactile game surfaces with bespoke ornate corner filigree, faceted hexagonal mode crystals, and a curved arc difficulty selector.
-- **Dial RHYTHM 2 (Balanced with deliberate breaks):** Asymmetric split title screen (illustrated campus card table left, midnight command rail right), followed by focused single-task game stages (centered loader, three-column hex crystal stage, curved arc stage, symmetric card arena, two-column victory podium).
-- **Dial MOTION 2 (Choreographed transitions & interaction physics):** Smooth screen transitions, staggered 3D card deal into grid positions, spring 3D card flip (`rotateY`), and responsive slider drag. Perpetual infinite bounce/pulse loops are disabled; resting elements stay calm until interacted with.
-
-## 2. Color Tokens (3 Core Colors + 1 Accent + Neutrals)
+## 2. CSS Design Tokens (`frontend/css/app.css`)
 ```css
 :root {
-  /* Core 1: Midnight Indigo (Canvas & Matte Surfaces) */
-  --uib-bg-canvas: #130b2e;
-  --uib-bg-surface: #1b1242;
-  --uib-bg-elevated: #241954;
-  --uib-bg-rail: #160e3a;
+  --px-void: #07061a;
+  --px-night: #0d1042;
+  --px-indigo: #16124a;
+  --px-panel: #12103a;
+  --px-panel-deep: #0c0a2c;
+  --px-lavender: #c4b5fd;
+  --px-lilac: #e8bcf5;
+  --px-cyan: #5eead4;
+  --px-mint: #99f6e4;
+  --px-pink: #f9a8d4;
+  --px-gold: #f6d365;
+  --px-amber: #fbbf24;
+  --px-rose: #fb7185;
+  --px-ink: #f8f7fc;
+  --px-muted: #d8d4f2;
+  --px-dim: #9b93c9;
 
-  /* Core 2: Celestial Violet (Frames, Progress Bars, Trim) */
-  --uib-violet-border: #6f59c9;
-  --uib-violet-bar: #5335cf;
-  --uib-violet-trim: #c4b5fd;
+  --px-shadow-block: 4px 4px 0 #04031a;
+  --px-shadow-block-lg: 6px 6px 0 #04031a;
 
-  /* Core 3: Mint Teal (Hexagonal Crystals & Matched Card Confirmation) */
-  --uib-mint-deep: #134e4a;
-  --uib-mint-fill: #2dd4bf;
-  --uib-mint-light: #ccfbf1;
-
-  /* Deliberate Accent: Ornate Fantasy Gold (Focal Crests, #1 Rank, Primary Action) */
-  --uib-gold: #f4c869;
-  --uib-gold-soft: #fde68a;
-
-  /* Neutrals */
-  --uib-text-primary: #f8f7fc;
-  --uib-text-secondary: #c9c3e6;
-  --uib-ink-dark: #120b2e;
+  --font-arcade: 'Jersey 10', 'VT323', ui-monospace, monospace;
+  --font-pixel: 'Press Start 2P', 'VT323', ui-monospace, monospace;
+  --font-pixel-soft: 'VT323', 'Press Start 2P', ui-monospace, monospace;
+  --font-body: 'Nunito', ui-sans-serif, system-ui, sans-serif;
 }
 ```
 
-## 3. Typography
-- **Display Titles (`'Press Start 2P'`):** Used strictly for short arcade screen headers (`SELECT MODE`, `DIFFICULTY LEVEL`, `YOU WIN!`, `GALLERY UIB`, `OPTIONS`) to match the pixel-art UIBrain mascot.
-- **UI & Reading Copy (`'Plus Jakarta Sans'`):** Used for all Indonesian instructions, card names, form labels, buttons, and leaderboard entries for comfortable mobile scanning.
-- **Numeric Telemetry (`'Space Mono'` with `tabular-nums`):** Used exclusively for countdown timers, step counters, and scores so digits never jitter horizontally.
+## 3. Offline Typography (`frontend/public/fonts/`)
+- **`Jersey 10` (`--font-arcade`):** Used across all 3D beveled arcade buttons (`OrnateButton`, `ui/button`, `.px-9slice`) to match sharp retro arcade button lettering.
+- **`Press Start 2P` (`--font-pixel`):** Used for short uppercase screen titles (`OPTIONS`, `YOU WIN!`), `LOADING...`, and compact pixel tags (`KAMU`, `ASLI UIB`).
+- **`VT323` (`--font-pixel-soft`):** Used for subtitles, card captions, and the difficulty quick-select bar.
+- **`Nunito` (`--font-body`):** Used for Indonesian UI instructions, form labels, card descriptions, and leaderboard rows.
+- **`tabular-nums` (`.font-mono-num`):** Used on countdown timers, move counters, percentages, and scores so digits remain aligned when ticking.
 
-## 4. Surface, Radius, & Effect Caps
-- **Matte Surfaces:** Panels and cards sit solid on `#1B1242` or `#241954` with crisp borders and SVG corner ornaments. Glassmorphism (`backdrop-blur-sm`) is restricted solely to full-screen modal overlays (Pause, Card Detail).
-- **Radius Hierarchy:** `8px` (`rounded-lg`) for ornate panels/banners, `12px` (`rounded-xl`) for memory cards and form inputs, `9999px` (`rounded-full`) reserved exclusively for Figma's purple Loading/Timer capsule bar (Frames 8 and 11) and the two circular bottom-right Arena utility buttons (Frame 11).
-- **Glow Focus Cap:** Glow is reserved solely as a state accent on the active focal element (selected hex crystal, active difficulty diamond thumb, matched card pair, victory crest).
+## 4. Real Raster Assets (`frontend/public/images/ui/`)
+Design assets are imported as real PNG/JPG files with `image-rendering: pixelated` (`.pixelated`) rather than faking complex artwork with inline CSS SVGs:
+- **Home Artwork & Mascot:** `home-characters.png` (split left panel) and looping `mascot-loop-test.png` inside `UIBrainEmblem`.
+- **Ornate Banners (`OrnateBanner`):** `banner-gold.png`, `banner-cosmic.png`, `banner-ice.png`, `banner-lavender.png` rendered at natural aspect ratio (`object-contain`).
+- **3D Arcade Buttons (`OrnateButton` & `Button`):** Pure stepped 3D pixel bevels via `.px-9slice-*` variants (`ice`, `green`, `gold`, `lavender`, `cosmic`, `rose`) paired with `Jersey 10`.
+- **Loading Bar (`LoadingScreen`):** Rounded pixel shell `loading-bar-shell.png` wrapping 12 clipped glowing interior segments (`overflow-hidden` prevents highlight bleed at the rounded ends) with no percentage counter.
+- **Mode Selectors (`HexModeCard`):** `mode-selector-dosen.png`, `mode-selector-fasilitas.png`, `mode-selector-organisasi.png`.
+- **Card Backs (`MemoryCard`):** Theme crests `card-back-dosen.png`, `card-back-fasilitas.png`, `card-back-organisasi.png`.
+- **Match Reveal (`MatchRevealOverlay`):** Rotating 8-bit sunburst `match-glow-rays.png` behind a multi-axis impact shake on the merged card, which turns white and bursts immediately into side-by-side Pixel Art and Real UIB Photo (`imageReal`) cards.
 
-## 5. Mandatory Decision Reasons (R-31)
-- **Why this color palette:** Midnight Indigo (`#130B2E`), Celestial Violet (`#7C5CFF`), Mint Teal (`#2DD4BF`), and Ornate Gold (`#F4C869`) directly implement the Figma mockup frames and ornate banner references while maintaining WCAG AA contrast.
-- **Why dark mode:** A dark cosmic night canvas matches Figma Frames 7 to 12 and makes the illuminated memory cards, cyan mode crystals, and pink pixel mascot pop under bright EXPO hall lighting without eye strain.
-- **Why this layout:** An asymmetric split title screen highlights the campus game scene alongside the command rail, while gameplay stages remove chrome so touch players can focus on the cards and timer.
-- **Why this typography:** Pixel display headers echo the pixel-art brain mascot, while geometric sans-serif body text keeps Indonesian campus descriptions legible on small smartphone screens.
-- **Why this spacing:** Generous padding (`20px` to `32px`) and minimum `44px` interactive controls prevent mis-taps by visitors playing on phones over local Wi-Fi.
-- **Why use cards & bespoke SVG emblems:** Memory matching is inherently card-based, and custom geometric SVG emblems for Dosen, Fasilitas, and UKM/HMPS distinguish categories without relying on generic stock icon styles.
+## 5. Audio (`frontend/public/audio/` & `frontend/src/utils/sound.ts`)
+- Background music loops `bgm-menu.mp3` across menus/gallery/victory and switches cleanly to `bgm-game.mp3` during active gameplay (`arena`).
+- Sound effects play `click.mp3` and procedural Web Audio cues scaled by real-time `AudioSettings` (`bgmVolume`, `sfxVolume`, `muted`).
+
+## 6. Design Decisions
+- **Why multi-tone cosmic dark canvas:** High contrast makes 3D cards, real campus photos, and gold/cyan HUD indicators pop under bright EXPO lighting.
+- **Why 1-laptop desktop sizing:** Visitors queue to play on a single demo station, so eliminating responsive CSS keeps layouts predictable without cramped mobile stacking.
+- **Why raster PNG frames & offline fonts:** Guarantees identical rendering offline during an EXPO demo without network font fallbacks or brittle CSS-drawn decorations.
