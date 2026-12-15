@@ -103,7 +103,7 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
 
       <div className="mt-3 text-center">
         <h1 className="font-display text-3xl text-[#f8f7fc] drop-shadow-[3px_3px_0_#04031a]">
-          UIB GALLERY
+          Card Gallery
         </h1>
         <p className="mx-auto mt-3 inline-block rounded border-2 border-[#0a0c2e] bg-[#0e1042]/85 px-4 py-1 font-body text-sm font-bold text-[#f8f7fc] shadow-[3px_3px_0_#04031a]">
           Browse UIB lecturers, campus facilities, and student clubs in pixel

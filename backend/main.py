@@ -72,13 +72,13 @@ app.add_middleware(
 
 @app.middleware("http")
 async def add_static_cache_headers(request: Request, call_next):
-    """Cache local images, fonts, audio, and hashed JS/CSS bundles across screen switches."""
+    """Cache hashed Vite assets long-term while forcing revalidation on mutable local media."""
     response = await call_next(request)
     path = request.url.path
     if path.startswith("/assets/"):
         response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
     elif path.startswith(("/images/", "/fonts/", "/audio/")):
-        response.headers.setdefault("Cache-Control", "public, max-age=604800")
+        response.headers["Cache-Control"] = "no-cache"
     return response
 
 

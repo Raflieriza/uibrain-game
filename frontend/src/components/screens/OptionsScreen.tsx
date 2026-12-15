@@ -36,9 +36,6 @@ export function OptionsScreen({
         <h1 className="font-display text-2xl text-[#f8f7fc] drop-shadow-[3px_3px_0_#04031a]">
           OPTIONS
         </h1>
-        <p className="mx-auto mt-3 inline-block rounded border-2 border-[#0a0c2e] bg-[#0e1042]/85 px-4 py-1 font-body text-sm font-bold text-[#f8f7fc] shadow-[3px_3px_0_#04031a]">
-          Adjust audio volume and card reveal animation settings.
-        </p>
       </div>
 
       <div className="my-auto mx-auto w-full max-w-xl py-6">

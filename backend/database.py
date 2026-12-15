@@ -35,18 +35,28 @@ def get_connection() -> sqlite3.Connection:
     return _open_raw_connection()
 
 
+def _versioned_image_url(url_path: str) -> str:
+    """Append file mtime query parameter so browsers refresh updated card artwork immediately."""
+    if not url_path:
+        return ""
+    file_path = BASE_DIR / "frontend" / "public" / url_path.lstrip("/")
+    if file_path.exists():
+        return f"{url_path}?v={int(file_path.stat().st_mtime)}"
+    return url_path
+
+
 def get_card_image_paths(theme: str, sort_order: int) -> tuple[str, str, str]:
     """Return the pixel-art, real-photo, and optional in-game card-front paths."""
     folder_by_theme = {"LECTURER": "lecturers", "LOCATION": "locations", "CLUB": "clubs"}
     folder = folder_by_theme.get(theme, "locations")
     card_front = (
-        f"/images/{folder}/card-{sort_order}.png"
+        _versioned_image_url(f"/images/{folder}/card-{sort_order}.png")
         if theme == "LECTURER" and sort_order in LECTURER_CARD_FRONT_ORDERS
         else ""
     )
     return (
-        f"/images/{folder}/pixel-{sort_order}.png",
-        f"/images/{folder}/real-{sort_order}.jpg",
+        _versioned_image_url(f"/images/{folder}/pixel-{sort_order}.png"),
+        _versioned_image_url(f"/images/{folder}/real-{sort_order}.jpg"),
         card_front,
     )
 
