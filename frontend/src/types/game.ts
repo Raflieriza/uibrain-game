@@ -1,16 +1,16 @@
 export type ScreenName =
-  | 'menu'
-  | 'loading'
-  | 'mode'
-  | 'difficulty'
-  | 'arena'
-  | 'victory'
-  | 'gallery'
-  | 'options';
+  | "menu"
+  | "loading"
+  | "mode"
+  | "difficulty"
+  | "arena"
+  | "victory"
+  | "gallery"
+  | "options";
 
-export type ThemeKey = 'DOSEN' | 'FASILITAS' | 'ORGANISASI';
+export type ThemeKey = "LECTURER" | "LOCATION" | "CLUB";
 
-export type DifficultyKey = 'EASY' | 'MEDIUM' | 'HARD';
+export type DifficultyKey = "EASY" | "MEDIUM" | "HARD";
 
 export interface CardItem {
   id: number;
@@ -23,6 +23,7 @@ export interface CardItem {
   sortOrder: number;
   imagePixel: string;
   imageReal: string;
+  imageCard?: string;
 }
 
 export interface DeckCard extends CardItem {
@@ -34,8 +35,8 @@ export interface LeaderboardEntry {
   id: number;
   rank: number;
   playerName: string;
-  npm: string;
-  programStudi: string;
+  studentId: string;
+  studyProgram: string;
   theme: ThemeKey;
   difficulty: DifficultyKey;
   moves: number;
@@ -85,7 +86,7 @@ export interface ModeOption {
   key: ThemeKey;
   title: string;
   shortTitle: string;
-  folder: 'dosen' | 'fasilitas' | 'ukm';
+  folder: "lecturers" | "locations" | "clubs";
   subtitle: string;
   accent: string;
   badge: string;
@@ -107,80 +108,80 @@ export interface DifficultyOption {
 
 export const MODE_OPTIONS: ModeOption[] = [
   {
-    key: 'DOSEN',
-    title: 'Dosen UIB',
-    shortTitle: 'Dosen',
-    folder: 'dosen',
-    subtitle: 'Kenali jajaran dosen & akademisi pengajar di UIB.',
-    accent: '#4fd1c5',
-    badge: 'KATEGORI 01',
+    key: "LECTURER",
+    title: "Lecturers",
+    shortTitle: "Lecturers",
+    folder: "lecturers",
+    subtitle: "Meet the faculty and study program leaders at UIB.",
+    accent: "#7ee0d2",
+    badge: "CATEGORY 01",
   },
   {
-    key: 'FASILITAS',
-    title: 'Fasilitas & Gedung UIB',
-    shortTitle: 'Fasilitas',
-    folder: 'fasilitas',
-    subtitle: 'Jelajahi gedung rektorat, lab komputer, hingga sport hall.',
-    accent: '#38f2c7',
-    badge: 'KATEGORI 02',
+    key: "LOCATION",
+    title: "Locations",
+    shortTitle: "Locations",
+    folder: "locations",
+    subtitle: "Explore campus landmarks, labs, auditorium, and study lounges.",
+    accent: "#94a8f3",
+    badge: "CATEGORY 02",
   },
   {
-    key: 'ORGANISASI',
-    title: 'UKM & HMPS UIB',
-    shortTitle: 'UKM & HMPS',
-    folder: 'ukm',
-    subtitle: 'Temukan HMPS, BEM Universitas, serta beragam UKM aktif.',
-    accent: '#81e6d9',
-    badge: 'KATEGORI 03',
+    key: "CLUB",
+    title: "UKM",
+    shortTitle: "UKM",
+    folder: "clubs",
+    subtitle: "Discover student clubs, HMPS associations, and BEM UIB.",
+    accent: "#b893ea",
+    badge: "CATEGORY 03",
   },
 ];
 
 export const DIFFICULTY_OPTIONS: Record<DifficultyKey, DifficultyOption> = {
   EASY: {
-    key: 'EASY',
-    label: 'Easy',
-    gridLabel: '2×3',
+    key: "EASY",
+    label: "Easy",
+    gridLabel: "2×3",
     pairs: 3,
     totalCards: 6,
     cols: 3,
     rows: 2,
     timeLimitSec: 60,
     sliderT: 0.16,
-    description: 'Grid 2×3 (6 kartu / 3 pasang). Cocok untuk pemanasan cepat!',
-    accent: '#4fd1c5',
+    description: "2×3 Grid (6 cards / 3 pairs). Great for a quick warm-up!",
+    accent: "#7ee0d2",
   },
   MEDIUM: {
-    key: 'MEDIUM',
-    label: 'Medium',
-    gridLabel: '3×4',
+    key: "MEDIUM",
+    label: "Medium",
+    gridLabel: "3×4",
     pairs: 6,
     totalCards: 12,
     cols: 4,
     rows: 3,
     timeLimitSec: 120,
     sliderT: 0.5,
-    description: 'Grid 3×4 (12 kartu / 6 pasang). Tantangan memori seimbang.',
-    accent: '#c084fc',
+    description: "3×4 Grid (12 cards / 6 pairs). Balanced memory challenge.",
+    accent: "#94a8f3",
   },
   HARD: {
-    key: 'HARD',
-    label: 'Hard',
-    gridLabel: '4×4',
+    key: "HARD",
+    label: "Hard",
+    gridLabel: "4×4",
     pairs: 8,
     totalCards: 16,
     cols: 4,
     rows: 4,
     timeLimitSec: 180,
     sliderT: 0.84,
-    description: 'Grid 4×4 (16 kartu / 8 pasang). Uji fokus dan ketajaman ingatan!',
-    accent: '#fbbf24',
+    description: "4×4 Grid (16 cards / 8 pairs). Test your focus and recall!",
+    accent: "#ea90a6",
   },
 };
 
 export function estimateScore(
   moves: number,
   elapsedSeconds: number,
-  difficulty: DifficultyKey
+  difficulty: DifficultyKey,
 ): number {
   const baseMap: Record<DifficultyKey, number> = {
     EASY: 1000,
@@ -203,5 +204,5 @@ export function formatDuration(totalSeconds: number): string {
   const clamped = Math.max(0, Math.floor(totalSeconds));
   const mins = Math.floor(clamped / 60);
   const secs = clamped % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }

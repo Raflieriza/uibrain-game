@@ -164,6 +164,11 @@
   font-family: var(--font-arcade);
 }
 
+.font-pixel {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.04em;
+}
+
 .font-display {
   font-family: var(--font-pixel);
   letter-spacing: 0.06em;
@@ -268,72 +273,81 @@
   }
 
   .px-9slice-ice {
-    --px-rim: #91eaff;
-    --px-ink: #081829;
-    --px-fill: #16c7ff;
-    --px-hi: #8ee9ff;
-    --px-lo: #028bc2;
+    --px-rim: #c8fbf3;
+    --px-ink: #276a67;
+    --px-fill: #7ee0d2;
+    --px-hi: #b8f4eb;
+    --px-lo: #49aa9f;
   }
 
   .px-9slice-green {
-    --px-rim: #c7ff8c;
-    --px-ink: #0f1f08;
-    --px-fill: #81e645;
-    --px-hi: #c4ff85;
-    --px-lo: #50ad1c;
+    --px-rim: #c8fbf3;
+    --px-ink: #276a67;
+    --px-fill: #7ee0d2;
+    --px-hi: #b8f4eb;
+    --px-lo: #49aa9f;
   }
 
-  .px-9slice-gold {
-    --px-rim: #ffe066;
-    --px-ink: #241004;
-    --px-fill: #ffa314;
-    --px-hi: #ffd85c;
-    --px-lo: #cf6b00;
+  .px-9slice-gold,
+  .px-9slice-amber {
+    --px-rim: #fef3c7;
+    --px-ink: #6e4512;
+    --px-fill: #f6d57a;
+    --px-hi: #fde9a9;
+    --px-lo: #d4a644;
   }
 
   .px-9slice-lavender {
-    --px-rim: #f3e8ff;
-    --px-ink: #190838;
-    --px-fill: #c08cf7;
-    --px-hi: #eeddff;
-    --px-lo: #834bd1;
+    --px-rim: #eadcfb;
+    --px-ink: #4f2e82;
+    --px-fill: #b893ea;
+    --px-hi: #d7bff7;
+    --px-lo: #8b5ec4;
+  }
+
+  .px-9slice-blue {
+    --px-rim: #d7e0fd;
+    --px-ink: #3a4c93;
+    --px-fill: #94a8f3;
+    --px-hi: #b8c6fa;
+    --px-lo: #687fd4;
   }
 
   .px-9slice-cosmic {
-    --px-rim: #c4b5fd;
-    --px-ink: #07061a;
-    --px-fill: #1b1657;
-    --px-hi: rgba(255, 255, 255, 0.22);
+    --px-rim: #b8c6fa;
+    --px-ink: #172054;
+    --px-fill: #243072;
+    --px-hi: rgba(184, 198, 250, 0.24);
     --px-lo: rgba(0, 0, 0, 0.42);
   }
 
   button.px-9slice-cosmic:hover,
   a.px-9slice-cosmic:hover {
-    --px-fill: #272078;
+    --px-fill: #324196;
   }
 
   .px-9slice-cyan {
-    --px-rim: #5eead4;
-    --px-ink: #042024;
-    --px-fill: #0f3d44;
-    --px-hi: rgba(153, 246, 228, 0.28);
+    --px-rim: #7ee0d2;
+    --px-ink: #1a4745;
+    --px-fill: #1b504e;
+    --px-hi: rgba(184, 244, 235, 0.28);
     --px-lo: rgba(0, 0, 0, 0.4);
   }
 
   .px-9slice-gold-dark {
-    --px-rim: #f6d365;
-    --px-ink: #140b24;
-    --px-fill: #291b4c;
+    --px-rim: #f6d57a;
+    --px-ink: #1e1338;
+    --px-fill: #2d1e54;
     --px-hi: rgba(254, 240, 138, 0.24);
     --px-lo: rgba(0, 0, 0, 0.42);
   }
 
   .px-9slice-rose {
-    --px-rim: #ff9fa8;
-    --px-ink: #26050a;
-    --px-fill: #ff5463;
-    --px-hi: #ff99a2;
-    --px-lo: #cc2333;
+    --px-rim: #fcd5df;
+    --px-ink: #7a2f43;
+    --px-fill: #ea90a6;
+    --px-hi: #f5b6c5;
+    --px-lo: #c45d78;
   }
 
   .px-9slice-locked {
@@ -634,11 +648,11 @@
   width: 18px;
   height: 24px;
   margin-top: -6px;
-  background: #f6d365;
+  background: #7ee0d2;
   border: 2px solid #07061a;
   box-shadow:
-    inset 0 2px 0 #fffbeb,
-    inset 0 -2px 0 #b47812,
+    inset 0 2px 0 #e6fffb,
+    inset 0 -2px 0 #2b8c7e,
     2px 2px 0 #04031a;
   cursor: pointer;
 }
@@ -656,11 +670,11 @@
   width: 18px;
   height: 24px;
   border-radius: 0;
-  background: #f6d365;
+  background: #7ee0d2;
   border: 2px solid #07061a;
   box-shadow:
-    inset 0 2px 0 #fffbeb,
-    inset 0 -2px 0 #b47812,
+    inset 0 2px 0 #e6fffb,
+    inset 0 -2px 0 #2b8c7e,
     2px 2px 0 #04031a;
   cursor: pointer;
 }
@@ -722,35 +736,40 @@
   clip-path: polygon(50% 0%, 100% 14%, 100% 86%, 50% 100%, 0% 86%, 0% 14%);
 }
 
-/* Segmented pixel progress and timer bar */
+/* Compact segmented pixel timer and progress bar */
 .px-progress-shell {
   position: relative;
-  height: 28px;
-  flex: 1;
+  height: 24px;
+  width: 100%;
   overflow: hidden;
-  border: 3px solid #f8f7fc;
-  background: #100c36;
+  border: 3px solid #dbe4ff;
+  background: #121036;
   box-shadow: 3px 3px 0 #04031a, inset 2px 2px 0 rgba(0, 0, 0, 0.55);
   image-rendering: pixelated;
+}
+
+.px-progress-shell.is-urgent-flash {
+  border-color: #fda4af;
+  animation: timerUrgentFlash 0.85s ease-in-out infinite;
 }
 
 .px-progress-fill {
   height: 100%;
   background: repeating-linear-gradient(
     90deg,
-    #3b1fa8 0 8px,
-    #7c3aed 8px 16px,
-    #c084fc 16px 24px
+    #4fbcae 0 8px,
+    #7ee0d2 8px 16px,
+    #94a8f3 16px 24px
   );
-  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25), inset 0 3px 0 rgba(255, 255, 255, 0.28);
 }
 
 .px-progress-fill.is-urgent {
   background: repeating-linear-gradient(
     90deg,
-    #881337 0 8px,
-    #e11d48 8px 16px,
-    #fda4af 16px 24px
+    #b5546b 0 8px,
+    #ea90a6 8px 16px,
+    #f7b8c7 16px 24px
   );
 }
 
@@ -774,12 +793,41 @@
   }
 }
 
+@keyframes timerUrgentFlash {
+  0%,
+  100% {
+    box-shadow: 4px 4px 0 #04031a, 0 0 0 0 rgba(234, 144, 166, 0);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 4px 4px 0 #04031a, 0 0 18px 3px rgba(251, 113, 133, 0.72);
+    filter: brightness(1.18);
+  }
+}
+
+@keyframes timerBounce {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.09);
+  }
+}
+
+.animate-timer-bounce {
+  display: inline-block;
+  animation: timerBounce 0.75s ease-in-out infinite;
+}
+
 .animate-bar-sheen {
   animation: barSheen 1.2s steps(8) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-bar-sheen {
+  .animate-bar-sheen,
+  .animate-timer-bounce,
+  .px-progress-shell.is-urgent-flash {
     animation: none;
   }
 }

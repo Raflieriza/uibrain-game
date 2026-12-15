@@ -2,26 +2,20 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   MODE_OPTIONS,
-  type CardItem,
   type ModeOption,
   type ThemeKey,
 } from '../../types/game';
 import { HexModeCard } from '../cosmic/HexModeCard';
-import { MythicBadge } from '../cosmic/MythicBadge';
 import { OrnateButton } from '../cosmic/OrnateButton';
 
 interface SelectModeScreenProps {
-  cards: CardItem[];
   selectedTheme: ThemeKey;
-  unlockedIds: number[];
   onSelectMode: (theme: ThemeKey) => void;
   onBack: () => void;
 }
 
 export function SelectModeScreen({
-  cards,
   selectedTheme,
-  unlockedIds,
   onSelectMode,
   onBack,
 }: SelectModeScreenProps) {
@@ -41,46 +35,36 @@ export function SelectModeScreen({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22 }}
-      className="mx-auto flex min-h-[100dvh] w-full max-w-[1440px] flex-col justify-between px-14 py-7"
+      className="mx-auto flex h-[100dvh] w-full max-w-[1760px] flex-col justify-between overflow-hidden px-16 py-8"
     >
-      <header className="flex items-center justify-between gap-4">
-        <OrnateButton variant="gold" size="sm" onClick={onBack}>
+      <header className="flex items-center justify-start gap-4">
+        <OrnateButton variant="rose" size="sm" onClick={onBack}>
           Menu
         </OrnateButton>
-        <MythicBadge tone="cyan">Langkah 1 / 2</MythicBadge>
       </header>
 
-      <div className="my-4 text-center">
-        <h1 className="font-display text-2xl text-[#f8f7fc] drop-shadow-[3px_3px_0_#04031a]">
+      <div className="text-center">
+        <h1 className="font-display text-3xl tracking-wider text-[#f8f7fc] drop-shadow-[4px_4px_0_#04031a]">
           SELECT MODE
         </h1>
-        <p className="mt-3 font-body text-sm font-semibold text-[#f8f7fc]">
-          Pilih kategori kartu pengenalan kampus Universitas Internasional Batam.
+        <p className="mx-auto mt-3 inline-block rounded border-2 border-[#0a0c2e] bg-[#0e1042]/85 px-4 py-1 font-body text-sm font-bold text-[#f8f7fc] shadow-[3px_3px_0_#04031a]">
+          Choose a card portal to explore.
         </p>
       </div>
 
-      <div className="my-auto mx-auto grid w-full max-w-6xl grid-cols-3 place-items-center gap-8 py-4">
-        {MODE_OPTIONS.map((mode, idx) => {
-          const categoryCards = cards.filter((c) => c.theme === mode.key);
-          const unlockedCount = categoryCards.filter((c) => unlockedIds.includes(c.id)).length;
-
-          return (
-            <HexModeCard
-              key={mode.key}
-              mode={mode}
-              index={idx}
-              selected={(confirmingKey ?? selectedTheme) === mode.key}
-              unlockedCount={unlockedCount}
-              totalCount={categoryCards.length}
-              onSelect={handlePick}
-            />
-          );
-        })}
+      <div className="my-auto mx-auto grid w-full max-w-6xl grid-cols-3 place-items-center gap-16 py-2">
+        {MODE_OPTIONS.map((mode, idx) => (
+          <HexModeCard
+            key={mode.key}
+            mode={mode}
+            index={idx}
+            selected={(confirmingKey ?? selectedTheme) === mode.key}
+            onSelect={handlePick}
+          />
+        ))}
       </div>
 
-      <p className="mt-3 text-center font-body text-xs font-semibold text-[#f8f7fc]">
-        Ketuk kristal kategori untuk memilih tingkat kesulitan.
-      </p>
+      <div aria-hidden="true" className="h-4" />
     </motion.section>
   );
 }

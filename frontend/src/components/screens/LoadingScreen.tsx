@@ -15,6 +15,20 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [progress, setProgress] = useState(shouldReduceMotion ? 100 : 0);
 
   useEffect(() => {
+    // Warm up the next screen chunks & hero assets in parallel with the loading bar.
+    import('./SelectModeScreen');
+    import('./DifficultyScreen');
+    [
+      '/images/ui/window-lecturers.png',
+      '/images/ui/window-locations.png',
+      '/images/ui/window-clubs.png',
+      '/images/ui/match-glow-rays.png',
+      '/images/ui/difficulty-characters.png',
+    ].forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+
     if (shouldReduceMotion) {
       const quickTimer = window.setTimeout(onComplete, 250);
       return () => window.clearTimeout(quickTimer);
@@ -66,7 +80,7 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22 }}
-      aria-label="Memuat UIBrain"
+      aria-label="Loading UIBrain"
       className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-[#040864] px-6 py-8"
     >
       <Gradient
@@ -81,6 +95,7 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
         contrast={1.15}
         intensity={2}
         grain={0.07}
+        quality={0.75}
         fallback={SHADCN_FALLBACK_BG}
         className="pointer-events-none absolute inset-0 bg-[#11188a] dark:bg-[#11188a]"
       />
@@ -98,17 +113,16 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
           LOADING...
         </p>
 
-        {/* Rounded-ends pixel shell PNG with discrete glowing pixel blocks inside */}
         <div
           role="progressbar"
-          aria-label="Memuat UIBrain"
+          aria-label="Loading UIBrain"
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(pct)}
-          className="relative aspect-[192/34] w-[460px] select-none drop-shadow-[0_6px_0_rgba(4,3,26,0.65)]"
+          className="relative aspect-[720/66] w-[460px] select-none drop-shadow-[0_4px_0_rgba(4,3,26,0.45)]"
         >
-          {/* Rounded interior track aligned cleanly inside loading-bar-shell.png */}
-          <div className="absolute bottom-[25%] left-[4.4%] right-[4.4%] top-[25%] grid grid-cols-12 gap-1.5 overflow-hidden rounded-full bg-[#130f3d]/95 p-1.5">
+          {/* Interior track clipped cleanly inside the thin rounded pixel capsule shell */}
+          <div className="absolute bottom-[16%] left-[2.8%] right-[2.8%] top-[16%] grid grid-cols-12 gap-1 overflow-hidden rounded-full bg-[#13194e]/95 p-1">
             {Array.from({ length: TOTAL_SEGMENTS }).map((_, idx) => {
               const isLit = idx < litSegments;
               const isReaching = idx === litSegments && litSegments < TOTAL_SEGMENTS;
@@ -123,16 +137,16 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
                     borderBottomLeftRadius: idx === 0 ? '9999px' : '2px',
                     borderTopRightRadius: idx === TOTAL_SEGMENTS - 1 ? '9999px' : '2px',
                     borderBottomRightRadius: idx === TOTAL_SEGMENTS - 1 ? '9999px' : '2px',
-                    backgroundColor: isLit ? '#7c4dff' : isReaching ? '#2b226b' : '#1b1548',
+                    backgroundColor: isLit ? '#7ee0d2' : isReaching ? '#2b3678' : '#1b2259',
                     boxShadow: isLit
-                      ? 'inset 0 4px 0 #c496ff, inset 0 -4px 0 #4c1d95'
-                      : 'inset 0 2px 0 rgba(255,255,255,0.06)',
+                      ? 'inset 0 2px 0 #c8fbf3, inset 0 -2px 0 #49aa9f'
+                      : 'inset 0 1px 0 rgba(255,255,255,0.08)',
                   }}
                 >
                   {isHead && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-0 animate-pulse bg-[#5eead4]/55"
+                      className="absolute inset-0 animate-pulse bg-white/45"
                     />
                   )}
                 </div>
@@ -144,8 +158,8 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
             src="/images/ui/loading-bar-shell.png"
             alt=""
             aria-hidden="true"
-            width={192}
-            height={34}
+            width={720}
+            height={66}
             draggable={false}
             className="pixelated pointer-events-none relative z-20 h-full w-full object-fill"
           />

@@ -18,7 +18,7 @@ function AppBootstrap() {
       const data = (await response.json()) as GameIndexProps;
       setGameData(data);
     } catch {
-      setError('Gagal terhubung ke server FastAPI. Pastikan server backend sudah berjalan.');
+      setError('Unable to reach the server. Please make sure the backend is running.');
     }
   }, []);
 
@@ -51,7 +51,7 @@ function AppBootstrap() {
           onClick={() => void loadGameData()}
           className="mt-4 min-h-[44px] rounded-lg border-2 border-[#b29ef5] bg-[#49e7e8] px-5 py-2 font-pixel text-xs text-[#1c2585]"
         >
-          COBA LAGI
+          TRY AGAIN
         </button>
       </div>
     );

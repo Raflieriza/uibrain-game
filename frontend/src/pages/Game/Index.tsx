@@ -1,15 +1,8 @@
 // Wraps the SPA in MotionConfig so OS reduced-motion preferences apply to every screen.
-import { useEffect, useState } from 'react';
-import { AnimatePresence, MotionConfig } from 'framer-motion';
-import { CosmicBackground } from '../../components/cosmic/CosmicBackground';
-import { DifficultyScreen } from '../../components/screens/DifficultyScreen';
-import { GalleryScreen } from '../../components/screens/GalleryScreen';
-import { GameArenaScreen } from '../../components/screens/GameArenaScreen';
-import { LoadingScreen } from '../../components/screens/LoadingScreen';
-import { MainMenuScreen } from '../../components/screens/MainMenuScreen';
-import { OptionsScreen } from '../../components/screens/OptionsScreen';
-import { SelectModeScreen } from '../../components/screens/SelectModeScreen';
-import { VictoryScreen } from '../../components/screens/VictoryScreen';
+import { Suspense, lazy, useEffect, useState } from "react";
+import { AnimatePresence, MotionConfig } from "framer-motion";
+import { CosmicBackground } from "../../components/cosmic/CosmicBackground";
+import { MainMenuScreen } from "../../components/screens/MainMenuScreen";
 import type {
   AudioSettings,
   DifficultyKey,
@@ -17,51 +10,88 @@ import type {
   GameResult,
   ScreenName,
   ThemeKey,
-} from '../../types/game';
-import { applyAudioSettings, setBgmTrack, startBgm } from '../../utils/sound';
-import { addUnlockedCards, getDefaultAudioSettings } from '../../utils/storage';
+} from "../../types/game";
+import { applyAudioSettings, setBgmTrack, startBgm } from "../../utils/sound";
+import { getDefaultAudioSettings } from "../../utils/storage";
+
+const LoadingScreen = lazy(() =>
+  import("../../components/screens/LoadingScreen").then((m) => ({
+    default: m.LoadingScreen,
+  })),
+);
+const SelectModeScreen = lazy(() =>
+  import("../../components/screens/SelectModeScreen").then((m) => ({
+    default: m.SelectModeScreen,
+  })),
+);
+const DifficultyScreen = lazy(() =>
+  import("../../components/screens/DifficultyScreen").then((m) => ({
+    default: m.DifficultyScreen,
+  })),
+);
+const GameArenaScreen = lazy(() =>
+  import("../../components/screens/GameArenaScreen").then((m) => ({
+    default: m.GameArenaScreen,
+  })),
+);
+const VictoryScreen = lazy(() =>
+  import("../../components/screens/VictoryScreen").then((m) => ({
+    default: m.VictoryScreen,
+  })),
+);
+const GalleryScreen = lazy(() =>
+  import("../../components/screens/GalleryScreen").then((m) => ({
+    default: m.GalleryScreen,
+  })),
+);
+const OptionsScreen = lazy(() =>
+  import("../../components/screens/OptionsScreen").then((m) => ({
+    default: m.OptionsScreen,
+  })),
+);
 
 export default function GameIndexPage({
   cards,
   boards,
   lastSavedScore,
-  campusMeta,
   onScoreSaved,
 }: GameIndexProps) {
-  const [screen, setScreen] = useState<ScreenName>('menu');
+  const [screen, setScreen] = useState<ScreenName>("menu");
 
-  const [selectedTheme, setSelectedTheme] = useState<ThemeKey>('FASILITAS');
-  const [selectedDifficulty, setSelectedDifficulty] = useState<DifficultyKey>('MEDIUM');
+  const [selectedTheme, setSelectedTheme] = useState<ThemeKey>("LOCATION");
+  const [selectedDifficulty, setSelectedDifficulty] =
+    useState<DifficultyKey>("MEDIUM");
   const [lastResult, setLastResult] = useState<GameResult | null>(null);
 
-  const [audio, setAudio] = useState<AudioSettings>(() => getDefaultAudioSettings());
+  const [audio, setAudio] = useState<AudioSettings>(() =>
+    getDefaultAudioSettings(),
+  );
   const [skipMatchReveal, setSkipMatchReveal] = useState(false);
-  const [unlockedIds, setUnlockedIds] = useState<number[]>([]);
 
   useEffect(() => {
     applyAudioSettings(audio);
   }, [audio]);
 
   useEffect(() => {
-    setBgmTrack(screen === 'arena' ? 'game' : 'menu');
+    setBgmTrack(screen === "arena" ? "game" : "menu");
   }, [screen]);
 
   useEffect(() => {
     const unlockAudio = () => {
       startBgm();
-      window.removeEventListener('pointerdown', unlockAudio);
-      window.removeEventListener('keydown', unlockAudio);
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
     };
-    window.addEventListener('pointerdown', unlockAudio);
-    window.addEventListener('keydown', unlockAudio);
+    window.addEventListener("pointerdown", unlockAudio);
+    window.addEventListener("keydown", unlockAudio);
     return () => {
-      window.removeEventListener('pointerdown', unlockAudio);
-      window.removeEventListener('keydown', unlockAudio);
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
     };
   }, []);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }, [screen]);
 
   const handleToggleMute = () => {
@@ -70,8 +100,7 @@ export default function GameIndexPage({
 
   const handleWin = (result: GameResult) => {
     setLastResult(result);
-    setUnlockedIds((prev) => addUnlockedCards(prev, result.unlockedIds));
-    setScreen('victory');
+    setScreen("victory");
   };
 
   return (
@@ -79,68 +108,68 @@ export default function GameIndexPage({
       <main className="relative isolate min-h-[100dvh] w-full overflow-x-clip text-[#f8f7fc]">
         <CosmicBackground
           variant={
-            screen === 'loading'
-              ? 'loading'
-              : screen === 'menu'
-                ? 'menu'
-                : screen === 'mode'
-                  ? 'mode'
-                  : screen === 'difficulty'
-                    ? 'difficulty'
-                    : 'default'
+            screen === "loading"
+              ? "loading"
+              : screen === "menu"
+                ? "menu"
+                : screen === "mode"
+                  ? "mode"
+                  : screen === "difficulty"
+                    ? "difficulty"
+                    : "default"
           }
         />
 
         {/* 1x1 grid prevents two transitioning screens from stacking vertically and flashing scrollbars. */}
         <div className="relative z-10 grid min-h-[100dvh] w-full grid-cols-1 grid-rows-1 [&>*]:col-start-1 [&>*]:row-start-1">
-          <AnimatePresence mode="sync">
-            {screen === 'menu' && (
+          <Suspense fallback={null}>
+            <AnimatePresence mode="sync">
+            {screen === "menu" && (
               <MainMenuScreen
                 key="menu"
-                cards={cards}
                 boards={boards}
-                totalGamesPlayed={campusMeta.totalGamesPlayed}
                 audio={audio}
                 onToggleMute={handleToggleMute}
                 onStart={() => {
                   startBgm();
-                  setScreen('loading');
+                  setScreen("loading");
                 }}
-                onOptions={() => setScreen('options')}
-                onGallery={() => setScreen('gallery')}
+                onOptions={() => setScreen("options")}
+                onGallery={() => setScreen("gallery")}
               />
             )}
 
-            {screen === 'loading' && (
-              <LoadingScreen key="loading" onComplete={() => setScreen('mode')} />
+            {screen === "loading" && (
+              <LoadingScreen
+                key="loading"
+                onComplete={() => setScreen("mode")}
+              />
             )}
 
-            {screen === 'mode' && (
+            {screen === "mode" && (
               <SelectModeScreen
                 key="mode"
-                cards={cards}
                 selectedTheme={selectedTheme}
-                unlockedIds={unlockedIds}
                 onSelectMode={(theme) => {
                   setSelectedTheme(theme);
-                  setScreen('difficulty');
+                  setScreen("difficulty");
                 }}
-                onBack={() => setScreen('menu')}
+                onBack={() => setScreen("menu")}
               />
             )}
 
-            {screen === 'difficulty' && (
+            {screen === "difficulty" && (
               <DifficultyScreen
                 key="difficulty"
                 theme={selectedTheme}
                 difficulty={selectedDifficulty}
                 onChangeDifficulty={setSelectedDifficulty}
-                onStartGame={() => setScreen('arena')}
-                onBack={() => setScreen('mode')}
+                onStartGame={() => setScreen("arena")}
+                onBack={() => setScreen("mode")}
               />
             )}
 
-            {screen === 'arena' && (
+            {screen === "arena" && (
               <GameArenaScreen
                 key="arena"
                 cards={cards}
@@ -151,43 +180,43 @@ export default function GameIndexPage({
                 onToggleMute={handleToggleMute}
                 onUpdateAudio={setAudio}
                 onToggleSkipReveal={() => setSkipMatchReveal((prev) => !prev)}
-                onGoHome={() => setScreen('menu')}
+                onGoHome={() => setScreen("menu")}
                 onWin={handleWin}
               />
             )}
 
-            {screen === 'victory' && lastResult && (
+            {screen === "victory" && lastResult && (
               <VictoryScreen
                 key="victory"
                 result={lastResult}
                 boards={boards}
                 lastSavedScore={lastSavedScore}
                 onScoreSaved={onScoreSaved}
-                onPlayAgain={() => setScreen('arena')}
-                onGoHome={() => setScreen('menu')}
+                onPlayAgain={() => setScreen("arena")}
+                onGoHome={() => setScreen("menu")}
               />
             )}
 
-            {screen === 'gallery' && (
+            {screen === "gallery" && (
               <GalleryScreen
                 key="gallery"
                 cards={cards}
-                unlockedIds={unlockedIds}
-                onBack={() => setScreen('menu')}
+                onBack={() => setScreen("menu")}
               />
             )}
 
-            {screen === 'options' && (
+            {screen === "options" && (
               <OptionsScreen
                 key="options"
                 audio={audio}
                 skipMatchReveal={skipMatchReveal}
                 onUpdateAudio={setAudio}
                 onToggleSkipReveal={() => setSkipMatchReveal((prev) => !prev)}
-                onBack={() => setScreen('menu')}
+                onBack={() => setScreen("menu")}
               />
             )}
           </AnimatePresence>
+          </Suspense>
         </div>
       </main>
     </MotionConfig>

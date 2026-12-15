@@ -1,44 +1,37 @@
-import { motion } from 'framer-motion';
-import type { ModeOption } from '../../types/game';
-import { playClick, playHover } from '../../utils/sound';
-import { MythicBadge } from './MythicBadge';
+import { motion } from "framer-motion";
+import type { ModeOption } from "../../types/game";
+import { playClick, playHover } from "../../utils/sound";
 
 interface HexModeCardProps {
   mode: ModeOption;
   index: number;
   selected: boolean;
-  unlockedCount: number;
-  totalCount: number;
   onSelect: (mode: ModeOption) => void;
 }
 
-const SELECTOR_ASSETS = {
-  dosen: {
-    bgSrc: '/images/ui/mode-selector-dosen.png',
-    logoSrc: '/images/ui/card-back-dosen.png',
-    badgeTone: 'gold' as const,
-  },
-  fasilitas: {
-    bgSrc: '/images/ui/mode-selector-fasilitas.png',
-    logoSrc: '/images/ui/card-back-fasilitas.png',
-    badgeTone: 'cyan' as const,
-  },
-  ukm: {
-    bgSrc: '/images/ui/mode-selector-organisasi.png',
-    logoSrc: '/images/ui/card-back-organisasi.png',
-    badgeTone: 'lavender' as const,
-  },
+const WINDOW_ASSETS: Record<ModeOption["folder"], string> = {
+  lecturers: "/images/ui/window-lecturers.png",
+  locations: "/images/ui/window-locations.png",
+  clubs: "/images/ui/window-clubs.png",
+};
+
+const PORTAL_HIGHLIGHT: Record<
+  ModeOption["folder"],
+  { glow: string; line: string }
+> = {
+  lecturers: { glow: "rgba(126, 224, 210, 0.52)", line: "#7ee0d2" },
+  locations: { glow: "rgba(148, 168, 243, 0.52)", line: "#94a8f3" },
+  clubs: { glow: "rgba(184, 147, 234, 0.52)", line: "#b893ea" },
 };
 
 export function HexModeCard({
   mode,
   index,
   selected,
-  unlockedCount,
-  totalCount,
   onSelect,
 }: HexModeCardProps) {
-  const asset = SELECTOR_ASSETS[mode.folder];
+  const windowSrc = WINDOW_ASSETS[mode.folder];
+  const themeStyle = PORTAL_HIGHLIGHT[mode.folder];
 
   return (
     <motion.button
@@ -46,11 +39,16 @@ export function HexModeCard({
       initial={{ opacity: 0, y: 14 }}
       animate={{
         opacity: 1,
-        y: 0,
-        scale: selected ? 1.03 : 1,
+        y: selected ? -6 : 0,
+        scale: selected ? 1.04 : 1,
       }}
-      transition={{ delay: selected ? 0 : index * 0.08, type: 'spring', stiffness: 210, damping: 20 }}
-      whileHover={{ y: -6 }}
+      transition={{
+        delay: selected ? 0 : index * 0.08,
+        type: "spring",
+        stiffness: 210,
+        damping: 20,
+      }}
+      whileHover={{ y: -10, scale: 1.04 }}
       whileTap={{ scale: 0.97 }}
       onMouseEnter={() => playHover()}
       onClick={() => {
@@ -58,51 +56,59 @@ export function HexModeCard({
         onSelect(mode);
       }}
       aria-pressed={selected}
-      className="group relative flex aspect-[130/190] w-full max-w-[272px] flex-col items-center justify-center"
+      className="group relative flex flex-col items-center gap-3 focus-visible:outline-none"
     >
-      <img
-        src={asset.bgSrc}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        width={260}
-        height={380}
-        className="pixelated pointer-events-none absolute inset-0 h-full w-full object-contain transition-[filter] duration-200 group-hover:brightness-110"
-        style={{
-          filter: selected
-            ? 'brightness(1.12) drop-shadow(5px 5px 0 #04031a)'
-            : 'drop-shadow(5px 5px 0 #04031a)',
-        }}
-      />
-
-      <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-6 py-7 text-center">
-        <MythicBadge tone={asset.badgeTone}>{mode.badge}</MythicBadge>
-
-        <div className="relative flex h-32 w-32 shrink-0 items-center justify-center transition-transform duration-200 group-hover:scale-105">
+      <div className="relative flex aspect-[3/4] w-[240px] items-center justify-center">
+        {/* Expanding rotating sunburst rays emerging from behind the portal window on hover */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 scale-[0.55] opacity-0 transition-all duration-300 ease-out group-hover:scale-[1.28] group-hover:opacity-100 group-focus-visible:scale-[1.28] group-focus-visible:opacity-100"
+        >
           <img
-            src={asset.logoSrc}
-            alt={mode.title}
-            width={160}
-            height={213}
+            src="/images/ui/match-glow-rays.png"
+            alt=""
+            width={400}
+            height={400}
             draggable={false}
-            className="pixelated h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(4,3,26,0.8)]"
+            className="pixelated h-full w-full animate-[spin_6s_linear_infinite] object-contain [filter:brightness(1.18)_saturate(1.6)_drop-shadow(0_0_20px_rgba(255,220,100,0.95))] [mask-image:radial-gradient(circle,black_64%,transparent_95%)]"
           />
         </div>
 
-        <div className="w-full rounded border-2 border-[#c4b5fd]/30 bg-[#0b092e]/85 px-3 py-2 shadow-[2px_2px_0_#04031a]">
-          <h2 className="font-display text-[11px] leading-relaxed text-[#f8f7fc]">
-            {mode.title}
-          </h2>
-          <p className="mt-1 font-body text-[11px] leading-snug text-[#d8d4f2]">
-            {mode.subtitle}
-          </p>
-        </div>
+        <img
+          src={windowSrc}
+          alt={mode.title}
+          draggable={false}
+          width={1104}
+          height={1755}
+          className="pixelated relative z-10 h-full w-full object-contain transition-[filter] duration-200 group-hover:brightness-108"
+          style={{
+            filter: selected
+              ? `brightness(1.06) drop-shadow(0 0 16px ${themeStyle.glow})`
+              : undefined,
+          }}
+        />
+      </div>
 
-        <MythicBadge tone={asset.badgeTone}>
-          <span className="font-mono-num">
-            {unlockedCount}/{totalCount} Terbuka
-          </span>
-        </MythicBadge>
+      {/* Engraved cosmic heading so the arched portal itself reads as the interactive trigger. */}
+      <div className="relative z-10 flex flex-col items-center">
+        <span
+          className="font-arcade text-[34px] uppercase leading-none tracking-[0.1em] text-[#ffffff] transition-transform duration-200 group-hover:scale-105"
+          style={{
+            textShadow:
+              "0 3px 0 #0a0c2e, 0 -2px 0 #0a0c2e, -2px 0 0 #0a0c2e, 2px 0 0 #0a0c2e, 0 8px 18px rgba(4,3,26,0.72)",
+          }}
+        >
+          {mode.title}
+        </span>
+        <span
+          aria-hidden="true"
+          className="mt-1.5 h-[3px] transition-all duration-200 group-hover:w-32"
+          style={{
+            width: selected ? "8rem" : "4rem",
+            backgroundColor: themeStyle.line,
+            boxShadow: "0 2px 0 #0a0c2e",
+          }}
+        />
       </div>
     </motion.button>
   );

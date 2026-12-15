@@ -2,7 +2,7 @@
   "name": "uibrain-memory-match",
   "private": true,
   "version": "1.0.0",
-  "description": "UIBrain - Cosmic Memory Match (Universitas Internasional Batam) - FastAPI + SQLite + React 19 + Vite + Tailwind CSS + Framer Motion",
+  "description": "UIBrain Memory Match (Universitas Internasional Batam)",
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",

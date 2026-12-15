@@ -1,7 +1,19 @@
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring } from 'framer-motion';
-import { DIFFICULTY_OPTIONS, type DifficultyKey } from '../../types/game';
-import { playSliderTick } from '../../utils/sound';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
+import {
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
+import { DIFFICULTY_OPTIONS, type DifficultyKey } from "../../types/game";
+import { playSliderTick } from "../../utils/sound";
 
 interface CurvedDifficultySliderProps {
   value: DifficultyKey;
@@ -12,12 +24,23 @@ const P0 = { x: 64, y: 58 };
 const P1 = { x: 300, y: 162 };
 const P2 = { x: 536, y: 58 };
 
-const ORDER: DifficultyKey[] = ['EASY', 'MEDIUM', 'HARD'];
+const ORDER: DifficultyKey[] = ["EASY", "MEDIUM", "HARD"];
 
 const STOPS: Array<{ key: DifficultyKey; t: number }> = ORDER.map((key) => ({
   key,
   t: DIFFICULTY_OPTIONS[key].sliderT,
 }));
+
+const SLIDER_SPARKS = Array.from({ length: 12 }, (_, idx) => {
+  const angle = (idx / 12) * Math.PI * 2;
+  const dist = idx % 2 === 0 ? 48 : 34;
+  return {
+    id: idx,
+    dx: Math.cos(angle) * dist,
+    dy: Math.sin(angle) * dist,
+    size: idx % 3 === 0 ? 8 : 6,
+  };
+});
 
 function getPointOnCurve(t: number): { x: number; y: number } {
   const u = 1 - t;
@@ -48,20 +71,36 @@ function getNearestDifficulty(t: number): DifficultyKey {
   return best.key;
 }
 
-export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySliderProps) {
+export function CurvedDifficultySlider({
+  value,
+  onChange,
+}: CurvedDifficultySliderProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const prefersReduced = useReducedMotion();
   const [isDragging, setIsDragging] = useState(false);
   const lastSnapRef = useRef<DifficultyKey>(value);
+  const prevValueRef = useRef<DifficultyKey>(value);
+  const [burstSeq, setBurstSeq] = useState(0);
 
   const initialT = DIFFICULTY_OPTIONS[value].sliderT;
   const targetT = useMotionValue(initialT);
-  const springT = useSpring(targetT, { stiffness: 310, damping: 28, mass: 0.65 });
+  const springT = useSpring(targetT, {
+    stiffness: 310,
+    damping: 28,
+    mass: 0.65,
+  });
   const [renderT, setRenderT] = useState(initialT);
 
-  useMotionValueEvent(springT, 'change', (latest) => {
+  useMotionValueEvent(springT, "change", (latest) => {
     setRenderT(latest);
   });
+
+  useEffect(() => {
+    if (prevValueRef.current !== value) {
+      prevValueRef.current = value;
+      setBurstSeq((prev) => prev + 1);
+    }
+  }, [value]);
 
   useEffect(() => {
     if (!isDragging) {
@@ -78,6 +117,7 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
 
   const thumbPos = getPointOnCurve(renderT);
   const activeMeta = DIFFICULTY_OPTIONS[value];
+  const activeStopPos = getPointOnCurve(activeMeta.sliderT);
 
   const clientXToT = useCallback((clientX: number): number => {
     const svg = svgRef.current;
@@ -145,29 +185,29 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
 
   const handleKeyDown = (e: KeyboardEvent<SVGSVGElement>) => {
     const idx = ORDER.indexOf(value);
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") {
       e.preventDefault();
       selectStop(ORDER[Math.min(ORDER.length - 1, idx + 1)]);
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
       e.preventDefault();
       selectStop(ORDER[Math.max(0, idx - 1)]);
-    } else if (e.key === 'Home') {
+    } else if (e.key === "Home") {
       e.preventDefault();
-      selectStop('EASY');
-    } else if (e.key === 'End') {
+      selectStop("EASY");
+    } else if (e.key === "End") {
       e.preventDefault();
-      selectStop('HARD');
+      selectStop("HARD");
     }
   };
 
   return (
-    <div className="flex w-full max-w-2xl flex-col items-center select-none">
+    <div className="flex w-full max-w-3xl flex-col items-center select-none">
       <svg
         ref={svgRef}
         tabIndex={0}
         viewBox="0 0 600 205"
         className={`h-auto w-full touch-none select-none overflow-visible outline-none focus:outline-none focus-visible:outline-none ${
-          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          isDragging ? "cursor-grabbing" : "cursor-grab"
         }`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -175,7 +215,7 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
         onPointerCancel={handlePointerUp}
         onKeyDown={handleKeyDown}
         role="slider"
-        aria-label="Pilih tingkat kesulitan permainan"
+        aria-label="Select game difficulty"
         aria-valuemin={1}
         aria-valuemax={3}
         aria-valuenow={ORDER.indexOf(value) + 1}
@@ -183,9 +223,9 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
       >
         <defs>
           <linearGradient id="arcTrackGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#5eead4" />
-            <stop offset="50%" stopColor="#c4b5fd" />
-            <stop offset="100%" stopColor="#f6d365" />
+            <stop offset="0%" stopColor="#7ee0d2" />
+            <stop offset="50%" stopColor="#94a8f3" />
+            <stop offset="100%" stopColor="#ea90a6" />
           </linearGradient>
           <linearGradient id="arcCasingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#261d5c" />
@@ -209,20 +249,44 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
           strokeLinecap="round"
         />
 
-        <path
+        {/* Subtle continuous energy flow along the base arc */}
+        <motion.path
           d={`M ${P0.x} ${P0.y} Q ${P1.x} ${P1.y} ${P2.x} ${P2.y}`}
           fill="none"
-          stroke="rgba(196, 181, 253, 0.2)"
+          stroke="rgba(196, 181, 253, 0.34)"
           strokeWidth="6"
           strokeLinecap="round"
+          strokeDasharray="10 18"
+          animate={prefersReduced ? undefined : { strokeDashoffset: [0, -56] }}
+          transition={
+            prefersReduced
+              ? undefined
+              : { duration: 3.2, repeat: Infinity, ease: "linear" }
+          }
         />
 
         <path
           d={getActiveSubCurvePath(renderT)}
           fill="none"
           stroke="url(#arcTrackGrad)"
-          strokeWidth="7"
+          strokeWidth="8"
           strokeLinecap="round"
+        />
+
+        <motion.path
+          d={getActiveSubCurvePath(renderT)}
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          strokeDasharray="14 22"
+          opacity="0.72"
+          animate={prefersReduced ? undefined : { strokeDashoffset: [0, -72] }}
+          transition={
+            prefersReduced
+              ? undefined
+              : { duration: 1.8, repeat: Infinity, ease: "linear" }
+          }
         />
 
         {STOPS.map((stop) => {
@@ -239,44 +303,38 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
               }}
               className="cursor-pointer"
             >
-              {/* Expand hit area without altering the rendered stop crystal. */}
-              <circle cx={pos.x} cy={pos.y} r="30" fill="transparent" />
-
-              {isCurrent && (
-                <polygon
-                  points={`${pos.x},${pos.y - 16} ${pos.x + 16},${pos.y} ${pos.x},${pos.y + 16} ${pos.x - 16},${pos.y}`}
-                  fill={meta.accent}
-                  opacity="0.22"
-                />
-              )}
+              <circle cx={pos.x} cy={pos.y} r="32" fill="transparent" />
 
               <polygon
                 points={`${pos.x},${pos.y - (isCurrent ? 10 : 7)} ${pos.x + (isCurrent ? 10 : 7)},${pos.y} ${pos.x},${pos.y + (isCurrent ? 10 : 7)} ${pos.x - (isCurrent ? 10 : 7)},${pos.y}`}
-                fill={isCurrent ? meta.accent : '#130b2e'}
+                fill={isCurrent ? meta.accent : "#130b2e"}
                 stroke="#f8f7fc"
                 strokeWidth="2"
               />
 
               <text
                 x={pos.x}
-                y={pos.y + 40}
+                y={pos.y + 42}
                 textAnchor="middle"
-                fill={isCurrent ? '#f8f7fc' : '#d8d4f2'}
-                fontSize={isCurrent ? '17' : '15'}
-                fontWeight={isCurrent ? '800' : '600'}
-                style={{
-                  fontFamily: 'var(--font-body)',
-                  textShadow: '0 2px 6px rgba(4, 3, 26, 0.9)',
-                }}
+                fill={isCurrent ? "#ffffff" : "#f1edff"}
+                stroke="#0a0c2e"
+                strokeWidth="5"
+                paintOrder="stroke"
+                fontSize={isCurrent ? "19" : "16"}
+                fontWeight={isCurrent ? "800" : "700"}
+                style={{ fontFamily: "var(--font-body)" }}
               >
                 {meta.label}
               </text>
               <text
                 x={pos.x}
-                y={pos.y + 58}
+                y={pos.y + 62}
                 textAnchor="middle"
-                fill={isCurrent ? meta.accent : '#c9c3e6'}
-                fontSize="14"
+                fill={isCurrent ? meta.accent : "#dbe4ff"}
+                stroke="#0a0c2e"
+                strokeWidth="4.5"
+                paintOrder="stroke"
+                fontSize="15"
                 fontWeight="700"
                 className="font-mono-num"
               >
@@ -286,55 +344,74 @@ export function CurvedDifficultySlider({ value, onChange }: CurvedDifficultySlid
           );
         })}
 
-        <g
-          transform={`translate(${thumbPos.x}, ${thumbPos.y}) scale(${isDragging ? 1.12 : 1})`}
-          style={{ filter: 'drop-shadow(2px 3px 0 #04031a)' }}
-        >
-          <polygon
-            points="0,-20 15,0 0,20 -15,0"
-            fill={activeMeta.accent}
-            stroke="#f8f7fc"
-            strokeWidth="2.5"
-          />
-          <polygon points="0,-11 8,0 0,11 -8,0" fill="#f8f7fc" opacity="0.48" />
-          <rect x="-2" y="-2" width="4" height="4" fill="#ffffff" />
+        {/* Particle burst radiating from newly activated difficulty stop */}
+        {!prefersReduced && burstSeq > 0 && (
+          <g
+            key={burstSeq}
+            transform={`translate(${activeStopPos.x}, ${activeStopPos.y})`}
+            className="pointer-events-none"
+          >
+            {SLIDER_SPARKS.map((spark) => (
+              <motion.rect
+                key={spark.id}
+                x={-spark.size / 2}
+                y={-spark.size / 2}
+                width={spark.size}
+                height={spark.size}
+                fill={spark.id % 2 === 0 ? activeMeta.accent : "#fef3c7"}
+                stroke="#0a0c2e"
+                strokeWidth="1"
+                initial={{ x: 0, y: 0, scale: 1.25, opacity: 1 }}
+                animate={{ x: spark.dx, y: spark.dy, scale: 0, opacity: 0 }}
+                transition={{ duration: 0.48, ease: "easeOut" }}
+              />
+            ))}
+          </g>
+        )}
+
+        <g transform={`translate(${thumbPos.x}, ${thumbPos.y})`}>
+          <motion.g
+            key={`thumb-${burstSeq}`}
+            initial={
+              prefersReduced || burstSeq === 0
+                ? false
+                : { x: 0, y: 0, scale: 1.22 }
+            }
+            animate={
+              prefersReduced
+                ? { scale: isDragging ? 1.12 : 1 }
+                : burstSeq > 0
+                  ? {
+                      x: [0, -7, 8, -6, 5, -3, 0],
+                      y: [0, 5, -5, 4, -3, 0],
+                      scale: [1.18, 1.28, 0.94, 1.14, isDragging ? 1.14 : 1],
+                    }
+                  : {
+                      y: [0, -3, 0],
+                      scale: isDragging ? 1.14 : 1,
+                    }
+            }
+            transition={
+              burstSeq > 0
+                ? { duration: 0.34, ease: "easeOut" }
+                : {
+                    y: { duration: 2.1, repeat: Infinity, ease: "easeInOut" },
+                    scale: { duration: 0.16 },
+                  }
+            }
+            style={{ filter: "drop-shadow(2px 3px 0 #04031a)" }}
+          >
+            <polygon
+              points="0,-20 15,0 0,20 -15,0"
+              fill={activeMeta.accent}
+              stroke="#f8f7fc"
+              strokeWidth="2.5"
+            />
+            <polygon points="0,-11 8,0 0,11 -8,0" fill="#f8f7fc" opacity="0.48" />
+            <rect x="-2" y="-2" width="4" height="4" fill="#ffffff" />
+          </motion.g>
         </g>
       </svg>
-
-      <div
-        role="group"
-        aria-label="Pilihan cepat tingkat kesulitan"
-        className="px-9slice px-9slice-cosmic mt-2 inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5"
-      >
-        {STOPS.map((stop) => {
-          const meta = DIFFICULTY_OPTIONS[stop.key];
-          const isCurrent = value === stop.key;
-          return (
-            <button
-              key={stop.key}
-              type="button"
-              onClick={() => selectStop(stop.key)}
-              aria-pressed={isCurrent}
-              className={`relative z-10 min-h-[44px] px-4 py-2 font-body text-xs font-extrabold transition-colors ${
-                isCurrent ? 'text-[#fde68a]' : 'text-[#d8d4f2] hover:text-[#f8f7fc]'
-              }`}
-            >
-              {isCurrent && (
-                <motion.span
-                  layoutId="difficulty-active-chip"
-                  transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 border-2 border-[#f6d365] bg-[#291b4c] shadow-[inset_0_2px_0_rgba(254,240,138,0.22)]"
-                />
-              )}
-              <span className="relative z-10">
-                {meta.label}{' '}
-                <span className="font-mono-num text-[13px] opacity-90">({meta.gridLabel})</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }

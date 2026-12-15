@@ -3,7 +3,7 @@
 from contextlib import asynccontextmanager
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -27,9 +27,9 @@ class ScoreInput(BaseModel):
     """Validated request body for saving a completed game score."""
 
     playerName: str = Field(min_length=1, max_length=80)
-    npm: str = Field(default="", max_length=30)
-    programStudi: str = Field(default="Sistem Informasi", max_length=60)
-    theme: Literal["DOSEN", "FASILITAS", "ORGANISASI"]
+    studentId: str = Field(default="", max_length=30)
+    studyProgram: str = Field(default="Information Systems", max_length=60)
+    theme: Literal["LECTURER", "LOCATION", "CLUB"]
     difficulty: Literal["EASY", "MEDIUM", "HARD"]
     moves: int = Field(ge=1, le=500)
     timeSeconds: int = Field(ge=1, le=3600)
@@ -39,18 +39,18 @@ class ScoreInput(BaseModel):
     def clean_player_name(cls, value: str) -> str:
         cleaned = value.strip()
         if not cleaned:
-            raise ValueError("Nama pemain tidak boleh kosong.")
+            raise ValueError("Player name cannot be empty.")
         return cleaned
 
-    @field_validator("npm")
+    @field_validator("studentId")
     @classmethod
-    def clean_npm(cls, value: str) -> str:
+    def clean_student_id(cls, value: str) -> str:
         return value.strip()
 
-    @field_validator("programStudi")
+    @field_validator("studyProgram")
     @classmethod
-    def clean_program_studi(cls, value: str) -> str:
-        return value.strip() or "Sistem Informasi"
+    def clean_study_program(cls, value: str) -> str:
+        return value.strip() or "Information Systems"
 
 
 @asynccontextmanager
@@ -70,6 +70,18 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def add_static_cache_headers(request: Request, call_next):
+    """Cache local images, fonts, audio, and hashed JS/CSS bundles across screen switches."""
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith("/assets/"):
+        response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
+    elif path.startswith(("/images/", "/fonts/", "/audio/")):
+        response.headers.setdefault("Cache-Control", "public, max-age=604800")
+    return response
+
+
 @app.get("/health")
 def health_check():
     """Simple readiness probe used by local startup scripts."""
@@ -85,7 +97,7 @@ def get_game_data():
         "lastSavedScore": None,
         "campusMeta": {
             "university": "UNIVERSITAS INTERNASIONAL BATAM",
-            "faculty": "Fakultas Ilmu Komputer - Sistem Informasi & Teknologi Informasi",
+            "faculty": "Faculty of Computer Science - Information Systems & Information Technology",
             "year": 2026,
             "totalGamesPlayed": count_scores(),
         },
@@ -98,13 +110,13 @@ def submit_score(payload: ScoreInput):
     if is_player_name_taken(payload.playerName):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Nama tersebut sudah dipakai pemain lain. Gunakan nama atau inisial lain.",
+            detail="Player name is already taken. Please use another name or initials.",
         )
 
     saved = save_score(
         player_name=payload.playerName,
-        npm=payload.npm,
-        program_studi=payload.programStudi,
+        student_id=payload.studentId,
+        study_program=payload.studyProgram,
         theme=payload.theme,
         difficulty=payload.difficulty,
         moves=payload.moves,
@@ -137,7 +149,7 @@ def serve_spa_index():
     index_file = DIST_DIR / "index.html"
     if not index_file.exists():
         return JSONResponse(
-            {"detail": "Frontend belum di-build. Jalankan `npm run build` terlebih dahulu."},
+            {"detail": "Frontend build is missing. Run `npm run build` first."},
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
     return FileResponse(index_file)

@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import type { DeckCard, ThemeKey } from '../../types/game';
+import { useState } from "react";
+import { motion } from "framer-motion";
+import type { DeckCard, ThemeKey } from "../../types/game";
 
 interface MemoryCardProps {
   card: DeckCard;
@@ -12,21 +12,24 @@ interface MemoryCardProps {
   onFlip: (card: DeckCard) => void;
 }
 
-const THEME_BACK_META: Record<ThemeKey, { src: string; border: string; glow: string }> = {
-  DOSEN: {
-    src: '/images/ui/card-back-dosen.png',
-    border: 'border-[#f6d365]/60',
-    glow: 'from-[#4f46e5]/30 via-[#12103a] to-[#0a0826]',
+const THEME_BACK_META: Record<
+  ThemeKey,
+  { src: string; border: string; glow: string }
+> = {
+  LECTURER: {
+    src: "/images/ui/card-back-lecturers.png",
+    border: "border-[#7ee0d2]/60",
+    glow: "from-[#1a3c44]/40 via-[#12103a] to-[#0a0826]",
   },
-  FASILITAS: {
-    src: '/images/ui/card-back-fasilitas.png',
-    border: 'border-[#5eead4]/55',
-    glow: 'from-[#0d9488]/25 via-[#12103a] to-[#0a0826]',
+  LOCATION: {
+    src: "/images/ui/card-back-locations.png",
+    border: "border-[#94a8f3]/60",
+    glow: "from-[#1d2d6b]/35 via-[#12103a] to-[#0a0826]",
   },
-  ORGANISASI: {
-    src: '/images/ui/card-back-organisasi.png',
-    border: 'border-[#e8bcf5]/60',
-    glow: 'from-[#9333ea]/25 via-[#12103a] to-[#0a0826]',
+  CLUB: {
+    src: "/images/ui/card-back-clubs.png",
+    border: "border-[#b893ea]/60",
+    glow: "from-[#4f2e82]/35 via-[#12103a] to-[#0a0826]",
   },
 };
 
@@ -41,13 +44,16 @@ export function MemoryCard({
 }: MemoryCardProps) {
   const [imgError, setImgError] = useState(false);
   const revealed = isFlipped || isMatched;
-  const backTheme = THEME_BACK_META[card.theme] ?? THEME_BACK_META.FASILITAS;
+  const backTheme = THEME_BACK_META[card.theme] ?? THEME_BACK_META.LOCATION;
+  const frontImgSrc = card.imageCard || card.imagePixel;
+  const hasCustomCardFrame = Boolean(card.imageCard);
+  const isClub = card.theme === "CLUB" && !hasCustomCardFrame;
 
   const faceBorder = isMismatched
-    ? 'border-[#fb7185] shadow-[4px_4px_0_#3a1020]'
+    ? "border-[#fb7185] shadow-[4px_4px_0_#3a1020]"
     : isMatched
-      ? 'border-[#2dd4bf] shadow-[4px_4px_0_#05352f]'
-      : 'border-[#f8f7fc] shadow-[4px_4px_0_#04031a]';
+      ? "border-[#2dd4bf] shadow-[4px_4px_0_#05352f]"
+      : "border-[#f8f7fc] shadow-[4px_4px_0_#04031a]";
 
   return (
     <motion.div
@@ -60,13 +66,25 @@ export function MemoryCard({
         x: isMismatched ? [0, -6, 6, -4, 4, 0] : 0,
       }}
       transition={{
-        opacity: { delay: index * 0.04, duration: 0.28 },
-        y: { delay: index * 0.04, type: 'spring', stiffness: 200, damping: 20 },
-        rotateY: { delay: index * 0.04, type: 'spring', stiffness: 200, damping: 20 },
+        opacity: { delay: index * 0.018, duration: 0.2 },
+        y: { delay: index * 0.018, type: "spring", stiffness: 220, damping: 20 },
+        rotateY: {
+          delay: index * 0.018,
+          type: "spring",
+          stiffness: 220,
+          damping: 20,
+        },
         scale: isMatched
-          ? { duration: 0.34, ease: 'easeOut' }
-          : { delay: index * 0.04, type: 'spring', stiffness: 200, damping: 20 },
-        x: isMismatched ? { delay: 0.2, duration: 0.36, ease: 'easeInOut' } : { duration: 0.12 },
+          ? { duration: 0.34, ease: "easeOut" }
+          : {
+              delay: index * 0.018,
+              type: "spring",
+              stiffness: 220,
+              damping: 20,
+            },
+        x: isMismatched
+          ? { delay: 0.2, duration: 0.36, ease: "easeInOut" }
+          : { duration: 0.12 },
       }}
       className="perspective-1000 h-full w-full"
     >
@@ -77,12 +95,14 @@ export function MemoryCard({
         whileHover={revealed ? undefined : { y: -4 }}
         whileTap={revealed ? undefined : { scale: 0.97 }}
         animate={{ rotateY: revealed ? 180 : 0 }}
-        transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+        transition={{ type: "spring", stiffness: 260, damping: 22 }}
         className={`preserve-3d relative h-full w-full ${
-          revealed ? '' : 'hover:brightness-110'
+          revealed ? "" : "hover:brightness-110"
         }`}
         aria-label={
-          revealed ? `${card.title}, ${card.category}` : `Kartu tertutup nomor ${index + 1}`
+          revealed
+            ? `${card.title}, ${card.category}`
+            : `Face-down card number ${index + 1}`
         }
       >
         <div
@@ -96,6 +116,7 @@ export function MemoryCard({
             src={backTheme.src}
             alt=""
             aria-hidden="true"
+            fetchPriority="high"
             draggable={false}
             width={180}
             height={240}
@@ -104,18 +125,30 @@ export function MemoryCard({
         </div>
 
         <div
-          className={`backface-hidden rotate-y-180 absolute inset-0 flex flex-col overflow-hidden border-[3px] bg-[#100c36] px-corners ${faceBorder}`}
+          className={`backface-hidden rotate-y-180 absolute inset-0 flex flex-col overflow-hidden border-[3px] px-corners ${
+            hasCustomCardFrame
+              ? "bg-[#3d3089]"
+              : isClub
+                ? "bg-[#f1efff]"
+                : "bg-[#100c36]"
+          } ${faceBorder}`}
         >
-          <div className="relative flex-1 overflow-hidden bg-[#100c36]">
+          <div className="relative flex-1 overflow-hidden">
             {!imgError ? (
               <img
-                src={card.imagePixel}
+                src={frontImgSrc}
                 alt={card.title}
-                width={264}
-                height={264}
+                width={320}
+                height={420}
                 draggable={false}
                 onError={() => setImgError(true)}
-                className="pixelated h-full w-full object-cover object-center"
+                className={`pixelated h-full w-full ${
+                  hasCustomCardFrame
+                    ? "object-cover object-top"
+                    : isClub
+                      ? "object-contain p-2"
+                      : "object-cover object-center"
+                }`}
               />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-[#1b1242] p-2 text-center text-xs font-bold text-[#99f6e4]">
@@ -149,10 +182,12 @@ export function MemoryCard({
 
           <div
             className={`border-t-[3px] border-[#6f59c9] bg-[#12103a] px-1.5 text-center ${
-              isCompact ? 'py-1' : 'py-1.5'
+              isCompact ? "py-1" : "py-1.5"
             }`}
           >
-            <p className="truncate font-pixel-soft text-base text-[#f8f7fc]">{card.title}</p>
+            <p className="truncate font-pixel-soft text-base text-[#f8f7fc]">
+              {card.title}
+            </p>
           </div>
         </div>
       </motion.button>

@@ -1,67 +1,74 @@
-import type { ReactNode } from 'react';
-import { playClick, playHover } from '../../utils/sound';
+import type { ReactNode } from "react";
+import { playClick, playHover } from "../../utils/sound";
 
 interface OrnateButtonProps {
   children: ReactNode;
   onClick?: () => void;
-  variant?: 'ice' | 'green' | 'gold' | 'lavender' | 'cosmic' | 'rose';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: "ice" | "blue" | "green" | "gold" | "lavender" | "cosmic" | "rose";
+  size?: "sm" | "md" | "lg";
   useIceFrame?: boolean;
+  playSoundOnClick?: boolean;
   disabled?: boolean;
-  type?: 'button' | 'submit';
+  type?: "button" | "submit";
   className?: string;
 }
 
 const BUTTON_STYLES = {
   ice: {
-    sliceClass: 'px-9slice-ice',
-    text: '#04446b',
+    sliceClass: "px-9slice-ice",
+    text: "#1d4f4c",
+    emboss: true,
+  },
+  blue: {
+    sliceClass: "px-9slice-blue",
+    text: "#25326b",
     emboss: true,
   },
   green: {
-    sliceClass: 'px-9slice-green',
-    text: '#1d5706',
+    sliceClass: "px-9slice-ice",
+    text: "#1d4f4c",
     emboss: true,
   },
   gold: {
-    sliceClass: 'px-9slice-gold',
-    text: '#5e2500',
+    sliceClass: "px-9slice-gold",
+    text: "#4e2f0a",
     emboss: true,
   },
   lavender: {
-    sliceClass: 'px-9slice-lavender',
-    text: '#220845',
+    sliceClass: "px-9slice-lavender",
+    text: "#361b61",
     emboss: true,
   },
   cosmic: {
-    sliceClass: 'px-9slice-cosmic',
-    text: '#f8f7fc',
-    emboss: false,
+    sliceClass: "px-9slice-blue",
+    text: "#25326b",
+    emboss: true,
   },
   rose: {
-    sliceClass: 'px-9slice-rose',
-    text: '#4f060e',
+    sliceClass: "px-9slice-rose",
+    text: "#591a2b",
     emboss: true,
   },
 };
 
 const SIZE_CLASSES = {
-  sm: 'min-h-[44px] w-auto min-w-[128px] px-5 py-1.5 text-[22px]',
-  md: 'min-h-[50px] w-full max-w-[280px] px-6 py-2 text-[26px]',
-  lg: 'min-h-[56px] w-full max-w-[290px] px-7 py-2.5 text-[30px]',
+  sm: "min-h-[44px] w-auto min-w-[128px] px-5 py-1.5 text-[22px]",
+  md: "min-h-[50px] w-full max-w-[280px] px-6 py-2 text-[26px]",
+  lg: "min-h-[56px] w-full max-w-[290px] px-7 py-2.5 text-[30px]",
 };
 
 export function OrnateButton({
   children,
   onClick,
-  variant = 'ice',
-  size = 'md',
+  variant = "ice",
+  size = "md",
   useIceFrame = false,
+  playSoundOnClick = true,
   disabled = false,
-  type = 'button',
-  className = '',
+  type = "button",
+  className = "",
 }: OrnateButtonProps) {
-  const activeKey = useIceFrame ? 'ice' : variant;
+  const activeKey = useIceFrame ? "ice" : variant;
   const style = BUTTON_STYLES[activeKey];
 
   return (
@@ -71,12 +78,14 @@ export function OrnateButton({
       onMouseEnter={() => !disabled && playHover()}
       onClick={() => {
         if (disabled) return;
-        playClick();
+        if (playSoundOnClick) playClick();
         onClick?.();
       }}
       style={{
         color: style.text,
-        textShadow: style.emboss ? '0 2px 0 rgba(255, 255, 255, 0.42)' : undefined,
+        textShadow: style.emboss
+          ? "0 2px 0 rgba(255, 255, 255, 0.42)"
+          : undefined,
       }}
       className={`px-9slice font-arcade ${style.sliceClass} ${SIZE_CLASSES[size]} inline-flex items-center justify-center uppercase leading-none tracking-[0.08em] disabled:opacity-50 ${className}`}
     >

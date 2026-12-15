@@ -21,7 +21,7 @@ export function SettingsPanel({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-xs text-[#f8f7fc]">Pengaturan Audio</h2>
+        <h2 className="font-display text-xs text-[#f8f7fc]">Audio Settings</h2>
         <button
           type="button"
           onClick={() => {
@@ -29,17 +29,17 @@ export function SettingsPanel({
             onUpdateAudio({ ...audio, muted: !audio.muted });
           }}
           aria-pressed={audio.muted}
-          className={`px-9slice font-arcade inline-flex min-h-[44px] items-center justify-center px-4 py-1.5 text-[21px] uppercase tracking-[0.08em] [text-shadow:0_2px_0_rgba(255,255,255,0.42)] ${
-            audio.muted ? 'px-9slice-rose !text-[#4f060e]' : 'px-9slice-green !text-[#1d5706]'
+          className={`px-9slice font-arcade inline-flex min-h-[44px] items-center justify-center px-5 py-1.5 text-[22px] uppercase tracking-[0.08em] [text-shadow:0_2px_0_rgba(255,255,255,0.55)] ${
+            audio.muted ? 'px-9slice-rose text-[#591a2b]' : 'px-9slice-ice text-[#1d4f4c]'
           }`}
         >
-          {audio.muted ? 'SUARA: MATI' : 'SUARA: AKTIF'}
+          {audio.muted ? 'SOUND: OFF' : 'SOUND: ON'}
         </button>
       </div>
 
       <div>
         <div className="mb-2 flex justify-between font-body text-xs font-semibold text-[#f8f7fc]">
-          <label htmlFor="opt-bgm">Musik Latar (Menu &amp; In-Game)</label>
+          <label htmlFor="opt-bgm">Background Music (Menu &amp; In-Game)</label>
           <span className="font-mono-num text-[#99f6e4]">{bgmPct}%</span>
         </div>
         <div className="relative flex h-8 w-full items-center">
@@ -62,7 +62,7 @@ export function SettingsPanel({
 
       <div>
         <div className="mb-2 flex justify-between font-body text-xs font-semibold text-[#f8f7fc]">
-          <label htmlFor="opt-sfx">Efek Suara (SFX)</label>
+          <label htmlFor="opt-sfx">Sound Effects (SFX)</label>
           <span className="font-mono-num text-[#e8bcf5]">{sfxPct}%</span>
         </div>
         <div className="relative flex h-8 w-full items-center">
@@ -83,16 +83,22 @@ export function SettingsPanel({
         </div>
       </div>
 
-      <OrnateButton variant="ice" size="sm" onClick={() => playClick()} className="w-full">
-        Tes Efek Suara
+      <OrnateButton
+        variant="ice"
+        size="sm"
+        playSoundOnClick={false}
+        onClick={() => playClick()}
+        className="w-full"
+      >
+        Test Sound Effect
       </OrnateButton>
 
-      <div className="border-t-[2px] border-[#5a66c9]/40 pt-5">
+      <div className="border-t-[2px] border-[#94a8f3]/35 pt-5">
         <div className="flex items-center justify-between gap-4">
           <div className="text-left">
-            <h3 className="font-display text-xs text-[#fde68a]">Mode Seamless Match</h3>
+            <h3 className="font-display text-xs text-[#7ee0d2]">Seamless Match Mode</h3>
             <p className="mt-1 font-body text-xs leading-relaxed text-[#d8d4f2]">
-              Skip animasi ledakan dan foto asli saat kartu cocok agar permainan terus berjalan tanpa jeda.
+              Skip card explosion and real photo reveals on match so gameplay continues without pauses.
             </p>
           </div>
           <button
@@ -102,13 +108,13 @@ export function SettingsPanel({
               onToggleSkipReveal();
             }}
             aria-pressed={skipMatchReveal}
-            className={`px-9slice font-arcade inline-flex min-h-[44px] shrink-0 items-center justify-center px-4 py-1.5 text-[21px] uppercase tracking-[0.08em] [text-shadow:0_2px_0_rgba(255,255,255,0.42)] ${
+            className={`px-9slice font-arcade inline-flex min-h-[44px] shrink-0 items-center justify-center px-5 py-1.5 text-[22px] uppercase tracking-[0.08em] [text-shadow:0_2px_0_rgba(255,255,255,0.55)] ${
               skipMatchReveal
-                ? 'px-9slice-green !text-[#1d5706]'
-                : 'px-9slice-amber !text-[#3b2003]'
+                ? 'px-9slice-ice text-[#1d4f4c]'
+                : 'px-9slice-lavender text-[#361b61]'
             }`}
           >
-            {skipMatchReveal ? 'SKIP: AKTIF' : 'SKIP: MATI'}
+            {skipMatchReveal ? 'SKIP: ON' : 'SKIP: OFF'}
           </button>
         </div>
       </div>

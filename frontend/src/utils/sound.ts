@@ -9,6 +9,8 @@ const TRACK_URLS: Record<BgmTrack, string> = {
 const CLICK_SFX_URL = '/audio/click.mp3';
 
 let audioCtx: AudioContext | null = null;
+let clickBuffer: AudioBuffer | null = null;
+let clickLoadPromise: Promise<void> | null = null;
 let activeTrack: BgmTrack = 'menu';
 const bgmElements: Partial<Record<BgmTrack, HTMLAudioElement>> = {};
 
@@ -40,10 +42,23 @@ function getBgmAudio(track: BgmTrack): HTMLAudioElement | null {
   if (!el) {
     el = new Audio(TRACK_URLS[track]);
     el.loop = true;
-    el.preload = 'auto';
+    el.preload = track === 'menu' ? 'auto' : 'none';
     bgmElements[track] = el;
   }
   return el;
+}
+
+function ensureClickBuffer(ctx: AudioContext): void {
+  if (clickBuffer || clickLoadPromise) return;
+  clickLoadPromise = fetch(CLICK_SFX_URL)
+    .then((resp) => (resp.ok ? resp.arrayBuffer() : Promise.reject(new Error('click fetch failed'))))
+    .then((buf) => ctx.decodeAudioData(buf))
+    .then((decoded) => {
+      clickBuffer = decoded;
+    })
+    .catch(() => {
+      clickLoadPromise = null;
+    });
 }
 
 function syncBgmPlayback(): void {
@@ -147,15 +162,25 @@ function playTone(
 
 export function playClick(): void {
   if (typeof window === 'undefined' || settings.muted || settings.sfxVolume <= 0.005) return;
-  try {
-    const sfx = new Audio(CLICK_SFX_URL);
-    sfx.volume = Math.max(0, Math.min(1, settings.sfxVolume));
-    sfx.play().catch(() => {
-      playTone(580, 'triangle', 0.09, 0.14);
-    });
-  } catch {
-    playTone(580, 'triangle', 0.09, 0.14);
+  const ctx = getContext();
+  if (ctx) {
+    ensureClickBuffer(ctx);
+    if (clickBuffer) {
+      try {
+        const src = ctx.createBufferSource();
+        const gain = ctx.createGain();
+        src.buffer = clickBuffer;
+        gain.gain.value = Math.max(0, Math.min(1, settings.sfxVolume));
+        src.connect(gain);
+        gain.connect(ctx.destination);
+        src.start();
+        return;
+      } catch {
+        // Fallback to synthetic click tone if buffer playback fails.
+      }
+    }
   }
+  playTone(580, 'triangle', 0.09, 0.14);
 }
 
 export function playHover(): void {

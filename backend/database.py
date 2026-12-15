@@ -14,8 +14,10 @@ _db_initialized = False
 
 BASE_SCORE_BY_DIFFICULTY = {"EASY": 1000, "MEDIUM": 2000, "HARD": 3500}
 IDEAL_MOVES_BY_DIFFICULTY = {"EASY": 3, "MEDIUM": 6, "HARD": 8}
-THEMES = ("DOSEN", "FASILITAS", "ORGANISASI")
+THEMES = ("LECTURER", "LOCATION", "CLUB")
 DIFFICULTIES = ("EASY", "MEDIUM", "HARD")
+# Lecturers with custom playing-card fronts stored as card-<sort_order>.png.
+LECTURER_CARD_FRONT_ORDERS = {2, 4, 5, 6, 9, 10, 11, 12, 14, 15}
 
 
 def _open_raw_connection() -> sqlite3.Connection:
@@ -33,13 +35,19 @@ def get_connection() -> sqlite3.Connection:
     return _open_raw_connection()
 
 
-def get_card_image_paths(theme: str, sort_order: int) -> tuple[str, str]:
-    """Return the pixel-art and real-photo URL paths for a campus card."""
-    folder_by_theme = {"DOSEN": "dosen", "FASILITAS": "fasilitas", "ORGANISASI": "ukm"}
-    folder = folder_by_theme.get(theme, "fasilitas")
+def get_card_image_paths(theme: str, sort_order: int) -> tuple[str, str, str]:
+    """Return the pixel-art, real-photo, and optional in-game card-front paths."""
+    folder_by_theme = {"LECTURER": "lecturers", "LOCATION": "locations", "CLUB": "clubs"}
+    folder = folder_by_theme.get(theme, "locations")
+    card_front = (
+        f"/images/{folder}/card-{sort_order}.png"
+        if theme == "LECTURER" and sort_order in LECTURER_CARD_FRONT_ORDERS
+        else ""
+    )
     return (
         f"/images/{folder}/pixel-{sort_order}.png",
         f"/images/{folder}/real-{sort_order}.jpg",
+        card_front,
     )
 
 
@@ -65,15 +73,15 @@ def _create_tables(conn: sqlite3.Connection) -> None:
         CREATE TABLE IF NOT EXISTS game_campuscard (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             title VARCHAR(100) NOT NULL UNIQUE,
-            theme VARCHAR(20) NOT NULL DEFAULT 'FASILITAS',
-            category_label VARCHAR(50) NOT NULL DEFAULT 'FASILITAS UIB',
+            theme VARCHAR(20) NOT NULL DEFAULT 'LOCATION',
+            category_label VARCHAR(50) NOT NULL DEFAULT 'UIB LOCATION',
             constellation_code VARCHAR(30) NOT NULL DEFAULT 'UIB-01',
             subtitle VARCHAR(140) NOT NULL DEFAULT 'UNIVERSITAS INTERNASIONAL BATAM',
             description TEXT NOT NULL DEFAULT '',
-            accent_color VARCHAR(20) NOT NULL DEFAULT '#d4a359',
+            accent_color VARCHAR(20) NOT NULL DEFAULT '#7ee0d2',
             sky_color_top VARCHAR(20) NOT NULL DEFAULT '#0e1329',
             sky_color_bottom VARCHAR(20) NOT NULL DEFAULT '#1c254a',
-            pixel_art_key VARCHAR(40) NOT NULL DEFAULT 'gedung_utama',
+            pixel_art_key VARCHAR(40) NOT NULL DEFAULT 'main_building',
             image_pixel VARCHAR(255) NOT NULL DEFAULT '',
             image_real VARCHAR(255) NOT NULL DEFAULT '',
             sort_order INTEGER NOT NULL DEFAULT 1,
@@ -87,9 +95,9 @@ def _create_tables(conn: sqlite3.Connection) -> None:
         CREATE TABLE IF NOT EXISTS game_leaderboardscore (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             player_name VARCHAR(80) NOT NULL,
-            nim VARCHAR(30) NOT NULL DEFAULT '',
-            program_studi VARCHAR(60) NOT NULL DEFAULT 'Sistem Informasi',
-            theme VARCHAR(20) NOT NULL DEFAULT 'FASILITAS',
+            student_id VARCHAR(30) NOT NULL DEFAULT '',
+            study_program VARCHAR(60) NOT NULL DEFAULT 'Information Systems',
+            theme VARCHAR(20) NOT NULL DEFAULT 'LOCATION',
             difficulty VARCHAR(15) NOT NULL DEFAULT 'MEDIUM',
             moves INTEGER NOT NULL,
             time_seconds INTEGER NOT NULL,
@@ -100,18 +108,97 @@ def _create_tables(conn: sqlite3.Connection) -> None:
     )
 
 
+def _migrate_legacy_leaderboard_columns(conn: sqlite3.Connection) -> None:
+    """Upgrade legacy local SQLite schemas and normalize English theme/program labels."""
+    columns = {
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(game_leaderboardscore)").fetchall()
+    }
+    if "nim" in columns or "program_studi" in columns:
+        sid_expr = (
+            "COALESCE(NULLIF(student_id, ''), nim, '')"
+            if "student_id" in columns and "nim" in columns
+            else ("COALESCE(student_id, '')" if "student_id" in columns else "COALESCE(nim, '')")
+        )
+        sp_expr = (
+            "COALESCE(NULLIF(study_program, ''), program_studi, 'Information Systems')"
+            if "study_program" in columns and "program_studi" in columns
+            else (
+                "COALESCE(study_program, 'Information Systems')"
+                if "study_program" in columns
+                else "COALESCE(program_studi, 'Information Systems')"
+            )
+        )
+        conn.execute(
+            """
+            CREATE TABLE game_leaderboardscore_v2 (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                player_name VARCHAR(80) NOT NULL,
+                student_id VARCHAR(30) NOT NULL DEFAULT '',
+                study_program VARCHAR(60) NOT NULL DEFAULT 'Information Systems',
+                theme VARCHAR(20) NOT NULL DEFAULT 'LOCATION',
+                difficulty VARCHAR(15) NOT NULL DEFAULT 'MEDIUM',
+                moves INTEGER NOT NULL,
+                time_seconds INTEGER NOT NULL,
+                score_points INTEGER NOT NULL DEFAULT 0,
+                created_at DATETIME NOT NULL
+            )
+            """
+        )
+        conn.execute(
+            f"""
+            INSERT INTO game_leaderboardscore_v2 (
+                id, player_name, student_id, study_program, theme, difficulty,
+                moves, time_seconds, score_points, created_at
+            )
+            SELECT
+                id, player_name, {sid_expr}, {sp_expr}, theme, difficulty,
+                moves, time_seconds, score_points, created_at
+            FROM game_leaderboardscore
+            """
+        )
+        conn.execute("DROP TABLE game_leaderboardscore")
+        conn.execute("ALTER TABLE game_leaderboardscore_v2 RENAME TO game_leaderboardscore")
+
+    conn.execute("UPDATE game_leaderboardscore SET theme = 'LECTURER' WHERE theme = 'DOSEN'")
+    conn.execute("UPDATE game_leaderboardscore SET theme = 'LOCATION' WHERE theme = 'FASILITAS'")
+    conn.execute("UPDATE game_leaderboardscore SET theme = 'CLUB' WHERE theme = 'ORGANISASI'")
+    conn.execute(
+        "UPDATE game_leaderboardscore SET study_program = 'Information Systems' WHERE study_program = 'Sistem Informasi'"
+    )
+    conn.execute(
+        "UPDATE game_leaderboardscore SET study_program = 'Information Technology' WHERE study_program = 'Teknologi Informasi'"
+    )
+
+
 def init_db() -> None:
     """Create tables and seed default cards and scores when the database is empty."""
     global _db_initialized
     now_iso = datetime.now(timezone.utc).isoformat()
     with _open_raw_connection() as conn:
         _create_tables(conn)
+        _migrate_legacy_leaderboard_columns(conn)
 
-        card_count = conn.execute("SELECT COUNT(*) FROM game_campuscard").fetchone()[0]
-        if card_count < len(DEFAULT_UIB_CARDS):
+        existing_rows = conn.execute(
+            "SELECT title, theme, description, image_pixel, image_real FROM game_campuscard ORDER BY id ASC"
+        ).fetchall()
+        expected_signature = [
+            (
+                item["title"],
+                item["theme"],
+                item["description"],
+                *get_card_image_paths(item["theme"], item["sort_order"])[:2],
+            )
+            for item in DEFAULT_UIB_CARDS
+        ]
+        current_signature = [
+            (r["title"], r["theme"], r["description"], r["image_pixel"], r["image_real"])
+            for r in existing_rows
+        ]
+        if current_signature != expected_signature:
             conn.execute("DELETE FROM game_campuscard")
             for item in DEFAULT_UIB_CARDS:
-                pix_img, real_img = get_card_image_paths(item["theme"], item["sort_order"])
+                pix_img, real_img, _card_img = get_card_image_paths(item["theme"], item["sort_order"])
                 conn.execute(
                     """
                     INSERT INTO game_campuscard (
@@ -145,14 +232,14 @@ def init_db() -> None:
                 conn.execute(
                     """
                     INSERT INTO game_leaderboardscore (
-                        player_name, nim, program_studi, theme, difficulty,
+                        player_name, student_id, study_program, theme, difficulty,
                         moves, time_seconds, score_points, created_at
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (
                         entry["player_name"],
-                        entry["nim"],
-                        entry["program_studi"],
+                        entry["student_id"],
+                        entry["study_program"],
                         entry["theme"],
                         entry["difficulty"],
                         entry["moves"],
@@ -165,7 +252,7 @@ def init_db() -> None:
 
 
 def _row_to_card_dict(row: sqlite3.Row) -> dict:
-    pix_fallback, real_fallback = get_card_image_paths(row["theme"], row["sort_order"])
+    pix_fallback, real_fallback, card_front = get_card_image_paths(row["theme"], row["sort_order"])
     return {
         "id": row["id"],
         "title": row["title"],
@@ -177,6 +264,7 @@ def _row_to_card_dict(row: sqlite3.Row) -> dict:
         "sortOrder": row["sort_order"],
         "imagePixel": row["image_pixel"] or pix_fallback,
         "imageReal": row["image_real"] or real_fallback,
+        "imageCard": card_front,
     }
 
 
@@ -184,8 +272,8 @@ def _row_to_score_dict(row: sqlite3.Row, rank: int | None = None) -> dict:
     data = {
         "id": row["id"],
         "playerName": row["player_name"],
-        "npm": row["nim"],
-        "programStudi": row["program_studi"],
+        "studentId": row["student_id"],
+        "studyProgram": row["study_program"],
         "theme": row["theme"],
         "difficulty": row["difficulty"],
         "moves": row["moves"],
@@ -274,8 +362,8 @@ def count_scores() -> int:
 
 def save_score(
     player_name: str,
-    npm: str,
-    program_studi: str,
+    student_id: str,
+    study_program: str,
     theme: str,
     difficulty: str,
     moves: int,
@@ -289,14 +377,14 @@ def save_score(
         cur = conn.execute(
             """
             INSERT INTO game_leaderboardscore (
-                player_name, nim, program_studi, theme, difficulty,
+                player_name, student_id, study_program, theme, difficulty,
                 moves, time_seconds, score_points, created_at
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 player_name,
-                npm,
-                program_studi,
+                student_id,
+                study_program,
                 theme,
                 difficulty,
                 moves,

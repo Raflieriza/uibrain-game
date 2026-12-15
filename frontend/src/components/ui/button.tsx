@@ -7,11 +7,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'px-9slice-ice text-[#04446b] [text-shadow:0_2px_0_rgba(255,255,255,0.42)]',
-        aqua: 'px-9slice-ice text-[#04446b] [text-shadow:0_2px_0_rgba(255,255,255,0.42)]',
-        green: 'px-9slice-green text-[#1d5706] [text-shadow:0_2px_0_rgba(255,255,255,0.42)]',
-        amber: 'px-9slice-gold text-[#5e2500] [text-shadow:0_2px_0_rgba(255,255,255,0.42)]',
-        coral: 'px-9slice-rose text-[#4f060e] [text-shadow:0_2px_0_rgba(255,255,255,0.35)]',
+        default: 'px-9slice-ice text-[#1d4f4c] [text-shadow:0_2px_0_rgba(232,255,250,0.62)]',
+        aqua: 'px-9slice-ice text-[#1d4f4c] [text-shadow:0_2px_0_rgba(232,255,250,0.62)]',
+        green: 'px-9slice-ice text-[#1d4f4c] [text-shadow:0_2px_0_rgba(232,255,250,0.62)]',
+        amber: 'px-9slice-blue text-[#25326b] [text-shadow:0_2px_0_rgba(221,229,255,0.62)]',
+        lavender: 'px-9slice-lavender text-[#361b61] [text-shadow:0_2px_0_rgba(239,227,255,0.62)]',
+        coral: 'px-9slice-rose text-[#591a2b] [text-shadow:0_2px_0_rgba(255,219,228,0.62)]',
         cosmic: 'px-9slice-cosmic text-[#f8f7fc]',
         ghost: 'px-9slice-cosmic text-[#f8f7fc]',
       },
