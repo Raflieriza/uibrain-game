@@ -14,17 +14,19 @@ interface MemoryCardProps {
 
 const THEME_BACK_META: Record<
   ThemeKey,
-  { src: string; border: string; glow: string }
+  { src: string; border: string; glow: string; fullBleed?: boolean }
 > = {
   LECTURER: {
     src: "/images/ui/card-back-lecturers.png",
     border: "border-[#7ee0d2]/60",
-    glow: "from-[#1a3c44]/40 via-[#12103a] to-[#0a0826]",
+    glow: "from-[#5b4db8] via-[#6a6ad0] to-[#8aa0e8]",
+    fullBleed: true,
   },
   LOCATION: {
     src: "/images/ui/card-back-locations.png",
     border: "border-[#94a8f3]/60",
-    glow: "from-[#1d2d6b]/35 via-[#12103a] to-[#0a0826]",
+    glow: "from-[#5b4db8] via-[#6a6ad0] to-[#8aa0e8]",
+    fullBleed: true,
   },
   CLUB: {
     src: "/images/ui/card-back-clubs.png",
@@ -106,12 +108,18 @@ export function MemoryCard({
         }
       >
         <div
-          className={`backface-hidden absolute inset-0 flex items-center justify-center overflow-hidden border-[3px] border-[#c4b5fd] bg-gradient-to-b ${backTheme.glow} shadow-[4px_4px_0_#04031a] px-corners`}
+          className={`backface-hidden absolute inset-0 flex items-center justify-center overflow-hidden bg-gradient-to-b ${backTheme.glow} shadow-[4px_4px_0_#04031a] ${
+            backTheme.fullBleed
+              ? "border-0"
+              : "border-[3px] border-[#c4b5fd] px-corners"
+          }`}
         >
-          <span
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-[6px] border-2 ${backTheme.border}`}
-          />
+          {!backTheme.fullBleed && (
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-[6px] border-2 ${backTheme.border}`}
+            />
+          )}
           <img
             src={backTheme.src}
             alt=""
@@ -120,7 +128,11 @@ export function MemoryCard({
             draggable={false}
             width={180}
             height={240}
-            className="pixelated relative z-10 h-[76%] w-[76%] object-contain drop-shadow-[0_4px_10px_rgba(4,3,26,0.8)]"
+            className={
+              backTheme.fullBleed
+                ? "pixelated relative z-10 h-full w-full object-contain"
+                : "pixelated relative z-10 h-[76%] w-[76%] object-contain drop-shadow-[0_4px_10px_rgba(4,3,26,0.8)]"
+            }
           />
         </div>
 

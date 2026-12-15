@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
 interface UIBrainEmblemProps {
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
   className?: string;
 }
 
@@ -11,6 +11,8 @@ const SIZE_CLASSES = {
   sm: 'h-40 w-40',
   md: 'h-52 w-52',
   lg: 'h-64 w-64',
+  xl: 'h-[26rem] w-[26rem]',
+  '2xl': 'h-[32rem] w-[32rem]',
 } as const;
 
 export function UIBrainEmblem({ size = 'md', className }: UIBrainEmblemProps) {

@@ -330,13 +330,12 @@ export function GameArenaScreen({
 
   const gridLayoutClass =
     difficulty === 'EASY'
-      ? 'grid-cols-3 max-w-[min(860px,82vh)]'
+      ? 'grid-cols-3 max-w-[min(820px,70vh)]'
       : difficulty === 'MEDIUM'
-        ? 'grid-cols-4 max-w-[min(980px,78vh)]'
-        : 'grid-cols-4 max-w-[min(840px,75vh)]';
+        ? 'grid-cols-4 max-w-[min(920px,68vh)]'
+        : 'grid-cols-4 max-w-[min(780px,64vh)]';
 
-  const cardAspectClass =
-    difficulty === 'HARD' ? 'aspect-[4/3.1]' : 'aspect-[3/3.35]';
+  const cardAspectClass = 'aspect-[3/4]';
 
   return (
     <motion.section
@@ -439,7 +438,7 @@ export function GameArenaScreen({
           <div
             ref={gridRef}
             key={roundId}
-            className={`grid w-full gap-3 ${gridLayoutClass}`}
+            className={`grid w-full gap-5 ${gridLayoutClass}`}
           >
             {deck.map((card, index) => (
               <div key={card.uid} className={cardAspectClass}>
@@ -552,7 +551,7 @@ export function GameArenaScreen({
                 y: { duration: 3.6, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="pixelated pointer-events-none absolute left-[4%] top-[8%] h-[36vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)]"
+              className="pixelated pointer-events-none absolute left-[4%] top-[8%] h-[26vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)]"
             />
             <motion.img
               src="/images/ui/game-over-demon.png"
@@ -566,7 +565,7 @@ export function GameArenaScreen({
                 y: { duration: 4.1, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="pixelated pointer-events-none absolute bottom-[6%] left-[5%] h-[39vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)]"
+              className="pixelated pointer-events-none absolute bottom-[4%] left-[3%] h-[54vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)]"
             />
             <motion.img
               src="/images/ui/game-over-elf.png"
@@ -580,7 +579,7 @@ export function GameArenaScreen({
                 y: { duration: 3.8, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="pixelated pointer-events-none absolute right-[4%] top-1/2 h-[48vh] w-auto -translate-y-1/2 select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)]"
+              className="pixelated pointer-events-none absolute right-[4%] top-1/2 h-[36vh] w-auto -translate-y-1/2 select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)]"
             />
 
             <motion.div

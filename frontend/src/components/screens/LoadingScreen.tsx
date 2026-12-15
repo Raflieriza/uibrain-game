@@ -103,10 +103,10 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[#050842]/10" />
 
       <div className="relative z-10 flex w-full max-w-xl flex-col items-center">
-        <UIBrainEmblem size="lg" className="mb-3" />
+        <UIBrainEmblem size="2xl" className="mb-5" />
 
         <p
-          className="mb-3 font-pixel text-base tracking-[0.2em] text-white drop-shadow-[0_3px_0_#090722]"
+          className="mb-4 font-pixel text-base tracking-[0.2em] text-white drop-shadow-[0_3px_0_#090722]"
           role="status"
           aria-live="polite"
         >
