@@ -19,7 +19,7 @@
    - Animated 12-segment pixel progress bar inside `loading-bar-shell.png` transitioning cleanly to Mode Select.
 3. **Select Theme (`SelectModeScreen`):**
    - Choose between `LECTURER` (`Lecturers`), `LOCATION` (`Locations`), or `CLUB` (`UKM`) via shadow-free cosmic portal frames.
-4. **Select Difficulty (`DifficultyScreen` + `CurvedDifficultySlider`):**
+4. **Select Difficulty (`DifficultyScreen` + `DifficultySlider`):**
    - Animated card-count visualizer sits on the left (`2x3`, `3x4`, `4x4` preview), enlarged companions sit closely above the looping cosmic arc slider (which shakes and emits sparks on change), and `START GAME` anchors the right column.
    - `EASY`: `2x3` grid, 3 pairs, 60s time limit (base 1000 pts).
    - `MEDIUM`: `3x4` grid, 6 pairs, 120s time limit (base 2000 pts).
@@ -31,7 +31,7 @@
    - Fullscreen darkened and blurred Time's Up modal frames large `"TIME'S UP!"` text between split character sprites with pair tally and `RESTART LEVEL` / `MAIN MENU` actions.
    - **You Win! Popup -> Victory Summary:** Completing all pairs opens a fullscreen darkened/blurred `"YOU WIN!"` celebration modal flanked by split character artwork, with a `CONTINUE` button leading to the summary and Hall Of Fame submission screen (`VictoryScreen`).
    - **Timer Pause Rule:** Countdown timer automatically pauses whenever the game is paused, checking a pair, showing a match reveal, or whenever the in-game Options modal is open.
-6. **Match Reveal (`MatchRevealOverlay`):**
+6. **Match Reveal (`MatchRevealModal`):**
    - Triggered on every match unless **Seamless Match Mode** (`skipMatchReveal`) is enabled in Settings.
    - Banner reads `"MATCHED!"`; two matched cards merge into one white-hot card with multi-axis impact vibration, which explodes immediately into side-by-side `Pixel Art` and `Real Image!` cards with description text and streak badge.
 7. **Settings (`OptionsScreen` & `SettingsPanel`):**
@@ -43,12 +43,12 @@
    - Score submission accepts `playerName`, optional `studentId`, and `studyProgram`.
    - Player name is mandatory and **strictly unique** (case-insensitive check via `is_player_name_taken`); duplicate submissions return HTTP `409 Conflict` prompting the visitor to enter another name or initials.
 9. **Gallery (`GalleryScreen`):**
-   - Directly browsable, filterable, and searchable campus catalog displaying Drive `DOSEN` pixel art portraits, Drive `UKM(Completed)` logos, and matching pixel art vs verified UIB campus photos alongside `Real Image!` inspection modals (no lock or unlock counter gating).
+   - Directly browsable, filterable, and searchable campus catalog displaying lecturer pixel art portraits, club logos, and matching pixel art vs verified UIB campus photos alongside `Real Image!` inspection modals (no lock or unlock counter gating).
 
 ## 4. API Endpoints (`backend/main.py`)
 
 - `GET /health`: Readiness check returning `{"status": "ok", "app": "UIBrain"}`.
-- `GET /api/game-data`: Returns `cards`, `boards` (all 9 `"THEME:DIFFICULTY"` Hall Of Fame lists), `lastSavedScore`, and `campusMeta`.
+- `GET /api/game-data`: Returns `cards` and `boards` (all 9 `"THEME:DIFFICULTY"` Hall Of Fame lists) and `lastSavedScore`.
 - `POST /api/scores`: Validates `ScoreInput` via Pydantic, rejects duplicate `playerName` (`409 Conflict`), computes score server-side, stores row in `game_leaderboardscore`, and returns `savedScore`, updated `boards`, and `totalGamesPlayed`.
 - `GET /` & static mounts (`/images`, `/fonts`, `/audio`, `/assets`): Serves the built production Vite SPA (`static/dist/index.html`) for 1-server EXPO deployment.
 

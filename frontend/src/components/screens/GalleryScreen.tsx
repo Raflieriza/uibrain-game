@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import type { CardItem, ThemeKey } from "../../types/game";
 import { playClick } from "../../utils/sound";
-import { OrnateButton } from "../cosmic/OrnateButton";
+import { GameButton } from "../game/GameButton";
 
 interface GalleryScreenProps {
   cards: CardItem[];
@@ -32,8 +32,7 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
     return byTheme.filter(
       (card) =>
         card.title.toLowerCase().includes(normalizedQuery) ||
-        card.category.toLowerCase().includes(normalizedQuery) ||
-        card.subtitle.toLowerCase().includes(normalizedQuery),
+        card.description.toLowerCase().includes(normalizedQuery),
     );
   }, [cards, filter, normalizedQuery]);
 
@@ -94,9 +93,9 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
       className="mx-auto flex min-h-[100dvh] w-full max-w-[1760px] flex-col px-16 py-8"
     >
       <header className="flex items-center justify-between gap-4">
-        <OrnateButton variant="rose" size="sm" onClick={onBack}>
+        <GameButton variant="rose" size="sm" onClick={onBack}>
           Menu
-        </OrnateButton>
+        </GameButton>
 
         <div aria-hidden="true" className="w-[128px]" />
       </header>
@@ -106,15 +105,15 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
           Card Gallery
         </h1>
         <p className="mx-auto mt-3 inline-block rounded border-2 border-[#0a0c2e] bg-[#0e1042]/85 px-4 py-1 font-body text-sm font-bold text-[#f8f7fc] shadow-[3px_3px_0_#04031a]">
-          Browse UIB lecturers, campus facilities, and student clubs in pixel
-          art and real photos.
+          Browse UIB lecturers, campus locations, and student clubs in pixel art
+          and real photos.
         </p>
 
         <div className="mt-5 flex flex-col items-center gap-3">
           <div
             role="tablist"
             aria-label="Filter card category"
-            className="px-9slice px-9slice-cosmic inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5"
+            className="px-bevel px-bevel-indigo inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5"
           >
             {FILTERS.map((item) => {
               const active = filter === item.key;
@@ -174,7 +173,7 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
       </div>
 
       {visibleCards.length === 0 ? (
-        <div className="cosmic-read-panel mx-auto mt-8 max-w-md p-6 text-center">
+        <div className="px-panel mx-auto mt-8 max-w-md p-6 text-center">
           <p className="font-body text-sm font-bold text-[#f8f7fc]">
             {normalizedQuery
               ? `No cards match "${searchQuery.trim()}".`
@@ -182,13 +181,13 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
           </p>
           {normalizedQuery && (
             <div className="mt-4 flex justify-center">
-              <OrnateButton
-                variant="ice"
+              <GameButton
+                variant="teal"
                 size="sm"
                 onClick={() => setSearchQuery("")}
               >
                 Clear Search
-              </OrnateButton>
+              </GameButton>
             </div>
           )}
         </div>
@@ -258,7 +257,7 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
               exit={{ scale: 0.95, y: 10 }}
               transition={{ type: "spring", stiffness: 260, damping: 24 }}
               onClick={(e) => e.stopPropagation()}
-              className="cosmic-read-panel relative my-auto w-full max-w-xl p-6"
+              className="px-panel relative my-auto w-full max-w-xl p-6"
             >
               <button
                 type="button"
@@ -343,7 +342,7 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
                   <button
                     type="button"
                     onClick={() => handleStepCard(-1)}
-                    className="px-9slice px-9slice-ice font-arcade min-h-[44px] px-4 py-1.5 text-[22px] uppercase tracking-[0.08em] text-[#1d4f4c] [text-shadow:0_2px_0_rgba(232,255,250,0.62)]"
+                    className="px-bevel px-bevel-teal font-arcade min-h-[44px] px-4 py-1.5 text-[22px] uppercase tracking-[0.08em] text-[#1d4f4c] [text-shadow:0_2px_0_rgba(232,255,250,0.62)]"
                   >
                     Previous
                   </button>
@@ -353,7 +352,7 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
                   <button
                     type="button"
                     onClick={() => handleStepCard(1)}
-                    className="px-9slice px-9slice-ice font-arcade min-h-[44px] px-4 py-1.5 text-[22px] uppercase tracking-[0.08em] text-[#1d4f4c] [text-shadow:0_2px_0_rgba(232,255,250,0.62)]"
+                    className="px-bevel px-bevel-teal font-arcade min-h-[44px] px-4 py-1.5 text-[22px] uppercase tracking-[0.08em] text-[#1d4f4c] [text-shadow:0_2px_0_rgba(232,255,250,0.62)]"
                   >
                     Next
                   </button>

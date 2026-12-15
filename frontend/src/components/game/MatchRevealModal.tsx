@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { CardItem, ThemeKey } from "../../types/game";
-import { MythicBadge } from "./MythicBadge";
-import { OrnateBanner } from "./OrnateBanner";
-import { OrnateButton } from "./OrnateButton";
+import { GameBadge } from "./GameBadge";
+import { GameButton } from "./GameButton";
+import { RibbonBanner } from "./RibbonBanner";
 
-interface MatchRevealOverlayProps {
+interface MatchRevealModalProps {
   card: CardItem;
   isFinalMatch: boolean;
-  streak?: number;
+  streak: number;
   onContinue: () => void;
 }
 
@@ -33,12 +33,12 @@ const BURST_SPARKS = [
   { x: 0, y: 155, color: "#99f6e4", size: 12 },
 ];
 
-export function MatchRevealOverlay({
+export function MatchRevealModal({
   card,
   isFinalMatch,
-  streak = 1,
+  streak,
   onContinue,
-}: MatchRevealOverlayProps) {
+}: MatchRevealModalProps) {
   const prefersReduced = useReducedMotion();
   const [stage, setStage] = useState<RevealStage>(
     prefersReduced ? "revealed" : "merge",
@@ -78,7 +78,7 @@ export function MatchRevealOverlay({
   const isLecturer = card.theme === "LECTURER";
   const isClub = card.theme === "CLUB";
   const hypeImgSrc = card.imageCard || card.imagePixel;
-  const spotlightLabel = REAL_SPOTLIGHT_LABEL[card.theme] ?? "REAL IMAGE!";
+  const spotlightLabel = REAL_SPOTLIGHT_LABEL[card.theme];
 
   return (
     <motion.div
@@ -91,7 +91,6 @@ export function MatchRevealOverlay({
       aria-labelledby="match-reveal-title"
       className="px-overlay-scrim fixed inset-0 z-50 flex items-center justify-center p-6"
     >
-      {/* Rotating 8-bit sunburst glow asset rendered behind matched cards */}
       <motion.img
         src="/images/ui/match-glow-rays.png"
         alt=""
@@ -132,15 +131,15 @@ export function MatchRevealOverlay({
               initial={{ opacity: 0, scale: 0.85, y: 4 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
             >
-              <MythicBadge tone="gold">{streak}x Streak!</MythicBadge>
+              <GameBadge tone="gold">{streak}x Streak!</GameBadge>
             </motion.span>
           )}
 
-          <OrnateBanner variant="ice" size="md" className="!m-0 !w-[360px] shrink-0">
+          <RibbonBanner size="md" className="!m-0 !w-[360px] shrink-0">
             <span className="whitespace-nowrap font-display text-sm leading-none tracking-[0.08em] text-[#1d4f4c]">
               MATCHED!
             </span>
-          </OrnateBanner>
+          </RibbonBanner>
         </motion.div>
 
         {stage !== "revealed" ? (
@@ -157,6 +156,8 @@ export function MatchRevealOverlay({
                     src={hypeImgSrc}
                     alt=""
                     aria-hidden="true"
+                    width={208}
+                    height={256}
                     className={`pixelated h-full w-full ${
                       card.imageCard
                         ? "object-cover object-top"
@@ -177,6 +178,8 @@ export function MatchRevealOverlay({
                     src={hypeImgSrc}
                     alt=""
                     aria-hidden="true"
+                    width={208}
+                    height={256}
                     className={`pixelated h-full w-full ${
                       card.imageCard
                         ? "object-cover object-top"
@@ -199,7 +202,7 @@ export function MatchRevealOverlay({
                   className="pointer-events-none absolute h-72 w-60 bg-[#fff8c5]/35 blur-2xl"
                 />
 
-                {/* Multi-axis impact vibration and swell before bursting open into dual cards. */}
+                {/* Multi-axis shake and swell before bursting into dual reveal cards. */}
                 <motion.div
                   initial={{ scale: 1 }}
                   animate={{
@@ -214,6 +217,8 @@ export function MatchRevealOverlay({
                     src={hypeImgSrc}
                     alt=""
                     aria-hidden="true"
+                    width={224}
+                    height={272}
                     className={`pixelated h-full w-full ${
                       card.imageCard
                         ? "object-cover object-top"
@@ -238,9 +243,8 @@ export function MatchRevealOverlay({
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: "spring", stiffness: 260, damping: 19 }}
-            className="cosmic-read-panel px-panel-gold relative grid w-full grid-cols-[1.12fr_1fr] items-center gap-6 overflow-visible p-6"
+            className="px-panel px-panel-gold relative grid w-full grid-cols-[1.12fr_1fr] items-center gap-6 overflow-visible p-6"
           >
-            {/* Shockwave flash and particles fire immediately when the white card splits into two */}
             {!prefersReduced && (
               <div
                 aria-hidden="true"
@@ -293,14 +297,14 @@ export function MatchRevealOverlay({
                     }`}
                   />
                 </div>
-                <figcaption className="border-t-[3px] border-[#6f59c9] bg-[#100c36] px-2 py-1.5 text-center font-pixel-soft text-sm tracking-wider text-[#e8bcf5] uppercase">
+                <figcaption className="border-t-[3px] border-[#6f59c9] bg-[#100c36] px-2 py-1.5 text-center font-pixel-soft text-sm uppercase tracking-wider text-[#e8bcf5]">
                   Pixel Art
                 </figcaption>
               </motion.figure>
 
               <span
                 aria-hidden="true"
-                className="px-9slice px-9slice-gold-dark pointer-events-none absolute left-1/2 top-[44%] z-20 inline-flex -translate-x-1/2 -translate-y-1/2 items-center px-2 py-0.5 font-mono-num text-xs font-extrabold text-[#fde68a]"
+                className="px-bevel px-bevel-gold-dark pointer-events-none absolute left-1/2 top-[44%] z-20 inline-flex -translate-x-1/2 -translate-y-1/2 items-center px-2 py-0.5 font-mono-num text-xs font-extrabold text-[#fde68a]"
               >
                 ⇄
               </span>
@@ -337,7 +341,6 @@ export function MatchRevealOverlay({
                     }`}
                   />
 
-                  {/* Diagonal celebratory sheen sweep across the real photo on impact reveal */}
                   {!prefersReduced && (
                     <motion.div
                       aria-hidden="true"
@@ -353,7 +356,7 @@ export function MatchRevealOverlay({
                   )}
 
                   <span
-                    className={`font-pixel absolute left-2 top-2 inline-flex items-center border-[2px] px-2.5 py-1 text-[9px] leading-none uppercase shadow-[2px_2px_0_#04031a] ${
+                    className={`font-pixel absolute left-2 top-2 inline-flex items-center border-[2px] px-2.5 py-1 text-[9px] uppercase leading-none shadow-[2px_2px_0_#04031a] ${
                       isLecturer
                         ? "border-[#b8f4eb] bg-[#7ee0d2] text-[#1d4f4c]"
                         : "border-[#d7e0fd] bg-[#94a8f3] text-[#25326b]"
@@ -363,7 +366,7 @@ export function MatchRevealOverlay({
                   </span>
                 </div>
                 <figcaption
-                  className={`border-t-[3px] bg-[#100c36] px-2 py-1.5 text-center font-pixel-soft text-sm tracking-wider uppercase ${
+                  className={`border-t-[3px] bg-[#100c36] px-2 py-1.5 text-center font-pixel-soft text-sm uppercase tracking-wider ${
                     isLecturer
                       ? "border-[#f6d365] text-[#fde68a]"
                       : "border-[#2dd4bf]/70 text-[#99f6e4]"
@@ -387,16 +390,14 @@ export function MatchRevealOverlay({
                 {card.title}
               </h2>
 
-              {card.description && (
-                <p className="mt-3 font-body text-sm leading-relaxed text-[#e8e6fa]">
-                  {card.description}
-                </p>
-              )}
+              <p className="mt-3 font-body text-sm leading-relaxed text-[#e8e6fa]">
+                {card.description}
+              </p>
 
               <div className="mt-4 flex w-full justify-start">
-                <OrnateButton variant="ice" size="md" onClick={onContinue}>
+                <GameButton variant="teal" size="md" onClick={onContinue}>
                   {isFinalMatch ? "VIEW RESULTS" : "CONTINUE"}
-                </OrnateButton>
+                </GameButton>
               </div>
             </motion.div>
           </motion.div>

@@ -16,10 +16,7 @@ export interface CardItem {
   id: number;
   title: string;
   theme: ThemeKey;
-  category: string;
-  subtitle: string;
   description: string;
-  accentColor: string;
   sortOrder: number;
   imagePixel: string;
   imageReal: string;
@@ -45,13 +42,6 @@ export interface LeaderboardEntry {
   scorePoints: number;
 }
 
-export interface CampusMeta {
-  university: string;
-  faculty: string;
-  year: number;
-  totalGamesPlayed: number;
-}
-
 export interface AudioSettings {
   bgmVolume: number;
   sfxVolume: number;
@@ -64,7 +54,6 @@ export interface GameResult {
   moves: number;
   elapsedSeconds: number;
   estimatedScore: number;
-  unlockedIds: number[];
 }
 
 export interface ScoreSubmitResponse {
@@ -74,22 +63,18 @@ export interface ScoreSubmitResponse {
   totalGamesPlayed: number;
 }
 
-export interface GameIndexProps {
+export interface GameAppProps {
   cards: CardItem[];
   boards: Record<string, LeaderboardEntry[]>;
   lastSavedScore: LeaderboardEntry | null;
-  campusMeta: CampusMeta;
   onScoreSaved?: (response: ScoreSubmitResponse) => void;
 }
 
 export interface ModeOption {
   key: ThemeKey;
   title: string;
-  shortTitle: string;
   folder: "lecturers" | "locations" | "clubs";
-  subtitle: string;
   accent: string;
-  badge: string;
 }
 
 export interface DifficultyOption {
@@ -102,7 +87,6 @@ export interface DifficultyOption {
   rows: number;
   timeLimitSec: number;
   sliderT: number;
-  description: string;
   accent: string;
 }
 
@@ -110,31 +94,28 @@ export const MODE_OPTIONS: ModeOption[] = [
   {
     key: "LECTURER",
     title: "Lecturers",
-    shortTitle: "Lecturers",
     folder: "lecturers",
-    subtitle: "Meet the faculty and study program leaders at UIB.",
     accent: "#7ee0d2",
-    badge: "CATEGORY 01",
   },
   {
     key: "LOCATION",
     title: "Locations",
-    shortTitle: "Locations",
     folder: "locations",
-    subtitle: "Explore campus landmarks, labs, auditorium, and study lounges.",
     accent: "#94a8f3",
-    badge: "CATEGORY 02",
   },
   {
     key: "CLUB",
     title: "UKM",
-    shortTitle: "UKM",
     folder: "clubs",
-    subtitle: "Discover student clubs, HMPS associations, and BEM UIB.",
     accent: "#b893ea",
-    badge: "CATEGORY 03",
   },
 ];
+
+export const MODE_BY_KEY: Record<ThemeKey, ModeOption> = {
+  LECTURER: MODE_OPTIONS[0],
+  LOCATION: MODE_OPTIONS[1],
+  CLUB: MODE_OPTIONS[2],
+};
 
 export const DIFFICULTY_OPTIONS: Record<DifficultyKey, DifficultyOption> = {
   EASY: {
@@ -147,7 +128,6 @@ export const DIFFICULTY_OPTIONS: Record<DifficultyKey, DifficultyOption> = {
     rows: 2,
     timeLimitSec: 60,
     sliderT: 0.16,
-    description: "2×3 Grid (6 cards / 3 pairs). Great for a quick warm-up!",
     accent: "#7ee0d2",
   },
   MEDIUM: {
@@ -160,7 +140,6 @@ export const DIFFICULTY_OPTIONS: Record<DifficultyKey, DifficultyOption> = {
     rows: 3,
     timeLimitSec: 120,
     sliderT: 0.5,
-    description: "3×4 Grid (12 cards / 6 pairs). Balanced memory challenge.",
     accent: "#94a8f3",
   },
   HARD: {
@@ -173,7 +152,6 @@ export const DIFFICULTY_OPTIONS: Record<DifficultyKey, DifficultyOption> = {
     rows: 4,
     timeLimitSec: 180,
     sliderT: 0.84,
-    description: "4×4 Grid (16 cards / 8 pairs). Test your focus and recall!",
     accent: "#ea90a6",
   },
 };
@@ -193,11 +171,9 @@ export function estimateScore(
     MEDIUM: 6,
     HARD: 8,
   };
-  const base = baseMap[difficulty];
-  const ideal = idealMovesMap[difficulty];
-  const movePenalty = Math.max(0, moves - ideal) * 35;
+  const movePenalty = Math.max(0, moves - idealMovesMap[difficulty]) * 35;
   const timePenalty = Math.max(0, elapsedSeconds) * 8;
-  return Math.max(150, base - movePenalty - timePenalty);
+  return Math.max(150, baseMap[difficulty] - movePenalty - timePenalty);
 }
 
 export function formatDuration(totalSeconds: number): string {

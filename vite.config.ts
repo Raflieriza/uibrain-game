@@ -21,7 +21,6 @@ export default defineConfig({
     // Forward API and health calls to FastAPI during Vite development.
     proxy: {
       '/api': 'http://127.0.0.1:8000',
-      '/scores': 'http://127.0.0.1:8000',
       '/health': 'http://127.0.0.1:8000',
     },
   },

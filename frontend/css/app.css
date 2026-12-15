@@ -2,78 +2,59 @@
 
 /* Local offline fonts */
 @font-face {
-  font-family: 'Jersey 10';
-  src: url('/fonts/Jersey10-Regular.ttf') format('truetype');
+  font-family: "Jersey 10";
+  src: url("/fonts/Jersey10-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Press Start 2P';
-  src: url('/fonts/PressStart2P-Regular.ttf') format('truetype');
+  font-family: "Press Start 2P";
+  src: url("/fonts/PressStart2P-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'VT323';
-  src: url('/fonts/VT323-Regular.ttf') format('truetype');
+  font-family: "VT323";
+  src: url("/fonts/VT323-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Nunito';
-  src: url('/fonts/nunito-400.woff2') format('woff2');
+  font-family: "Nunito";
+  src: url("/fonts/nunito-400.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Nunito';
-  src: url('/fonts/nunito-700.woff2') format('woff2');
+  font-family: "Nunito";
+  src: url("/fonts/nunito-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
-/* 12-bit mythic cosmic design tokens */
+/* 12-bit cosmic design tokens */
 :root {
   --px-void: #07061a;
   --px-night: #0d1042;
-  --px-indigo: #16124a;
-  --px-panel: #12103a;
   --px-panel-deep: #0c0a2c;
   --px-lavender: #c4b5fd;
-  --px-lilac: #e8bcf5;
   --px-cyan: #5eead4;
-  --px-mint: #99f6e4;
-  --px-pink: #f9a8d4;
   --px-gold: #f6d365;
-  --px-amber: #fbbf24;
-  --px-rose: #fb7185;
   --px-ink: #f8f7fc;
-  --px-muted: #d8d4f2;
-  --px-dim: #9b93c9;
 
-  --px-border: 3px;
-  --px-border-inner: 2px;
-  --px-gap: 8px;
-  --px-radius-cut: 0;
-
-  --px-shadow-block: 4px 4px 0 #04031a;
-  --px-shadow-block-lg: 6px 6px 0 #04031a;
-  --px-shadow-inset: inset 2px 2px 0 rgba(255, 255, 255, 0.18),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.35);
-
-  --font-arcade: 'Jersey 10', 'VT323', ui-monospace, monospace;
-  --font-pixel: 'Press Start 2P', 'VT323', ui-monospace, monospace;
-  --font-pixel-soft: 'VT323', 'Press Start 2P', ui-monospace, monospace;
-  --font-body: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+  --font-arcade: "Jersey 10", "VT323", ui-monospace, monospace;
+  --font-pixel: "Press Start 2P", "VT323", ui-monospace, monospace;
+  --font-pixel-soft: "VT323", "Press Start 2P", ui-monospace, monospace;
+  --font-body: "Nunito", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Tailwind v4 3D flip utilities */
@@ -123,16 +104,16 @@
   summary,
   select:not(:disabled),
   label[for],
-  [role='button']:not([aria-disabled='true']),
-  [role='tab']:not([aria-disabled='true']),
-  [role='slider'] {
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="slider"] {
     cursor: pointer;
   }
 
   button:disabled,
   select:disabled,
   input:disabled,
-  [aria-disabled='true'] {
+  [aria-disabled="true"] {
     cursor: not-allowed;
   }
 
@@ -193,13 +174,13 @@
   font-family: var(--font-body);
 }
 
-/* Keep pixelated rendering strictly on pixel art, not photos or body text. */
+/* Apply pixelated rendering only to pixel art, never photos or body text. */
 .pixelated {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
 
-/* Pixel geometry helpers placed inside @layer components so Tailwind utilities (absolute, hidden, etc.) always win. */
+/* Keep component classes inside @layer components so Tailwind utilities always win. */
 @layer components {
   .px-corners {
     border-radius: 3px;
@@ -209,7 +190,7 @@
     border-radius: 2px;
   }
 
-  .px-9slice {
+  .px-bevel {
     --px-rim: #c4b5fd;
     --px-ink: #141026;
     --px-fill: #181352;
@@ -234,7 +215,7 @@
     transition: filter 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
   }
 
-  button.px-9slice:hover:not(:disabled) {
+  button.px-bevel:hover:not(:disabled) {
     filter: brightness(1.08);
     transform: translateY(-2px);
     box-shadow:
@@ -251,7 +232,7 @@
       inset 0 -7px 0 0 var(--px-lo);
   }
 
-  button.px-9slice:active:not(:disabled) {
+  button.px-bevel:active:not(:disabled) {
     filter: brightness(0.98);
     transform: translateY(4px);
     box-shadow:
@@ -267,12 +248,12 @@
       inset 0 -2px 0 0 var(--px-lo);
   }
 
-  .px-9slice:focus-visible {
+  .px-bevel:focus-visible {
     outline: 3px solid var(--px-gold);
     outline-offset: 4px;
   }
 
-  .px-9slice-ice {
+  .px-bevel-teal {
     --px-rim: #c8fbf3;
     --px-ink: #276a67;
     --px-fill: #7ee0d2;
@@ -280,32 +261,7 @@
     --px-lo: #49aa9f;
   }
 
-  .px-9slice-green {
-    --px-rim: #c8fbf3;
-    --px-ink: #276a67;
-    --px-fill: #7ee0d2;
-    --px-hi: #b8f4eb;
-    --px-lo: #49aa9f;
-  }
-
-  .px-9slice-gold,
-  .px-9slice-amber {
-    --px-rim: #fef3c7;
-    --px-ink: #6e4512;
-    --px-fill: #f6d57a;
-    --px-hi: #fde9a9;
-    --px-lo: #d4a644;
-  }
-
-  .px-9slice-lavender {
-    --px-rim: #eadcfb;
-    --px-ink: #4f2e82;
-    --px-fill: #b893ea;
-    --px-hi: #d7bff7;
-    --px-lo: #8b5ec4;
-  }
-
-  .px-9slice-blue {
+  .px-bevel-blue {
     --px-rim: #d7e0fd;
     --px-ink: #3a4c93;
     --px-fill: #94a8f3;
@@ -313,36 +269,15 @@
     --px-lo: #687fd4;
   }
 
-  .px-9slice-cosmic {
-    --px-rim: #b8c6fa;
-    --px-ink: #172054;
-    --px-fill: #243072;
-    --px-hi: rgba(184, 198, 250, 0.24);
-    --px-lo: rgba(0, 0, 0, 0.42);
+  .px-bevel-lavender {
+    --px-rim: #eadcfb;
+    --px-ink: #4f2e82;
+    --px-fill: #b893ea;
+    --px-hi: #d7bff7;
+    --px-lo: #8b5ec4;
   }
 
-  button.px-9slice-cosmic:hover,
-  a.px-9slice-cosmic:hover {
-    --px-fill: #324196;
-  }
-
-  .px-9slice-cyan {
-    --px-rim: #7ee0d2;
-    --px-ink: #1a4745;
-    --px-fill: #1b504e;
-    --px-hi: rgba(184, 244, 235, 0.28);
-    --px-lo: rgba(0, 0, 0, 0.4);
-  }
-
-  .px-9slice-gold-dark {
-    --px-rim: #f6d57a;
-    --px-ink: #1e1338;
-    --px-fill: #2d1e54;
-    --px-hi: rgba(254, 240, 138, 0.24);
-    --px-lo: rgba(0, 0, 0, 0.42);
-  }
-
-  .px-9slice-rose {
+  .px-bevel-rose {
     --px-rim: #fcd5df;
     --px-ink: #7a2f43;
     --px-fill: #ea90a6;
@@ -350,40 +285,31 @@
     --px-lo: #c45d78;
   }
 
-  .px-9slice-locked {
-    --px-rim: #6f59c9;
-    --px-ink: #07061a;
-    --px-fill: #120e36;
-    --px-hi: rgba(196, 181, 253, 0.14);
-    --px-lo: rgba(0, 0, 0, 0.45);
+  .px-bevel-indigo {
+    --px-rim: #b8c6fa;
+    --px-ink: #172054;
+    --px-fill: #243072;
+    --px-hi: rgba(184, 198, 250, 0.24);
+    --px-lo: rgba(0, 0, 0, 0.42);
   }
 
-  .px-frame {
-    position: relative;
-    background: var(--px-panel);
-    border: 2.5px solid var(--px-lavender);
-    border-radius: 3px;
-    box-shadow: var(--px-shadow-block), var(--px-shadow-inset);
-    color: var(--px-ink);
+  .px-bevel-teal-dark {
+    --px-rim: #7ee0d2;
+    --px-ink: #1a4745;
+    --px-fill: #1b504e;
+    --px-hi: rgba(184, 244, 235, 0.28);
+    --px-lo: rgba(0, 0, 0, 0.4);
   }
 
-  .px-frame::before {
-    content: '';
-    position: absolute;
-    inset: 3px;
-    border: var(--px-border-inner) solid rgba(94, 234, 212, 0.35);
-    border-radius: 2px;
-    pointer-events: none;
-    z-index: 1;
+  .px-bevel-gold-dark {
+    --px-rim: #f6d57a;
+    --px-ink: #1e1338;
+    --px-fill: #2d1e54;
+    --px-hi: rgba(254, 240, 138, 0.24);
+    --px-lo: rgba(0, 0, 0, 0.42);
   }
 
-  .px-frame > * {
-    position: relative;
-    z-index: 2;
-  }
-
-  .px-panel,
-  .cosmic-read-panel {
+  .px-panel {
     position: relative;
     background: linear-gradient(180deg, #171352 0%, #0e0c32 100%);
     border: 3px solid var(--px-lavender);
@@ -408,50 +334,6 @@
       0 0 0 3px #042024,
       inset 0 2px 0 rgba(153, 246, 228, 0.25),
       inset 0 -3px 0 rgba(0, 0, 0, 0.42);
-  }
-
-  .px-panel-rose {
-    border-color: var(--px-rose);
-    box-shadow:
-      0 0 0 3px #21040e,
-      inset 0 2px 0 rgba(253, 164, 175, 0.22),
-      inset 0 -3px 0 rgba(0, 0, 0, 0.42);
-  }
-
-  .px-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    min-height: 28px;
-    padding: 0.25rem 0.75rem;
-    border: 2px solid var(--px-lavender);
-    border-radius: 3px;
-    background: var(--px-indigo);
-    color: var(--px-ink);
-    font-family: var(--font-pixel-soft);
-    font-size: 0.95rem;
-    letter-spacing: 0.04em;
-    box-shadow: 2px 2px 0 #04031a;
-  }
-
-  .px-badge-gold {
-    border-color: var(--px-gold);
-    background: #2a1d4d;
-    color: var(--px-gold);
-  }
-
-  .px-badge-cyan {
-    border-color: var(--px-cyan);
-    background: #0b363a;
-    color: var(--px-mint);
-  }
-
-  .px-badge-locked {
-    border-color: #6f59c9;
-    background: #100c36;
-    color: var(--px-dim);
-    opacity: 0.9;
   }
 
   .px-input {
@@ -480,28 +362,6 @@
     outline-offset: 2px;
   }
 
-  .px-tab {
-    position: relative;
-    min-height: 44px;
-    padding: 0.5rem 1rem;
-    border: 2px solid transparent;
-    border-radius: 3px;
-    color: var(--px-muted);
-    font-family: var(--font-body);
-    font-weight: 700;
-    font-size: 0.75rem;
-    background: transparent;
-  }
-
-  .px-tab[aria-selected='true'],
-  .px-tab.is-active {
-    color: var(--px-void);
-    background: var(--px-cyan);
-    border-color: #f8f7fc;
-    box-shadow: 2px 2px 0 #04031a;
-  }
-
-  /* Stepped pixel arcade icon button matching the button bevel system */
   .px-icon-btn {
     display: inline-flex;
     align-items: center;
@@ -564,34 +424,6 @@
     outline: 3px solid var(--px-gold);
     outline-offset: 4px;
   }
-
-  /* Stepped-pixel HUD status bar for Arena */
-  .px-hud {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    margin: 4px;
-    padding: 0.4rem 0.95rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    background: #16124a;
-    box-shadow:
-      0 -2px 0 0 #8c72f5,
-      0 2px 0 0 #8c72f5,
-      -2px 0 0 0 #8c72f5,
-      2px 0 0 0 #8c72f5,
-      -2px -2px 0 0 #07061a,
-      2px -2px 0 0 #07061a,
-      -2px 2px 0 0 #07061a,
-      2px 2px 0 0 #07061a,
-      0 -4px 0 0 #07061a,
-      0 4px 0 0 #07061a,
-      -4px 0 0 0 #07061a,
-      4px 0 0 0 #07061a,
-      inset 0 2px 0 0 rgba(255, 255, 255, 0.16);
-  }
 }
 
 .px-overlay-scrim {
@@ -629,7 +461,6 @@
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
 
-/* Custom 16-bit stepped pixel slider thumb for audio range inputs */
 .px-range {
   -webkit-appearance: none;
   appearance: none;
@@ -679,64 +510,7 @@
   cursor: pointer;
 }
 
-/* Cosmic night sky aurora backdrop and pixel stars */
-.figma-aurora-bg {
-  background-color: #0c0f3d;
-  background-image:
-    linear-gradient(180deg, rgba(7, 6, 26, 0.72) 0%, transparent 18%, transparent 82%, rgba(7, 6, 26, 0.75) 100%),
-    linear-gradient(90deg, rgba(8, 16, 99, 0.35) 0%, transparent 40%, transparent 60%, rgba(42, 20, 88, 0.3) 100%),
-    radial-gradient(circle at 12% 18%, rgba(124, 92, 255, 0.35) 0%, transparent 28%),
-    radial-gradient(circle at 88% 22%, rgba(232, 188, 245, 0.28) 0%, transparent 26%),
-    radial-gradient(circle at 50% 78%, rgba(94, 234, 212, 0.22) 0%, transparent 32%),
-    linear-gradient(160deg, #0d1042 0%, #1a1660 45%, #12184e 100%);
-}
-
-.px-star {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  background: #f8f7fc;
-  box-shadow: 0 -3px 0 #f8f7fc, 0 3px 0 #f8f7fc, -3px 0 0 #f8f7fc, 3px 0 0 #f8f7fc;
-  image-rendering: pixelated;
-  opacity: 0.85;
-}
-
-.px-star-sm {
-  width: 4px;
-  height: 4px;
-  box-shadow: 0 -2px 0 #c4b5fd, 0 2px 0 #c4b5fd, -2px 0 0 #c4b5fd, 2px 0 0 #c4b5fd;
-  background: #c4b5fd;
-}
-
-.px-moon {
-  position: absolute;
-  width: 28px;
-  height: 28px;
-  background: #fde68a;
-  box-shadow:
-    inset -8px -2px 0 #f6d365,
-    3px 3px 0 #3a2808;
-  clip-path: polygon(
-    0 6px,
-    6px 6px,
-    6px 0,
-    22px 0,
-    22px 6px,
-    28px 6px,
-    28px 22px,
-    22px 22px,
-    22px 28px,
-    6px 28px,
-    6px 22px,
-    0 22px
-  );
-}
-
-.hex-crystal {
-  clip-path: polygon(50% 0%, 100% 14%, 100% 86%, 50% 100%, 0% 86%, 0% 14%);
-}
-
-/* Compact segmented pixel timer and progress bar */
+/* Segmented pixel timer bar */
 .px-progress-shell {
   position: relative;
   height: 24px;
@@ -849,4 +623,3 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #5eead4;
 }
-

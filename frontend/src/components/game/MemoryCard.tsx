@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { motion } from "framer-motion";
 import type { DeckCard, ThemeKey } from "../../types/game";
 
@@ -8,7 +7,6 @@ interface MemoryCardProps {
   isFlipped: boolean;
   isMatched: boolean;
   isMismatched?: boolean;
-  isCompact?: boolean;
   onFlip: (card: DeckCard) => void;
 }
 
@@ -41,12 +39,10 @@ export function MemoryCard({
   isFlipped,
   isMatched,
   isMismatched = false,
-  isCompact = false,
   onFlip,
 }: MemoryCardProps) {
-  const [imgError, setImgError] = useState(false);
   const revealed = isFlipped || isMatched;
-  const backTheme = THEME_BACK_META[card.theme] ?? THEME_BACK_META.LOCATION;
+  const backTheme = THEME_BACK_META[card.theme];
   const frontImgSrc = card.imageCard || card.imagePixel;
   const hasCustomCardFrame = Boolean(card.imageCard);
   const isClub = card.theme === "CLUB" && !hasCustomCardFrame;
@@ -102,16 +98,14 @@ export function MemoryCard({
           revealed ? "" : "hover:brightness-110"
         }`}
         aria-label={
-          revealed
-            ? `${card.title}, ${card.category}`
-            : `Face-down card number ${index + 1}`
+          revealed ? card.title : `Face-down card number ${index + 1}`
         }
       >
         <div
           className={`backface-hidden absolute inset-0 flex items-center justify-center overflow-hidden bg-gradient-to-b ${backTheme.glow} shadow-[4px_4px_0_#04031a] ${
             backTheme.fullBleed
               ? "border-0"
-              : "border-[3px] border-[#c4b5fd] px-corners"
+              : "px-corners border-[3px] border-[#c4b5fd]"
           }`}
         >
           {!backTheme.fullBleed && (
@@ -137,7 +131,7 @@ export function MemoryCard({
         </div>
 
         <div
-          className={`backface-hidden rotate-y-180 absolute inset-0 flex flex-col overflow-hidden border-[3px] px-corners ${
+          className={`backface-hidden rotate-y-180 px-corners absolute inset-0 flex flex-col overflow-hidden border-[3px] ${
             hasCustomCardFrame
               ? "bg-[#3d3089]"
               : isClub
@@ -146,27 +140,20 @@ export function MemoryCard({
           } ${faceBorder}`}
         >
           <div className="relative flex-1 overflow-hidden">
-            {!imgError ? (
-              <img
-                src={frontImgSrc}
-                alt={card.title}
-                width={320}
-                height={420}
-                draggable={false}
-                onError={() => setImgError(true)}
-                className={`pixelated h-full w-full ${
-                  hasCustomCardFrame
-                    ? "object-cover object-top"
-                    : isClub
-                      ? "object-contain p-2"
-                      : "object-cover object-center"
-                }`}
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-[#1b1242] p-2 text-center text-xs font-bold text-[#99f6e4]">
-                {card.title}
-              </div>
-            )}
+            <img
+              src={frontImgSrc}
+              alt={card.title}
+              width={320}
+              height={420}
+              draggable={false}
+              className={`pixelated h-full w-full ${
+                hasCustomCardFrame
+                  ? "object-cover object-top"
+                  : isClub
+                    ? "object-contain p-2"
+                    : "object-cover object-center"
+              }`}
+            />
 
             {isMatched && (
               <span
@@ -192,15 +179,13 @@ export function MemoryCard({
             )}
           </div>
 
-          <div
-            className={`border-t-[3px] border-[#6f59c9] bg-[#12103a] px-1.5 text-center ${
-              isCompact ? "py-1" : "py-1.5"
-            }`}
-          >
-            <p className="truncate font-pixel-soft text-base text-[#f8f7fc]">
-              {card.title}
-            </p>
-          </div>
+          {!hasCustomCardFrame && (
+            <div className="border-t-[3px] border-[#6f59c9]/70 bg-[#12103a] px-2 py-1.5 text-center">
+              <p className="truncate font-body text-xs font-extrabold text-[#f8f7fc]">
+                {card.title}
+              </p>
+            </div>
+          )}
         </div>
       </motion.button>
     </motion.div>

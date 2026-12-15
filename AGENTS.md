@@ -10,7 +10,7 @@ Follow these rules whenever modifying code, assets, or docs in this repository.
 
 ## 2. Hard Invariants (Do Not Break)
 
-1. **Desktop-Only EXPO Layout:** UIBrain runs on a single EXPO demo laptop (`min-h-[100dvh]`, centered desktop viewports). Do not add responsive Tailwind breakpoints (`sm:`, `md:`, `lg:`, `xl:`, `2xl:`). Keep the `1x1` stacked grid wrapper in `frontend/src/pages/Game/Index.tsx` so screen transitions never flash vertical scrollbars.
+1. **Desktop-Only EXPO Layout:** UIBrain runs on a single EXPO demo laptop (`min-h-[100dvh]`, centered desktop viewports). Do not add responsive Tailwind breakpoints (`sm:`, `md:`, `lg:`, `xl:`, `2xl:`). Keep the `1x1` stacked grid wrapper in `frontend/src/App.tsx` so screen transitions never flash vertical scrollbars.
 2. **No `localStorage` or Player Profile Settings:** Expo visitors rotate continuously on one machine. Never persist player names, student IDs, or settings in `localStorage`, and never re-add player identity forms to `OptionsScreen.tsx` / `SettingsPanel.tsx`.
 3. **Strict Leaderboard Isolation & Unique Names:** Leaderboards must never mix themes (`LECTURER`, `LOCATION`, `CLUB`) or difficulties (`EASY`, `MEDIUM`, `HARD`). Always read/update `boards["THEME:DIFFICULTY"]`. Keep case-insensitive unique name enforcement (`409 Conflict` in `backend/main.py` / `is_player_name_taken` in `backend/database.py`).
 4. **Server-Side Scoring Only:** Never accept client-submitted `scorePoints`. All final scores must be computed inside `backend/database.py` (`calculate_score`).

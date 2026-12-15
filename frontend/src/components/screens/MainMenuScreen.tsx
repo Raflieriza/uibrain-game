@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import {
   DIFFICULTY_OPTIONS,
+  MODE_BY_KEY,
   MODE_OPTIONS,
   type AudioSettings,
   type DifficultyKey,
@@ -21,10 +22,9 @@ import {
   type ThemeKey,
 } from "../../types/game";
 import { playClick } from "../../utils/sound";
-import { OrnateBanner } from "../cosmic/OrnateBanner";
-import { OrnateButton } from "../cosmic/OrnateButton";
-import { UIBrainEmblem } from "../cosmic/UIBrainEmblem";
-import { Button } from "../ui/button";
+import { GameButton } from "../game/GameButton";
+import { MascotEmblem } from "../game/MascotEmblem";
+import { RibbonBanner } from "../game/RibbonBanner";
 
 interface MainMenuScreenProps {
   boards: Record<string, LeaderboardEntry[]>;
@@ -49,8 +49,7 @@ export function MainMenuScreen({
 
   const activeBoardKey = `${lbTheme}:${lbDiff}`;
   const activeEntries = boards[activeBoardKey] ?? [];
-  const activeModeMeta =
-    MODE_OPTIONS.find((m) => m.key === lbTheme) ?? MODE_OPTIONS[0];
+  const activeModeMeta = MODE_BY_KEY[lbTheme];
   const activeDiffMeta = DIFFICULTY_OPTIONS[lbDiff];
 
   useEffect(() => {
@@ -86,74 +85,59 @@ export function MainMenuScreen({
 
       <aside className="relative flex flex-col items-center justify-between overflow-hidden border-l-[4px] border-[#0a0c2e] bg-[#0e1142]/24 px-8 py-8 backdrop-blur-[3px] shadow-[inset_3px_0_0_rgba(255,255,255,0.58),-6px_0_24px_rgba(4,3,26,0.28)]">
         <div className="relative z-10 flex w-full max-w-[300px] flex-1 flex-col items-center justify-center">
-          <UIBrainEmblem size="lg" className="mb-3" />
+          <MascotEmblem className="mb-3" />
 
           <nav
             aria-label="Main game menu"
             className="flex w-full flex-col gap-3.5"
           >
-            <Button
-              variant="aqua"
+            <GameButton
+              variant="teal"
               size="lg"
-              onClick={() => {
-                playClick();
-                onStart();
-              }}
+              onClick={onStart}
               className="w-full"
             >
               <Play className="h-5 w-5 fill-current" aria-hidden="true" />
               START
-            </Button>
+            </GameButton>
 
-            <Button
-              variant="amber"
+            <GameButton
+              variant="blue"
               size="lg"
-              onClick={() => {
-                playClick();
-                onOptions();
-              }}
+              onClick={onOptions}
               className="w-full"
             >
               <Settings className="h-5 w-5" aria-hidden="true" />
               OPTIONS
-            </Button>
+            </GameButton>
 
-            <Button
+            <GameButton
               variant="lavender"
               size="lg"
-              onClick={() => {
-                playClick();
-                onGallery();
-              }}
+              onClick={onGallery}
               className="w-full"
             >
               <BookOpen className="h-5 w-5" aria-hidden="true" />
               GALLERY
-            </Button>
+            </GameButton>
           </nav>
         </div>
 
         <div className="relative z-10 mt-5 flex w-full max-w-[288px] items-center justify-between gap-3">
-          <Button
-            variant="aqua"
+          <GameButton
+            variant="teal"
             size="sm"
-            onClick={() => {
-              playClick();
-              setShowLeaderboard(true);
-            }}
+            onClick={() => setShowLeaderboard(true)}
             className="flex-1"
           >
             <Trophy className="h-4 w-4" aria-hidden="true" />
             HALL OF FAME
-          </Button>
+          </GameButton>
 
-          <Button
-            variant={audio.muted ? "coral" : "aqua"}
+          <GameButton
+            variant={audio.muted ? "rose" : "teal"}
             size="icon"
-            onClick={() => {
-              playClick();
-              onToggleMute();
-            }}
+            onClick={onToggleMute}
             aria-label={audio.muted ? "Unmute audio" : "Mute audio"}
             aria-pressed={audio.muted}
           >
@@ -162,7 +146,7 @@ export function MainMenuScreen({
             ) : (
               <Volume2 className="h-5 w-5" aria-hidden="true" />
             )}
-          </Button>
+          </GameButton>
         </div>
       </aside>
 
@@ -185,13 +169,13 @@ export function MainMenuScreen({
                 exit={{ scale: 0.96, y: 8 }}
                 transition={{ type: "spring", stiffness: 280, damping: 24 }}
                 onClick={(e) => e.stopPropagation()}
-                className="cosmic-read-panel px-panel-cyan w-full max-w-xl p-6"
+                className="px-panel px-panel-cyan w-full max-w-xl p-6"
               >
-                <OrnateBanner variant="ice" size="sm" className="-mt-2 mb-4">
+                <RibbonBanner size="sm" className="-mt-2 mb-4">
                   <h2 id="menu-lb-title" className="text-xs text-[#1d4f4c]">
                     HALL OF FAME
                   </h2>
-                </OrnateBanner>
+                </RibbonBanner>
 
                 <div className="mb-3 flex flex-col gap-2">
                   <div
@@ -217,7 +201,7 @@ export function MainMenuScreen({
                               : "border-[#5a66c9]/50 bg-[#0d1245] text-[#c9c3e6] hover:border-[#7ee0d2]"
                           }`}
                         >
-                          {mode.shortTitle}
+                          {mode.title}
                         </button>
                       );
                     })}
@@ -263,7 +247,7 @@ export function MainMenuScreen({
                       aria-hidden="true"
                     />
                     <p className="font-body text-xs font-bold text-[#e8e6fa]">
-                      No scores yet for {activeModeMeta.shortTitle} (
+                      No scores yet for {activeModeMeta.title} (
                       {activeDiffMeta.label} {activeDiffMeta.gridLabel}).
                     </p>
                     <p className="mt-1 font-body text-[11px] text-[#b5cff9]">
@@ -323,8 +307,8 @@ export function MainMenuScreen({
                                 ) : null}
                               </p>
                               <p className="truncate font-body text-[11px] text-[#c9c3e6]">
-                                {entry.studyProgram || "UIB Student"} ·{" "}
-                                {entry.formattedTime} · {entry.moves} moves
+                                {entry.studyProgram} · {entry.formattedTime} ·{" "}
+                                {entry.moves} moves
                               </p>
                             </div>
                           </div>
@@ -347,13 +331,13 @@ export function MainMenuScreen({
                 )}
 
                 <div className="mt-5 flex justify-center">
-                  <OrnateButton
+                  <GameButton
                     variant="rose"
                     size="sm"
                     onClick={() => setShowLeaderboard(false)}
                   >
                     CLOSE
-                  </OrnateButton>
+                  </GameButton>
                 </div>
               </motion.div>
             </motion.div>

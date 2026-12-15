@@ -15,7 +15,7 @@ import {
 import { DIFFICULTY_OPTIONS, type DifficultyKey } from "../../types/game";
 import { playSliderTick } from "../../utils/sound";
 
-interface CurvedDifficultySliderProps {
+interface DifficultySliderProps {
   value: DifficultyKey;
   onChange: (level: DifficultyKey) => void;
 }
@@ -23,13 +23,8 @@ interface CurvedDifficultySliderProps {
 const P0 = { x: 64, y: 58 };
 const P1 = { x: 300, y: 162 };
 const P2 = { x: 536, y: 58 };
-
 const ORDER: DifficultyKey[] = ["EASY", "MEDIUM", "HARD"];
-
-const STOPS: Array<{ key: DifficultyKey; t: number }> = ORDER.map((key) => ({
-  key,
-  t: DIFFICULTY_OPTIONS[key].sliderT,
-}));
+const STOPS = ORDER.map((key) => ({ key, t: DIFFICULTY_OPTIONS[key].sliderT }));
 
 const SLIDER_SPARKS = Array.from({ length: 12 }, (_, idx) => {
   const angle = (idx / 12) * Math.PI * 2;
@@ -71,10 +66,7 @@ function getNearestDifficulty(t: number): DifficultyKey {
   return best.key;
 }
 
-export function CurvedDifficultySlider({
-  value,
-  onChange,
-}: CurvedDifficultySliderProps) {
+export function DifficultySlider({ value, onChange }: DifficultySliderProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const prefersReduced = useReducedMotion();
   const [isDragging, setIsDragging] = useState(false);
@@ -128,11 +120,8 @@ export function CurvedDifficultySlider({
     return Math.min(0.84, Math.max(0.16, rawT));
   }, []);
 
-  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
-    e.preventDefault();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setIsDragging(true);
-    const nextT = clientXToT(e.clientX);
+  const updateDragPosition = (clientX: number) => {
+    const nextT = clientXToT(clientX);
     targetT.jump(nextT);
     springT.jump(nextT);
     setRenderT(nextT);
@@ -144,18 +133,16 @@ export function CurvedDifficultySlider({
     }
   };
 
+  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setIsDragging(true);
+    updateDragPosition(e.clientX);
+  };
+
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!isDragging) return;
-    const nextT = clientXToT(e.clientX);
-    targetT.jump(nextT);
-    springT.jump(nextT);
-    setRenderT(nextT);
-    const snapped = getNearestDifficulty(nextT);
-    if (snapped !== lastSnapRef.current) {
-      lastSnapRef.current = snapped;
-      playSliderTick();
-      onChange(snapped);
-    }
+    updateDragPosition(e.clientX);
   };
 
   const handlePointerUp = () => {
@@ -201,7 +188,7 @@ export function CurvedDifficultySlider({
   };
 
   return (
-    <div className="flex w-full max-w-3xl flex-col items-center select-none">
+    <div className="flex w-full max-w-3xl select-none flex-col items-center">
       <svg
         ref={svgRef}
         tabIndex={0}
@@ -249,7 +236,6 @@ export function CurvedDifficultySlider({
           strokeLinecap="round"
         />
 
-        {/* Subtle continuous energy flow along the base arc */}
         <motion.path
           d={`M ${P0.x} ${P0.y} Q ${P1.x} ${P1.y} ${P2.x} ${P2.y}`}
           fill="none"
@@ -344,7 +330,6 @@ export function CurvedDifficultySlider({
           );
         })}
 
-        {/* Particle burst radiating from newly activated difficulty stop */}
         {!prefersReduced && burstSeq > 0 && (
           <g
             key={burstSeq}

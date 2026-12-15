@@ -1,4 +1,4 @@
-"""FastAPI server for UIBrain game data, score submissions, and static SPA delivery."""
+"""FastAPI server for UIBrain game data, score submissions, and local SPA delivery."""
 
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from .database import (
     BASE_DIR,
+    PUBLIC_DIR,
     count_scores,
     get_active_cards,
     get_all_boards,
@@ -19,7 +20,6 @@ from .database import (
     save_score,
 )
 
-PUBLIC_DIR = BASE_DIR / "frontend" / "public"
 DIST_DIR = BASE_DIR / "static" / "dist"
 
 
@@ -84,23 +84,17 @@ async def add_static_cache_headers(request: Request, call_next):
 
 @app.get("/health")
 def health_check():
-    """Simple readiness probe used by local startup scripts."""
+    """Simple readiness probe used by local startup checks."""
     return {"status": "ok", "app": "UIBrain"}
 
 
 @app.get("/api/game-data")
 def get_game_data():
-    """Return active campus cards, category-isolated boards, and campus metadata."""
+    """Return active campus cards and category-isolated Hall Of Fame boards."""
     return {
         "cards": get_active_cards(),
         "boards": get_all_boards(limit=5),
         "lastSavedScore": None,
-        "campusMeta": {
-            "university": "UNIVERSITAS INTERNASIONAL BATAM",
-            "faculty": "Faculty of Computer Science - Information Systems & Information Technology",
-            "year": 2026,
-            "totalGamesPlayed": count_scores(),
-        },
     }
 
 
@@ -130,14 +124,9 @@ def submit_score(payload: ScoreInput):
     }
 
 
-if (PUBLIC_DIR / "images").exists():
-    app.mount("/images", StaticFiles(directory=PUBLIC_DIR / "images"), name="images")
-
-if (PUBLIC_DIR / "fonts").exists():
-    app.mount("/fonts", StaticFiles(directory=PUBLIC_DIR / "fonts"), name="fonts")
-
-if (PUBLIC_DIR / "audio").exists():
-    app.mount("/audio", StaticFiles(directory=PUBLIC_DIR / "audio"), name="audio")
+app.mount("/images", StaticFiles(directory=PUBLIC_DIR / "images"), name="images")
+app.mount("/fonts", StaticFiles(directory=PUBLIC_DIR / "fonts"), name="fonts")
+app.mount("/audio", StaticFiles(directory=PUBLIC_DIR / "audio"), name="audio")
 
 if (DIST_DIR / "assets").exists():
     app.mount("/assets", StaticFiles(directory=DIST_DIR / "assets"), name="assets")
@@ -145,7 +134,7 @@ if (DIST_DIR / "assets").exists():
 
 @app.get("/")
 def serve_spa_index():
-    """Serve the built React SPA bundle for expo offline demo mode."""
+    """Serve the built React SPA bundle for local single-server EXPO mode."""
     index_file = DIST_DIR / "index.html"
     if not index_file.exists():
         return JSONResponse(

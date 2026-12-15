@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   DIFFICULTY_OPTIONS,
-  MODE_OPTIONS,
+  MODE_BY_KEY,
   estimateScore,
   formatDuration,
   type AudioSettings,
@@ -21,13 +21,13 @@ import {
   playTimeUp,
   playVictory,
 } from '../../utils/sound';
-import { CosmicProgressBar } from '../cosmic/CosmicProgressBar';
-import { MatchRevealOverlay } from '../cosmic/MatchRevealOverlay';
-import { MemoryCard } from '../cosmic/MemoryCard';
-import { MythicBadge } from '../cosmic/MythicBadge';
-import { OrnateBanner } from '../cosmic/OrnateBanner';
-import { OrnateButton } from '../cosmic/OrnateButton';
-import { SettingsPanel } from '../cosmic/SettingsPanel';
+import { GameBadge } from '../game/GameBadge';
+import { GameButton } from '../game/GameButton';
+import { MatchRevealModal } from '../game/MatchRevealModal';
+import { MemoryCard } from '../game/MemoryCard';
+import { RibbonBanner } from '../game/RibbonBanner';
+import { SettingsPanel } from '../game/SettingsPanel';
+import { TimerBar } from '../game/TimerBar';
 
 interface GameArenaScreenProps {
   cards: CardItem[];
@@ -80,7 +80,7 @@ export function GameArenaScreen({
   onWin,
 }: GameArenaScreenProps) {
   const diffMeta = DIFFICULTY_OPTIONS[difficulty];
-  const modeMeta = MODE_OPTIONS.find((m) => m.key === theme) ?? MODE_OPTIONS[0];
+  const modeMeta = MODE_BY_KEY[theme];
 
   const [roundId, setRoundId] = useState(1);
   const [flippedUids, setFlippedUids] = useState<string[]>([]);
@@ -274,7 +274,6 @@ export function GameArenaScreen({
                 Math.max(1, diffMeta.timeLimitSec - timeLeft),
                 difficulty
               ),
-              unlockedIds: nextMatched,
             }
           : null;
 
@@ -322,7 +321,6 @@ export function GameArenaScreen({
       difficulty,
       theme,
       skipMatchReveal,
-      onWin,
     ]
   );
 
@@ -355,7 +353,7 @@ export function GameArenaScreen({
                 Mode
               </span>
               <span className="font-pixel-soft text-lg font-bold text-[#7ee0d2]">
-                {modeMeta.shortTitle} · {diffMeta.label}
+                {modeMeta.title} · {diffMeta.label}
               </span>
             </div>
             <div className="border-r-2 border-white/15 px-4 py-2 text-center">
@@ -378,13 +376,11 @@ export function GameArenaScreen({
         </div>
 
         <div className="w-full">
-          <CosmicProgressBar
+          <TimerBar
             percent={timePct}
-            mode="linear"
             urgent={timeLeft <= 12}
             paused={isTimerPaused}
-            centerLabel={formatDuration(timeLeft)}
-            role="timer"
+            label={formatDuration(timeLeft)}
             ariaLabel={`Time remaining ${formatDuration(timeLeft)}`}
           />
         </div>
@@ -399,7 +395,7 @@ export function GameArenaScreen({
                 exit={{ opacity: 0, scale: 0.85 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 20 }}
               >
-                <MythicBadge tone="gold">{streak}x Streak!</MythicBadge>
+                <GameBadge tone="gold">{streak}x Streak!</GameBadge>
               </motion.span>
             )}
           </AnimatePresence>
@@ -411,7 +407,7 @@ export function GameArenaScreen({
               setPaused(true);
             }}
             aria-label="Pause game (P)"
-            className="px-9slice px-9slice-blue font-arcade inline-flex min-h-[44px] items-center gap-2 px-5 py-1.5 text-[24px] uppercase tracking-[0.08em] text-[#25326b] [text-shadow:0_2px_0_rgba(221,229,255,0.62)]"
+            className="px-bevel px-bevel-blue font-arcade inline-flex min-h-[44px] items-center gap-2 px-5 py-1.5 text-[24px] uppercase tracking-[0.08em] text-[#25326b] [text-shadow:0_2px_0_rgba(221,229,255,0.62)]"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" width={18} height={18} fill="currentColor">
               <rect x="6" y="5" width="4" height="14" />
@@ -424,14 +420,14 @@ export function GameArenaScreen({
 
       <div className="flex w-full flex-1 items-center justify-center py-2">
         {deck.length === 0 ? (
-          <div className="cosmic-read-panel max-w-md p-6 text-center">
+          <div className="px-panel max-w-md p-6 text-center">
             <p className="font-body text-sm font-bold text-[#f8f7fc]">
               No cards available for {modeMeta.title} yet.
             </p>
             <div className="mt-4">
-              <OrnateButton variant="ice" size="sm" onClick={onGoHome}>
+              <GameButton variant="teal" size="sm" onClick={onGoHome}>
                 Menu
-              </OrnateButton>
+              </GameButton>
             </div>
           </div>
         ) : (
@@ -448,7 +444,6 @@ export function GameArenaScreen({
                   isFlipped={flippedUids.includes(card.uid)}
                   isMatched={matchedPairKeys.includes(card.pairKey)}
                   isMismatched={mismatchedUids.includes(card.uid)}
-                  isCompact={difficulty === 'HARD'}
                   onFlip={handleFlipCard}
                 />
               </div>
@@ -459,7 +454,7 @@ export function GameArenaScreen({
 
       <AnimatePresence>
         {revealedMatchCard && (
-          <MatchRevealOverlay
+          <MatchRevealModal
             card={revealedMatchCard}
             isFinalMatch={Boolean(pendingWinResult)}
             streak={streak}
@@ -483,7 +478,7 @@ export function GameArenaScreen({
               initial={{ scale: 0.94, y: 10 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.94, y: 10 }}
-              className="cosmic-read-panel w-full max-w-sm p-6 text-center"
+              className="px-panel w-full max-w-sm p-6 text-center"
             >
               <h2 id="arena-dialog-title" className="font-display text-base text-[#7ee0d2]">
                 GAME PAUSED
@@ -493,20 +488,20 @@ export function GameArenaScreen({
               </p>
 
               <div className="mt-6 flex flex-col items-center gap-3">
-                <OrnateButton
-                  variant="ice"
+                <GameButton
+                  variant="teal"
                   size="md"
                   onClick={() => setPaused(false)}
                   className="w-full"
                 >
                   RESUME
-                </OrnateButton>
+                </GameButton>
 
-                <OrnateButton variant="blue" size="md" onClick={handleRestart} className="w-full">
+                <GameButton variant="blue" size="md" onClick={handleRestart} className="w-full">
                   RESTART LEVEL
-                </OrnateButton>
+                </GameButton>
 
-                <OrnateButton
+                <GameButton
                   variant="lavender"
                   size="md"
                   onClick={() => {
@@ -516,11 +511,11 @@ export function GameArenaScreen({
                   className="w-full"
                 >
                   OPTIONS
-                </OrnateButton>
+                </GameButton>
 
-                <OrnateButton variant="rose" size="md" onClick={onGoHome} className="w-full">
+                <GameButton variant="rose" size="md" onClick={onGoHome} className="w-full">
                   MAIN MENU
-                </OrnateButton>
+                </GameButton>
               </div>
             </motion.div>
           </motion.div>
@@ -604,12 +599,12 @@ export function GameArenaScreen({
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-                <OrnateButton variant="blue" size="lg" onClick={handleRestart}>
+                <GameButton variant="blue" size="lg" onClick={handleRestart}>
                   RESTART LEVEL
-                </OrnateButton>
-                <OrnateButton variant="rose" size="lg" onClick={onGoHome}>
+                </GameButton>
+                <GameButton variant="rose" size="lg" onClick={onGoHome}>
                   MAIN MENU
-                </OrnateButton>
+                </GameButton>
               </div>
             </motion.div>
           </motion.div>
@@ -663,11 +658,11 @@ export function GameArenaScreen({
               transition={{ type: 'spring', stiffness: 230, damping: 18 }}
               className="relative z-10 flex max-w-lg flex-col items-center text-center"
             >
-              <MythicBadge tone="cyan">
+              <GameBadge tone="teal">
                 <span className="uppercase">
-                  {modeMeta.shortTitle} · {diffMeta.label} {diffMeta.gridLabel}
+                  {modeMeta.title} · {diffMeta.label} {diffMeta.gridLabel}
                 </span>
-              </MythicBadge>
+              </GameBadge>
 
               <h2
                 id="arena-win-popup-title"
@@ -686,8 +681,8 @@ export function GameArenaScreen({
               </p>
 
               <div className="mt-8">
-                <OrnateButton
-                  variant="ice"
+                <GameButton
+                  variant="teal"
                   size="lg"
                   onClick={() => {
                     const finished = winPopupResult;
@@ -696,7 +691,7 @@ export function GameArenaScreen({
                   }}
                 >
                   CONTINUE
-                </OrnateButton>
+                </GameButton>
               </div>
             </motion.div>
           </motion.div>
@@ -722,13 +717,13 @@ export function GameArenaScreen({
                 exit={{ scale: 0.95, y: 8 }}
                 transition={{ type: 'spring', stiffness: 280, damping: 24 }}
                 onClick={(e) => e.stopPropagation()}
-                className="cosmic-read-panel px-panel-cyan w-full max-w-xl p-6"
+                className="px-panel px-panel-cyan w-full max-w-xl p-6"
               >
-                <OrnateBanner variant="ice" size="sm" className="-mt-2 mb-4">
+                <RibbonBanner size="sm" className="-mt-2 mb-4">
                   <h2 id="arena-settings-title" className="text-xs text-[#1d4f4c]">
                     SETTINGS (TIMER PAUSED)
                   </h2>
-                </OrnateBanner>
+                </RibbonBanner>
 
                 <SettingsPanel
                   audio={audio}
@@ -738,13 +733,13 @@ export function GameArenaScreen({
                 />
 
                 <div className="mt-6 flex justify-center">
-                  <OrnateButton
-                    variant="ice"
+                  <GameButton
+                    variant="teal"
                     size="md"
                     onClick={() => setShowSettings(false)}
                   >
                     RESUME GAME
-                  </OrnateButton>
+                  </GameButton>
                 </div>
               </motion.div>
             </motion.div>

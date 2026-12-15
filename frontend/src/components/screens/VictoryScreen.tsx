@@ -3,15 +3,15 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Award, Clock, Crown, Footprints, Medal, Trophy } from "lucide-react";
 import {
   DIFFICULTY_OPTIONS,
-  MODE_OPTIONS,
+  MODE_BY_KEY,
   formatDuration,
   type GameResult,
   type LeaderboardEntry,
   type ScoreSubmitResponse,
 } from "../../types/game";
-import { MythicBadge } from "../cosmic/MythicBadge";
-import { OrnateBanner } from "../cosmic/OrnateBanner";
-import { OrnateButton } from "../cosmic/OrnateButton";
+import { GameBadge } from "../game/GameBadge";
+import { GameButton } from "../game/GameButton";
+import { RibbonBanner } from "../game/RibbonBanner";
 
 interface VictoryScreenProps {
   result: GameResult;
@@ -82,8 +82,7 @@ export function VictoryScreen({
     return () => window.cancelAnimationFrame(rafId);
   }, [targetScore, prefersReduced]);
 
-  const modeMeta =
-    MODE_OPTIONS.find((m) => m.key === result.theme) ?? MODE_OPTIONS[0];
+  const modeMeta = MODE_BY_KEY[result.theme];
   const diffMeta = DIFFICULTY_OPTIONS[result.difficulty];
   const boardKey = `${result.theme}:${result.difficulty}`;
   const currentTopFive = boards[boardKey] ?? [];
@@ -189,9 +188,9 @@ export function VictoryScreen({
           transition={{ type: "spring", stiffness: 220, damping: 18 }}
           className="relative z-10 w-full"
         >
-          <OrnateBanner variant="ice" size="md">
+          <RibbonBanner size="md">
             <h1 className="text-lg text-[#1d4f4c]">YOU WIN!</h1>
-          </OrnateBanner>
+          </RibbonBanner>
         </motion.div>
       </div>
 
@@ -200,7 +199,7 @@ export function VictoryScreen({
           {
             label: "TIME",
             value: formatDuration(result.elapsedSeconds),
-            slice: "px-9slice-cyan",
+            bevel: "px-bevel-teal-dark",
             labelColor: "#a7f3d0",
             valueColor: "#7ee0d2",
             icon: <Clock className="h-5 w-5 text-[#7ee0d2]" aria-hidden="true" />,
@@ -208,7 +207,7 @@ export function VictoryScreen({
           {
             label: "MOVES",
             value: String(result.moves),
-            slice: "px-9slice-cosmic",
+            bevel: "px-bevel-indigo",
             labelColor: "#dbe4ff",
             valueColor: "#ffffff",
             icon: <Footprints className="h-5 w-5 text-[#b8c6fa]" aria-hidden="true" />,
@@ -216,7 +215,7 @@ export function VictoryScreen({
           {
             label: "SCORE",
             value: String(displayScore),
-            slice: "px-9slice-gold-dark",
+            bevel: "px-bevel-gold-dark",
             labelColor: "#fef3c7",
             valueColor: "#f6d57a",
             icon: <Trophy className="h-5 w-5 text-[#f6d57a]" aria-hidden="true" />,
@@ -232,7 +231,7 @@ export function VictoryScreen({
               stiffness: 220,
               damping: 20,
             }}
-            className={`px-9slice ${stat.slice} flex flex-col items-center justify-center px-6 py-4 text-center`}
+            className={`px-bevel ${stat.bevel} flex flex-col items-center justify-center px-6 py-4 text-center`}
           >
             <div className="flex items-center gap-2">
               {stat.icon}
@@ -257,7 +256,7 @@ export function VictoryScreen({
       </div>
 
       <div className="mt-5 grid w-full max-w-6xl grid-cols-2 gap-6">
-        <div className="cosmic-read-panel p-6">
+        <div className="px-panel p-6">
           <h2 className="font-display text-xs text-[#f8f7fc]">
             Save Score to UIB Leaderboard
           </h2>
@@ -283,9 +282,9 @@ export function VictoryScreen({
                   : "The Hall Of Fame has been updated."}
               </p>
               <div className="mt-4 flex justify-center">
-                <OrnateButton variant="ice" size="sm" onClick={onPlayAgain}>
+                <GameButton variant="teal" size="sm" onClick={onPlayAgain}>
                   PLAY AGAIN NOW
-                </OrnateButton>
+                </GameButton>
               </div>
             </motion.div>
           ) : (
@@ -359,28 +358,28 @@ export function VictoryScreen({
               )}
 
               <div className="pt-1 text-center">
-                <OrnateButton
+                <GameButton
                   type="submit"
-                  variant="ice"
+                  variant="teal"
                   size="md"
                   disabled={submitting}
                   className="w-full"
                 >
                   {submitting ? "SAVING..." : "SAVE SCORE"}
-                </OrnateButton>
+                </GameButton>
               </div>
             </form>
           )}
         </div>
 
-        <div className="cosmic-read-panel px-panel-cyan p-6">
+        <div className="px-panel px-panel-cyan p-6">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h2 className="font-display text-xs text-[#7ee0d2]">
               Hall Of Fame
             </h2>
-            <MythicBadge tone="cyan">
-              {modeMeta.shortTitle} · {diffMeta.label} {diffMeta.gridLabel}
-            </MythicBadge>
+            <GameBadge tone="teal">
+              {modeMeta.title} · {diffMeta.label} {diffMeta.gridLabel}
+            </GameBadge>
           </div>
 
           {currentTopFive.length === 0 ? (
@@ -390,7 +389,7 @@ export function VictoryScreen({
                 aria-hidden="true"
               />
               <p className="font-body text-xs font-bold text-[#e8e6fa]">
-                No scores yet in {modeMeta.shortTitle} ({diffMeta.label}{" "}
+                No scores yet in {modeMeta.title} ({diffMeta.label}{" "}
                 {diffMeta.gridLabel}).
               </p>
               <p className="mt-1 font-body text-[11px] text-[#b5cff9]">
@@ -462,8 +461,8 @@ export function VictoryScreen({
                           )}
                         </div>
                         <p className="truncate font-body text-[11px] text-[#d8d4f2]">
-                          {entry.studyProgram || "UIB Student"} ·{" "}
-                          {entry.formattedTime} · {entry.moves} moves
+                          {entry.studyProgram} · {entry.formattedTime} ·{" "}
+                          {entry.moves} moves
                         </p>
                       </div>
                     </div>
@@ -488,22 +487,22 @@ export function VictoryScreen({
       </div>
 
       <div className="mt-6 flex items-center justify-center gap-5 pb-2">
-        <OrnateButton
-          variant="ice"
+        <GameButton
+          variant="teal"
           size="lg"
           onClick={onPlayAgain}
           className="!w-auto min-w-[240px]"
         >
           PLAY AGAIN
-        </OrnateButton>
-        <OrnateButton
+        </GameButton>
+        <GameButton
           variant="blue"
           size="lg"
           onClick={onGoHome}
           className="!w-auto min-w-[220px]"
         >
           HOME
-        </OrnateButton>
+        </GameButton>
       </div>
     </motion.section>
   );

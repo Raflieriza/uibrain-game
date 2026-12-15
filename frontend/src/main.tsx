@@ -1,24 +1,26 @@
-import '../css/app.css';
-import { useCallback, useEffect, useState } from 'react';
-import { createRoot } from 'react-dom/client';
-import GameIndexPage from './pages/Game/Index';
-import type { GameIndexProps, ScoreSubmitResponse } from './types/game';
+import "../css/app.css";
+import { useCallback, useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import type { GameAppProps, ScoreSubmitResponse } from "./types/game";
 
 function AppBootstrap() {
-  const [gameData, setGameData] = useState<GameIndexProps | null>(null);
-  const [error, setError] = useState('');
+  const [gameData, setGameData] = useState<GameAppProps | null>(null);
+  const [error, setError] = useState("");
 
   const loadGameData = useCallback(async () => {
-    setError('');
+    setError("");
     try {
-      const response = await fetch('/api/game-data');
+      const response = await fetch("/api/game-data");
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
-      const data = (await response.json()) as GameIndexProps;
+      const data = (await response.json()) as GameAppProps;
       setGameData(data);
     } catch {
-      setError('Unable to reach the server. Please make sure the backend is running.');
+      setError(
+        "Unable to reach the server. Please make sure the backend is running.",
+      );
     }
   }, []);
 
@@ -33,12 +35,8 @@ function AppBootstrap() {
             ...prev,
             boards: result.boards,
             lastSavedScore: result.savedScore,
-            campusMeta: {
-              ...prev.campusMeta,
-              totalGamesPlayed: result.totalGamesPlayed,
-            },
           }
-        : prev
+        : prev,
     );
   }, []);
 
@@ -58,13 +56,15 @@ function AppBootstrap() {
   }
 
   if (!gameData) {
-    return <div className="min-h-[100dvh] w-full bg-[#05075c]" aria-busy="true" />;
+    return (
+      <div className="min-h-[100dvh] w-full bg-[#05075c]" aria-busy="true" />
+    );
   }
 
-  return <GameIndexPage {...gameData} onScoreSaved={handleScoreSaved} />;
+  return <App {...gameData} onScoreSaved={handleScoreSaved} />;
 }
 
-const rootEl = document.getElementById('root');
+const rootEl = document.getElementById("root");
 if (rootEl) {
   createRoot(rootEl).render(<AppBootstrap />);
 }

@@ -1,12 +1,8 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
-import {
-  MODE_OPTIONS,
-  type ModeOption,
-  type ThemeKey,
-} from '../../types/game';
-import { HexModeCard } from '../cosmic/HexModeCard';
-import { OrnateButton } from '../cosmic/OrnateButton';
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { MODE_OPTIONS, type ModeOption, type ThemeKey } from "../../types/game";
+import { GameButton } from "../game/GameButton";
+import { ModePortalCard } from "../game/ModePortalCard";
 
 interface SelectModeScreenProps {
   selectedTheme: ThemeKey;
@@ -38,9 +34,9 @@ export function SelectModeScreen({
       className="mx-auto flex h-[100dvh] w-full max-w-[1760px] flex-col justify-between overflow-hidden px-16 py-8"
     >
       <header className="flex items-center justify-start gap-4">
-        <OrnateButton variant="rose" size="sm" onClick={onBack}>
+        <GameButton variant="rose" size="sm" onClick={onBack}>
           Menu
-        </OrnateButton>
+        </GameButton>
       </header>
 
       <div className="text-center">
@@ -54,7 +50,7 @@ export function SelectModeScreen({
 
       <div className="my-auto mx-auto grid w-full max-w-6xl grid-cols-3 place-items-center gap-16 py-2">
         {MODE_OPTIONS.map((mode, idx) => (
-          <HexModeCard
+          <ModePortalCard
             key={mode.key}
             mode={mode}
             index={idx}

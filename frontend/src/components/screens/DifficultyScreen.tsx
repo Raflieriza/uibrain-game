@@ -2,14 +2,14 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Clock, Play } from "lucide-react";
 import {
   DIFFICULTY_OPTIONS,
-  MODE_OPTIONS,
+  MODE_BY_KEY,
   estimateScore,
   type DifficultyKey,
   type ThemeKey,
 } from "../../types/game";
 import { playGameStart } from "../../utils/sound";
-import { CurvedDifficultySlider } from "../cosmic/CurvedDifficultySlider";
-import { OrnateButton } from "../cosmic/OrnateButton";
+import { DifficultySlider } from "../game/DifficultySlider";
+import { GameButton } from "../game/GameButton";
 
 interface DifficultyScreenProps {
   theme: ThemeKey;
@@ -34,10 +34,9 @@ export function DifficultyScreen({
 }: DifficultyScreenProps) {
   const prefersReduced = useReducedMotion();
   const diffMeta = DIFFICULTY_OPTIONS[difficulty];
-  const modeMeta =
-    MODE_OPTIONS.find((item) => item.key === theme) ?? MODE_OPTIONS[0];
+  const modeMeta = MODE_BY_KEY[theme];
   const baseMaxScore = estimateScore(diffMeta.pairs, 0, difficulty);
-  const cardBackSrc = THEME_CARD_BACK[theme] ?? THEME_CARD_BACK.LOCATION;
+  const cardBackSrc = THEME_CARD_BACK[theme];
 
   const handleLaunch = () => {
     playGameStart();
@@ -54,9 +53,9 @@ export function DifficultyScreen({
     >
       <header className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-4">
         <div className="justify-self-start">
-          <OrnateButton variant="rose" size="sm" onClick={onBack}>
+          <GameButton variant="rose" size="sm" onClick={onBack}>
             Change Mode
-          </OrnateButton>
+          </GameButton>
         </div>
 
         <div className="text-center">
@@ -216,20 +215,20 @@ export function DifficultyScreen({
             {modeMeta.title} · {diffMeta.pairs} Pairs
           </span>
 
-          <OrnateButton
-            variant="ice"
+          <GameButton
+            variant="teal"
             size="lg"
             onClick={handleLaunch}
             className="!max-w-none min-h-[66px] px-10 py-3 text-[34px]"
           >
             <Play className="mr-2.5 h-6 w-6 fill-current" aria-hidden="true" />
             START GAME
-          </OrnateButton>
+          </GameButton>
         </div>
       </div>
 
       <div className="relative z-20 -mt-3 flex w-full justify-center pb-1">
-        <CurvedDifficultySlider
+        <DifficultySlider
           value={difficulty}
           onChange={onChangeDifficulty}
         />

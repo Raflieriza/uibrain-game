@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import type { ModeOption } from "../../types/game";
 import { playClick, playHover } from "../../utils/sound";
 
-interface HexModeCardProps {
+interface ModePortalCardProps {
   mode: ModeOption;
   index: number;
   selected: boolean;
@@ -24,12 +24,12 @@ const PORTAL_HIGHLIGHT: Record<
   clubs: { glow: "rgba(184, 147, 234, 0.52)", line: "#b893ea" },
 };
 
-export function HexModeCard({
+export function ModePortalCard({
   mode,
   index,
   selected,
   onSelect,
-}: HexModeCardProps) {
+}: ModePortalCardProps) {
   const windowSrc = WINDOW_ASSETS[mode.folder];
   const themeStyle = PORTAL_HIGHLIGHT[mode.folder];
 
@@ -59,7 +59,7 @@ export function HexModeCard({
       className="group relative flex flex-col items-center gap-3 focus-visible:outline-none"
     >
       <div className="relative flex aspect-[3/4] w-[240px] items-center justify-center">
-        {/* Expanding rotating sunburst rays emerging from behind the portal window on hover */}
+        {/* Expanding rotating sunburst rays emerging from behind the portal window on hover. */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute left-1/2 top-1/2 z-0 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 scale-[0.55] opacity-0 transition-all duration-300 ease-out group-hover:scale-[1.28] group-hover:opacity-100 group-focus-visible:scale-[1.28] group-focus-visible:opacity-100"
@@ -78,8 +78,8 @@ export function HexModeCard({
           src={windowSrc}
           alt={mode.title}
           draggable={false}
-          width={1104}
-          height={1755}
+          width={552}
+          height={878}
           className="pixelated relative z-10 h-full w-full object-contain transition-[filter] duration-200 group-hover:brightness-108"
           style={{
             filter: selected
@@ -89,7 +89,6 @@ export function HexModeCard({
         />
       </div>
 
-      {/* Engraved cosmic heading so the arched portal itself reads as the interactive trigger. */}
       <div className="relative z-10 flex flex-col items-center">
         <span
           className="font-arcade text-[34px] uppercase leading-none tracking-[0.1em] text-[#ffffff] transition-transform duration-200 group-hover:scale-105"

@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import type { AudioSettings } from "../../types/game";
-import { OrnateButton } from "../cosmic/OrnateButton";
-import { SettingsPanel } from "../cosmic/SettingsPanel";
+import { GameButton } from "../game/GameButton";
+import { SettingsPanel } from "../game/SettingsPanel";
 
 interface OptionsScreenProps {
   audio: AudioSettings;
@@ -27,9 +27,9 @@ export function OptionsScreen({
       className="mx-auto flex min-h-[100dvh] w-full max-w-[1760px] flex-col px-16 py-10"
     >
       <header className="flex items-center justify-between gap-4">
-        <OrnateButton variant="rose" size="sm" onClick={onBack}>
+        <GameButton variant="rose" size="sm" onClick={onBack}>
           Back
-        </OrnateButton>
+        </GameButton>
       </header>
 
       <div className="mt-4 text-center">
@@ -39,7 +39,7 @@ export function OptionsScreen({
       </div>
 
       <div className="my-auto mx-auto w-full max-w-xl py-6">
-        <div className="cosmic-read-panel px-panel-cyan p-7">
+        <div className="px-panel px-panel-cyan p-7">
           <SettingsPanel
             audio={audio}
             skipMatchReveal={skipMatchReveal}

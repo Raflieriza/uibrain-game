@@ -1,6 +1,6 @@
-import type { AudioSettings } from '../../types/game';
-import { playClick } from '../../utils/sound';
-import { OrnateButton } from './OrnateButton';
+import type { AudioSettings } from "../../types/game";
+import { playClick } from "../../utils/sound";
+import { GameButton } from "./GameButton";
 
 interface SettingsPanelProps {
   audio: AudioSettings;
@@ -29,11 +29,13 @@ export function SettingsPanel({
             onUpdateAudio({ ...audio, muted: !audio.muted });
           }}
           aria-pressed={audio.muted}
-          className={`px-9slice font-arcade inline-flex min-h-[44px] items-center justify-center px-5 py-1.5 text-[22px] uppercase tracking-[0.08em] [text-shadow:0_2px_0_rgba(255,255,255,0.55)] ${
-            audio.muted ? 'px-9slice-rose text-[#591a2b]' : 'px-9slice-ice text-[#1d4f4c]'
+          className={`px-bevel font-arcade inline-flex min-h-[44px] items-center justify-center px-5 py-1.5 text-[22px] uppercase tracking-[0.08em] [text-shadow:0_2px_0_rgba(255,255,255,0.55)] ${
+            audio.muted
+              ? "px-bevel-rose text-[#591a2b]"
+              : "px-bevel-teal text-[#1d4f4c]"
           }`}
         >
-          {audio.muted ? 'SOUND: OFF' : 'SOUND: ON'}
+          {audio.muted ? "SOUND: OFF" : "SOUND: ON"}
         </button>
       </div>
 
@@ -53,7 +55,10 @@ export function SettingsPanel({
             max={100}
             value={bgmPct}
             onChange={(e) =>
-              onUpdateAudio({ ...audio, bgmVolume: Number(e.target.value) / 100 })
+              onUpdateAudio({
+                ...audio,
+                bgmVolume: Number(e.target.value) / 100,
+              })
             }
             className="px-range absolute inset-0 z-10 h-8 w-full cursor-pointer"
           />
@@ -67,7 +72,10 @@ export function SettingsPanel({
         </div>
         <div className="relative flex h-8 w-full items-center">
           <div className="px-slider-track pointer-events-none w-full">
-            <div className="px-slider-fill px-slider-fill-sfx" style={{ width: `${sfxPct}%` }} />
+            <div
+              className="px-slider-fill px-slider-fill-sfx"
+              style={{ width: `${sfxPct}%` }}
+            />
           </div>
           <input
             id="opt-sfx"
@@ -76,29 +84,35 @@ export function SettingsPanel({
             max={100}
             value={sfxPct}
             onChange={(e) =>
-              onUpdateAudio({ ...audio, sfxVolume: Number(e.target.value) / 100 })
+              onUpdateAudio({
+                ...audio,
+                sfxVolume: Number(e.target.value) / 100,
+              })
             }
             className="px-range absolute inset-0 z-10 h-8 w-full cursor-pointer"
           />
         </div>
       </div>
 
-      <OrnateButton
-        variant="ice"
+      <GameButton
+        variant="teal"
         size="sm"
         playSoundOnClick={false}
         onClick={() => playClick()}
         className="w-full"
       >
         Test Sound Effect
-      </OrnateButton>
+      </GameButton>
 
       <div className="border-t-[2px] border-[#94a8f3]/35 pt-5">
         <div className="flex items-center justify-between gap-4">
           <div className="text-left">
-            <h3 className="font-display text-xs text-[#7ee0d2]">Seamless Match Mode</h3>
+            <h3 className="font-display text-xs text-[#7ee0d2]">
+              Seamless Match Mode
+            </h3>
             <p className="mt-1 font-body text-xs leading-relaxed text-[#d8d4f2]">
-              Skip card explosion and real photo reveals on match so gameplay continues without pauses.
+              Skip card explosion and real photo reveals on match so gameplay
+              continues without pauses.
             </p>
           </div>
           <button
@@ -108,13 +122,13 @@ export function SettingsPanel({
               onToggleSkipReveal();
             }}
             aria-pressed={skipMatchReveal}
-            className={`px-9slice font-arcade inline-flex min-h-[44px] shrink-0 items-center justify-center px-5 py-1.5 text-[22px] uppercase tracking-[0.08em] [text-shadow:0_2px_0_rgba(255,255,255,0.55)] ${
+            className={`px-bevel font-arcade inline-flex min-h-[44px] shrink-0 items-center justify-center px-5 py-1.5 text-[22px] uppercase tracking-[0.08em] [text-shadow:0_2px_0_rgba(255,255,255,0.55)] ${
               skipMatchReveal
-                ? 'px-9slice-ice text-[#1d4f4c]'
-                : 'px-9slice-lavender text-[#361b61]'
+                ? "px-bevel-teal text-[#1d4f4c]"
+                : "px-bevel-lavender text-[#361b61]"
             }`}
           >
-            {skipMatchReveal ? 'SKIP: ON' : 'SKIP: OFF'}
+            {skipMatchReveal ? "SKIP: ON" : "SKIP: OFF"}
           </button>
         </div>
       </div>

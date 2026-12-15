@@ -1,26 +1,19 @@
-import { useId } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { cn } from '@/lib/utils';
+import { useId } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { cn } from "@/lib/utils";
 
-interface UIBrainEmblemProps {
-  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
+interface MascotEmblemProps {
   className?: string;
 }
 
-const SIZE_CLASSES = {
-  sm: 'h-40 w-40',
-  md: 'h-52 w-52',
-  lg: 'h-64 w-64',
-  xl: 'h-[26rem] w-[26rem]',
-  '2xl': 'h-[32rem] w-[32rem]',
-} as const;
-
-export function UIBrainEmblem({ size = 'md', className }: UIBrainEmblemProps) {
+export function MascotEmblem({ className }: MascotEmblemProps) {
   const uid = useId();
   const shouldReduceMotion = useReducedMotion();
   const topArcId = `${uid}-top-arc`;
   const bottomArcId = `${uid}-bottom-arc`;
-  const mascotSrc = shouldReduceMotion ? '/images/ui/mascot-still.png' : '/images/ui/mascot-loop.webp';
+  const mascotSrc = shouldReduceMotion
+    ? "/images/ui/mascot-still.png"
+    : "/images/ui/mascot-loop.webp";
 
   return (
     <motion.div
@@ -28,12 +21,11 @@ export function UIBrainEmblem({ size = 'md', className }: UIBrainEmblemProps) {
       transition={
         shouldReduceMotion
           ? undefined
-          : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }
+          : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }
       }
       className={cn(
-        'relative flex shrink-0 select-none items-center justify-center',
-        SIZE_CLASSES[size],
-        className
+        "relative flex h-64 w-64 shrink-0 select-none items-center justify-center",
+        className,
       )}
     >
       <img
@@ -57,13 +49,17 @@ export function UIBrainEmblem({ size = 'md', className }: UIBrainEmblemProps) {
         </defs>
 
         <motion.g
-          animate={shouldReduceMotion ? undefined : { y: [0, -2, 0], rotate: [-1.2, 1.2, -1.2] }}
+          animate={
+            shouldReduceMotion
+              ? undefined
+              : { y: [0, -2, 0], rotate: [-1.2, 1.2, -1.2] }
+          }
           transition={
             shouldReduceMotion
               ? undefined
-              : { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }
+              : { duration: 2.6, repeat: Infinity, ease: "easeInOut" }
           }
-          style={{ transformOrigin: '92px 76px' }}
+          style={{ transformOrigin: "92px 76px" }}
         >
           <text
             fill="#ffffff"
@@ -74,20 +70,33 @@ export function UIBrainEmblem({ size = 'md', className }: UIBrainEmblemProps) {
             fontSize="17"
             letterSpacing="4"
           >
-            <textPath href={`#${topArcId}`} startOffset="50%" textAnchor="middle">
+            <textPath
+              href={`#${topArcId}`}
+              startOffset="50%"
+              textAnchor="middle"
+            >
               UI
             </textPath>
           </text>
         </motion.g>
 
         <motion.g
-          animate={shouldReduceMotion ? undefined : { y: [0, 3, 0], scale: [1, 1.03, 1] }}
+          animate={
+            shouldReduceMotion
+              ? undefined
+              : { y: [0, 3, 0], scale: [1, 1.03, 1] }
+          }
           transition={
             shouldReduceMotion
               ? undefined
-              : { duration: 2.6, delay: 0.25, repeat: Infinity, ease: 'easeInOut' }
+              : {
+                  duration: 2.6,
+                  delay: 0.25,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }
           }
-          style={{ transformOrigin: '130px 216px' }}
+          style={{ transformOrigin: "130px 216px" }}
         >
           <text
             fill="#ffffff"
@@ -98,7 +107,11 @@ export function UIBrainEmblem({ size = 'md', className }: UIBrainEmblemProps) {
             fontSize="18"
             letterSpacing="5"
           >
-            <textPath href={`#${bottomArcId}`} startOffset="50%" textAnchor="middle">
+            <textPath
+              href={`#${bottomArcId}`}
+              startOffset="50%"
+              textAnchor="middle"
+            >
               BRAIN
             </textPath>
           </text>

@@ -9,8 +9,6 @@ db.sqlite3
 db.sqlite3-journal
 db.sqlite3-shm
 db.sqlite3-wal
-staticfiles/
-media/
 
 # Node & Vite
 node_modules/
@@ -19,16 +17,11 @@ dist/
 .vite/
 npm-debug.log*
 
-# Environment, tooling & IDE
-.env
-.vercel
-.impeccable/
+# Environment, IDE & OS
+.env*
 .vscode/
 .idea/
 *.swp
 *.swo
 .DS_Store
 Thumbs.db
-
-.vercel
-.env*
