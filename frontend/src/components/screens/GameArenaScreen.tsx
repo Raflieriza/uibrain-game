@@ -337,14 +337,17 @@ export function GameArenaScreen({
 
   const timePct = Math.max(0, Math.min(100, (timeLeft / diffMeta.timeLimitSec) * 100));
 
-  const gridLayoutClass =
+  const gridDifficultyClass =
     difficulty === 'EASY'
-      ? 'grid-cols-3 w-full max-w-[min(820px,70vh)] max-md:max-w-none'
+      ? 'px-arena-grid-easy'
       : difficulty === 'MEDIUM'
-        ? 'grid-cols-4 max-md:grid-cols-3 w-full max-w-[min(920px,68vh)] max-md:max-w-none'
-        : 'grid-cols-4 w-full max-w-[min(780px,64vh)] max-md:max-w-none';
+        ? 'px-arena-grid-medium'
+        : 'px-arena-grid-hard';
 
-  const cardAspectClass = 'aspect-[3/4]';
+  const pauseGame = () => {
+    playClick();
+    setPaused(true);
+  };
 
   return (
     <motion.section
@@ -352,57 +355,64 @@ export function GameArenaScreen({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22 }}
-      className="relative mx-auto flex h-[100dvh] h-[100svh] w-full max-w-[1760px] flex-col items-center justify-between overflow-x-clip overflow-y-auto px-4 py-3 lg:overflow-hidden lg:px-16 lg:py-5"
+      aria-label="UIBrain Game Arena"
+      className="px-arena relative mx-auto flex h-[100dvh] h-[100svh] w-full max-w-[1760px] flex-col items-center overflow-x-clip overflow-y-auto px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))] lg:justify-between lg:overflow-hidden lg:px-16 lg:py-5"
     >
       <h1 className="sr-only">UIBrain Game Arena</h1>
 
-      <header className="grid w-full grid-cols-1 items-center gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(280px,640px)_minmax(0,1fr)] lg:gap-6">
-        <div className="flex w-full items-center justify-between gap-3 lg:justify-self-start">
-          <div className="inline-flex min-w-0 flex-1 items-stretch overflow-hidden border-[3px] border-[#b8c6fa]/85 bg-[#100d38]/95 shadow-[4px_4px_0_#04031a] lg:flex-none">
-            <div className="min-w-0 border-r-2 border-white/15 px-2.5 py-2 sm:px-4">
-              <span className="block font-body text-[10px] font-bold tracking-wider text-[#b5cff9] uppercase">
-                Mode
-              </span>
-              <span className="block truncate font-pixel-soft text-base font-bold text-[#7ee0d2] sm:text-lg">
-                {modeMeta.title} · {diffMeta.label}
-              </span>
-            </div>
-            <div className="border-r-2 border-white/15 px-2.5 py-2 text-center sm:px-4">
-              <span className="block font-body text-[10px] font-bold tracking-wider text-[#b5cff9] uppercase">
-                Pairs
-              </span>
-              <span className="font-mono-num text-base font-extrabold text-[#f8f7fc] sm:text-lg">
-                {matchedPairKeys.length}/{diffMeta.pairs}
-              </span>
-            </div>
-            <div className="px-2.5 py-2 text-center sm:px-4">
-              <span className="block font-body text-[10px] font-bold tracking-wider text-[#b5cff9] uppercase">
-                Moves
-              </span>
-              <span className="font-mono-num text-base font-extrabold text-[#f8f7fc] sm:text-lg">
-                {moves}
-              </span>
-            </div>
-          </div>
+      <div className="px-arena-brand-row flex w-full shrink-0 items-center justify-between gap-3 lg:hidden">
+        <p
+          className="font-arcade text-[28px] leading-none tracking-[0.06em] text-[#f8f7fc]"
+          style={{
+            textShadow:
+              '0 2px 0 #0a0c2e, 0 -1px 0 #0a0c2e, -1px 0 0 #0a0c2e, 1px 0 0 #0a0c2e',
+          }}
+        >
+          UIBrain
+        </p>
+        <button
+          type="button"
+          onClick={pauseGame}
+          aria-label="Pause game (P)"
+          className="px-bevel px-bevel-lavender px-arena-pause font-arcade inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 px-3.5 py-1.5 text-[20px] uppercase tracking-[0.08em] text-[#361b61] [text-shadow:0_2px_0_rgba(255,255,255,0.42)]"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width={16} height={16} fill="currentColor">
+            <rect x="6" y="5" width="4" height="14" />
+            <rect x="14" y="5" width="4" height="14" />
+          </svg>
+          PAUSE
+        </button>
+      </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              playClick();
-              setPaused(true);
-            }}
-            aria-label="Pause game (P)"
-            className="px-bevel px-bevel-blue font-arcade inline-flex min-h-[44px] shrink-0 items-center gap-2 px-4 py-1.5 text-[22px] uppercase tracking-[0.08em] text-[#25326b] lg:hidden [text-shadow:0_2px_0_rgba(221,229,255,0.62)]"
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width={18} height={18} fill="currentColor">
-              <rect x="6" y="5" width="4" height="14" />
-              <rect x="14" y="5" width="4" height="14" />
-            </svg>
-            PAUSE
-          </button>
+      <header className="px-arena-header grid w-full shrink-0 grid-cols-1 items-center gap-2.5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,640px)_minmax(0,1fr)] lg:gap-6">
+        <div className="px-arena-stats inline-flex min-w-0 w-full items-stretch overflow-hidden border-[3px] border-[#b8c6fa]/85 bg-[#100d38]/95 shadow-[4px_4px_0_#04031a] lg:w-auto lg:justify-self-start">
+          <div className="min-w-0 flex-1 border-r-2 border-white/15 px-2.5 py-2 sm:px-4">
+            <span className="block font-body text-[10px] font-bold tracking-wider text-[#b5cff9] uppercase">
+              Mode
+            </span>
+            <span className="block truncate font-pixel-soft text-[15px] font-bold text-[#7ee0d2] sm:text-lg">
+              {modeMeta.title} · {diffMeta.label}
+            </span>
+          </div>
+          <div className="shrink-0 border-r-2 border-white/15 px-2.5 py-2 text-center sm:px-4">
+            <span className="block font-body text-[10px] font-bold tracking-wider text-[#b5cff9] uppercase">
+              Pairs
+            </span>
+            <span className="font-mono-num text-[15px] font-extrabold text-[#f8f7fc] sm:text-lg">
+              {matchedPairKeys.length}/{diffMeta.pairs}
+            </span>
+          </div>
+          <div className="shrink-0 px-2.5 py-2 text-center sm:px-4">
+            <span className="block font-body text-[10px] font-bold tracking-wider text-[#b5cff9] uppercase">
+              Moves
+            </span>
+            <span className="font-mono-num text-[15px] font-extrabold text-[#f8f7fc] sm:text-lg">
+              {moves}
+            </span>
+          </div>
         </div>
 
-        <div className="w-full">
+        <div className="px-arena-timer w-full">
           <TimerBar
             percent={timePct}
             urgent={timeLeft <= 12}
@@ -412,7 +422,7 @@ export function GameArenaScreen({
           />
         </div>
 
-        <div className="flex w-full items-center justify-center gap-3 lg:w-auto lg:justify-end lg:justify-self-end">
+        <div className="hidden w-full items-center justify-center gap-3 lg:flex lg:w-auto lg:justify-end lg:justify-self-end">
           <AnimatePresence>
             {streak >= 2 && (
               <motion.span
@@ -429,12 +439,9 @@ export function GameArenaScreen({
 
           <button
             type="button"
-            onClick={() => {
-              playClick();
-              setPaused(true);
-            }}
+            onClick={pauseGame}
             aria-label="Pause game (P)"
-            className="px-bevel px-bevel-blue font-arcade hidden min-h-[44px] items-center gap-2 px-5 py-1.5 text-[24px] uppercase tracking-[0.08em] text-[#25326b] lg:inline-flex [text-shadow:0_2px_0_rgba(221,229,255,0.62)]"
+            className="px-bevel px-bevel-blue font-arcade inline-flex min-h-[44px] items-center gap-2 px-5 py-1.5 text-[24px] uppercase tracking-[0.08em] text-[#25326b] [text-shadow:0_2px_0_rgba(221,229,255,0.62)]"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" width={18} height={18} fill="currentColor">
               <rect x="6" y="5" width="4" height="14" />
@@ -443,9 +450,25 @@ export function GameArenaScreen({
             PAUSE
           </button>
         </div>
+
+        <div className="flex min-h-[1.5rem] w-full justify-center lg:hidden">
+          <AnimatePresence>
+            {streak >= 2 && (
+              <motion.span
+                key={`m-${streak}`}
+                initial={{ opacity: 0, scale: 0.85 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.85 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+              >
+                <GameBadge tone="gold">{streak}x Streak!</GameBadge>
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </div>
       </header>
 
-      <div className="flex w-full min-h-0 flex-1 items-start justify-center overflow-y-auto py-2 lg:items-center lg:overflow-visible">
+      <div className="px-arena-board-wrap flex w-full min-h-0 flex-1 items-center justify-center overflow-x-clip overflow-y-auto py-2 lg:overflow-visible">
         {deck.length === 0 ? (
           <div className="px-panel max-w-md p-6 text-center">
             <p className="font-body text-sm font-bold text-[#f8f7fc]">
@@ -461,10 +484,10 @@ export function GameArenaScreen({
           <div
             ref={gridRef}
             key={roundId}
-            className={`grid w-full gap-2 sm:gap-3 lg:gap-5 ${gridLayoutClass}`}
+            className={`px-arena-grid grid w-full ${gridDifficultyClass}`}
           >
             {deck.map((card, index) => (
-              <div key={card.uid} className={cardAspectClass}>
+              <div key={card.uid} className="px-arena-card-cell min-h-0 min-w-0">
                 <MemoryCard
                   card={card}
                   index={index}
@@ -478,6 +501,10 @@ export function GameArenaScreen({
           </div>
         )}
       </div>
+
+      <p className="px-arena-hint shrink-0 text-center font-pixel-soft text-[15px] tracking-wide text-[#2a2658] lg:hidden">
+        Temukan semua pasangan!
+      </p>
 
       <AnimatePresence>
         {revealedMatchCard && (
@@ -549,7 +576,7 @@ export function GameArenaScreen({
         )}
       </AnimatePresence>
 
-      {/* Fullscreen dark + blurred TIME'S UP overlay with split artwork framing center typography */}
+      {/* TIME'S UP: mobile vertical stack; desktop keeps absolute character framing */}
       <AnimatePresence>
         {timeUp && (
           <motion.div
@@ -559,7 +586,7 @@ export function GameArenaScreen({
             role="dialog"
             aria-modal="true"
             aria-labelledby="arena-gameover-title"
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-clip bg-[#06041a]/82 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:p-8"
+            className="px-result-overlay px-result-lose fixed inset-0 z-50 overflow-x-clip overflow-y-auto bg-[#06041a]/82 backdrop-blur-md"
           >
             <motion.img
               src="/images/ui/game-over-witch.png"
@@ -573,7 +600,7 @@ export function GameArenaScreen({
                 y: { duration: 3.6, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="pixelated pointer-events-none absolute left-[2%] top-[6%] z-[1] h-[18vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)] sm:left-[7%] sm:top-[10%] sm:h-[34vh]"
+              className="px-result-lose-deco-witch pixelated pointer-events-none absolute left-[2%] top-[6%] z-[1] hidden h-[34vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)] sm:block sm:left-[7%] sm:top-[10%]"
             />
             <motion.img
               src="/images/ui/game-over-demon.png"
@@ -587,7 +614,7 @@ export function GameArenaScreen({
                 y: { duration: 4.1, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="pixelated pointer-events-none absolute bottom-[1%] left-[1%] z-[2] h-[36vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)] sm:left-[5%] sm:h-[76vh]"
+              className="px-result-lose-deco-demon pixelated pointer-events-none absolute bottom-[1%] left-[1%] z-[2] hidden h-[76vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)] sm:block sm:left-[5%]"
             />
             <motion.img
               src="/images/ui/game-over-elf.png"
@@ -601,44 +628,80 @@ export function GameArenaScreen({
                 y: { duration: 3.8, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="pixelated pointer-events-none absolute right-[2%] top-[8%] z-[1] h-[20vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)] sm:right-[12%] sm:top-[22%] sm:h-[48vh]"
+              className="px-result-lose-deco-elf pixelated pointer-events-none absolute right-[2%] top-[8%] z-[1] hidden h-[48vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)] sm:block sm:right-[12%] sm:top-[22%]"
             />
 
-            <motion.div
-              initial={{ scale: 0.9, y: 14, opacity: 0 }}
-              animate={{ scale: 1, y: 0, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-              className="relative z-10 flex w-full max-w-xl flex-col items-center px-2 text-center"
-            >
-              <h2
-                id="arena-gameover-title"
-                className="font-arcade text-[48px] uppercase leading-none tracking-[0.08em] text-[#fda4af] sm:text-[72px] lg:text-[96px]"
-                style={{
-                  textShadow:
-                    '0 6px 0 #2b0714, 0 -3px 0 #2b0714, -3px 0 0 #2b0714, 3px 0 0 #2b0714, 0 12px 32px rgba(251,113,133,0.45)',
-                }}
+            <div className="px-result-overlay-inner relative z-10 flex min-h-full w-full items-center justify-center">
+              <motion.div
+                initial={{ scale: 0.9, y: 14, opacity: 0 }}
+                animate={{ scale: 1, y: 0, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+                className="px-result-stack flex w-full flex-col items-center text-center"
               >
-                TIME&apos;S UP!
-              </h2>
+                <div className="px-result-chars-row px-result-chars-mobile" aria-hidden="true">
+                  <img
+                    src="/images/ui/game-over-witch.png"
+                    alt=""
+                    draggable={false}
+                    className="pixelated px-result-char select-none object-contain"
+                  />
+                  <img
+                    src="/images/ui/game-over-elf.png"
+                    alt=""
+                    draggable={false}
+                    className="pixelated px-result-char select-none object-contain"
+                  />
+                </div>
 
-              <p className="mt-4 rounded-sm border-2 border-[#fda4af]/60 bg-[#180b29]/90 px-4 py-2 font-body text-base font-extrabold text-[#ffe4e8] shadow-[4px_4px_0_#04031a] sm:px-5 sm:text-lg">
-                You matched {matchedPairKeys.length} out of {diffMeta.pairs} pairs. Try again!
-              </p>
+                <h2
+                  id="arena-gameover-title"
+                  className="px-result-title-lose font-arcade uppercase leading-none tracking-[0.08em] text-[#fda4af]"
+                  style={{
+                    textShadow:
+                      '0 6px 0 #2b0714, 0 -3px 0 #2b0714, -3px 0 0 #2b0714, 3px 0 0 #2b0714, 0 12px 32px rgba(251,113,133,0.45)',
+                  }}
+                >
+                  TIME&apos;S UP!
+                </h2>
 
-              <div className="mt-8 flex w-full max-w-sm flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-                <GameButton variant="blue" size="lg" onClick={handleRestart} className="w-full sm:w-auto">
-                  RESTART LEVEL
-                </GameButton>
-                <GameButton variant="rose" size="lg" onClick={onGoHome} className="w-full sm:w-auto">
-                  MAIN MENU
-                </GameButton>
-              </div>
-            </motion.div>
+                <p className="px-result-message rounded-sm border-2 border-[#fda4af]/60 bg-[#180b29]/90 font-body font-extrabold text-[#ffe4e8] shadow-[4px_4px_0_#04031a]">
+                  You matched {matchedPairKeys.length} out of {diffMeta.pairs} pairs. Try again!
+                </p>
+
+                <div className="px-result-actions px-result-actions-lose flex w-full flex-col items-stretch justify-center sm:flex-row sm:flex-wrap sm:items-center">
+                  <GameButton
+                    variant="blue"
+                    size="lg"
+                    onClick={handleRestart}
+                    className="px-result-btn w-full max-w-none sm:w-auto"
+                  >
+                    RESTART LEVEL
+                  </GameButton>
+                  <GameButton
+                    variant="rose"
+                    size="lg"
+                    onClick={onGoHome}
+                    className="px-result-btn w-full max-w-none sm:w-auto"
+                  >
+                    MAIN MENU
+                  </GameButton>
+                </div>
+
+                <div className="px-result-chars-solo px-result-chars-mobile" aria-hidden="true">
+                  <img
+                    src="/images/ui/game-over-demon.png"
+                    alt=""
+                    draggable={false}
+                    className="pixelated px-result-char px-result-char-demon select-none object-contain"
+                  />
+                </div>
+              </motion.div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Fullscreen dark + blurred YOU WIN popup framing center typography with split artwork */}
+      {/* YOU WIN: mobile vertical stack; desktop keeps absolute character framing */}
       <AnimatePresence>
         {winPopupResult && (
           <motion.div
@@ -648,7 +711,7 @@ export function GameArenaScreen({
             role="dialog"
             aria-modal="true"
             aria-labelledby="arena-win-popup-title"
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overflow-x-clip bg-[#06041a]/82 p-4 backdrop-blur-md sm:p-0"
+            className="px-result-overlay px-result-win fixed inset-0 z-50 overflow-x-clip overflow-y-auto bg-[#06041a]/82 backdrop-blur-md"
           >
             <motion.img
               src="/images/ui/you-win-top-left.png"
@@ -662,7 +725,7 @@ export function GameArenaScreen({
                 y: { duration: 3.8, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="pixelated pointer-events-none absolute left-0 top-[2%] z-[2] hidden h-[28vh] w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:left-[-3%] sm:block sm:h-[62vh]"
+              className="px-result-win-deco-tl pixelated pointer-events-none absolute left-[-3%] top-[2%] z-[2] hidden h-[62vh] w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:block"
             />
             <motion.img
               src="/images/ui/you-win-bottom-left.png"
@@ -676,7 +739,7 @@ export function GameArenaScreen({
                 y: { duration: 4.1, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="pixelated pointer-events-none absolute left-0 top-[42%] z-[1] hidden h-[28vh] w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:left-[-1%] sm:block sm:h-[64vh]"
+              className="px-result-win-deco-bl pixelated pointer-events-none absolute left-[-1%] top-[42%] z-[1] hidden h-[64vh] w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:block"
             />
             <motion.img
               src="/images/ui/you-win-top-right.png"
@@ -690,7 +753,7 @@ export function GameArenaScreen({
                 y: { duration: 3.9, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="pixelated pointer-events-none absolute right-0 top-[-2%] z-[2] hidden h-[28vh] w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:right-[-3%] sm:block sm:h-[72vh]"
+              className="px-result-win-deco-tr pixelated pointer-events-none absolute right-[-3%] top-[-2%] z-[2] hidden h-[72vh] w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:block"
             />
             <motion.img
               src="/images/ui/you-win-bottom-right.png"
@@ -704,17 +767,32 @@ export function GameArenaScreen({
                 y: { duration: 4.0, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="pixelated pointer-events-none absolute right-0 top-[36%] z-[1] hidden h-[28vh] w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:right-[-1%] sm:block sm:h-[72vh]"
+              className="px-result-win-deco-br pixelated pointer-events-none absolute right-[-1%] top-[36%] z-[1] hidden h-[72vh] w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:block"
             />
 
-            <div className="relative z-20 flex min-h-full w-full items-center justify-center px-3 py-6">
+            <div className="px-result-overlay-inner relative z-20 flex min-h-full w-full items-center justify-center">
               <motion.div
                 initial={{ scale: 0.88, y: 16, opacity: 0 }}
                 animate={{ scale: 1, y: 0, opacity: 1 }}
                 transition={{ type: 'spring', stiffness: 230, damping: 18 }}
-                className="flex w-full max-w-lg flex-col items-center text-center sm:ml-6"
+                className="px-result-stack flex w-full flex-col items-center text-center sm:ml-6"
               >
-                <GameBadge tone="teal">
+                <div className="px-result-chars-row px-result-chars-mobile" aria-hidden="true">
+                  <img
+                    src="/images/ui/you-win-top-left.png"
+                    alt=""
+                    draggable={false}
+                    className="pixelated px-result-char select-none object-contain"
+                  />
+                  <img
+                    src="/images/ui/you-win-top-right.png"
+                    alt=""
+                    draggable={false}
+                    className="pixelated px-result-char select-none object-contain"
+                  />
+                </div>
+
+                <GameBadge tone="teal" className="px-result-badge">
                   <span className="uppercase">
                     {modeMeta.title} · {diffMeta.label} {diffMeta.gridLabel}
                   </span>
@@ -722,7 +800,7 @@ export function GameArenaScreen({
 
                 <h2
                   id="arena-win-popup-title"
-                  className="mt-4 font-arcade text-[52px] uppercase leading-none tracking-[0.08em] text-[#7ee0d2] sm:text-[80px] lg:text-[104px]"
+                  className="px-result-title-win font-arcade uppercase leading-none tracking-[0.08em] text-[#7ee0d2]"
                   style={{
                     textShadow:
                       '0 6px 0 #0a2e2c, 0 -3px 0 #0a2e2c, -3px 0 0 #0a2e2c, 3px 0 0 #0a2e2c, 0 14px 36px rgba(126,224,210,0.48)',
@@ -731,16 +809,42 @@ export function GameArenaScreen({
                   YOU WIN!
                 </h2>
 
-                <p className="mt-4 rounded-sm border-2 border-[#7ee0d2]/70 bg-[#0b252e]/90 px-4 py-2 font-mono-num text-sm font-extrabold text-[#c8fbf3] shadow-[4px_4px_0_#04031a] sm:px-5 sm:text-base">
-                  {formatDuration(winPopupResult.elapsedSeconds)} · {winPopupResult.moves} moves ·{' '}
-                  {winPopupResult.estimatedScore} PTS
-                </p>
+                <div
+                  className="px-result-stats grid w-full grid-cols-3 rounded-sm border-2 border-[#7ee0d2]/70 bg-[#0b252e]/90 shadow-[4px_4px_0_#04031a]"
+                  role="group"
+                  aria-label="Match results"
+                >
+                  <div className="px-result-stat flex flex-col items-center justify-center border-r border-[#7ee0d2]/35">
+                    <span className="font-pixel text-[8px] uppercase tracking-[0.14em] text-[#a7f3d0] sm:text-[10px]">
+                      TIME
+                    </span>
+                    <span className="mt-1 font-mono-num text-base font-extrabold tabular-nums text-[#c8fbf3] sm:text-lg">
+                      {formatDuration(winPopupResult.elapsedSeconds)}
+                    </span>
+                  </div>
+                  <div className="px-result-stat flex flex-col items-center justify-center border-r border-[#7ee0d2]/35">
+                    <span className="font-pixel text-[8px] uppercase tracking-[0.14em] text-[#a7f3d0] sm:text-[10px]">
+                      MOVES
+                    </span>
+                    <span className="mt-1 font-mono-num text-base font-extrabold tabular-nums text-[#c8fbf3] sm:text-lg">
+                      {winPopupResult.moves}
+                    </span>
+                  </div>
+                  <div className="px-result-stat flex flex-col items-center justify-center">
+                    <span className="font-pixel text-[8px] uppercase tracking-[0.14em] text-[#a7f3d0] sm:text-[10px]">
+                      POINTS
+                    </span>
+                    <span className="mt-1 font-mono-num text-base font-extrabold tabular-nums text-[#c8fbf3] sm:text-lg">
+                      {winPopupResult.estimatedScore}
+                    </span>
+                  </div>
+                </div>
 
-                <div className="mt-8 w-full max-w-xs sm:w-auto sm:max-w-none">
+                <div className="px-result-actions flex w-full justify-center">
                   <GameButton
                     variant="teal"
                     size="lg"
-                    className="w-full"
+                    className="px-result-btn w-full max-w-none sm:w-auto"
                     onClick={() => {
                       const finished = winPopupResult;
                       setWinPopupResult(null);
@@ -749,6 +853,21 @@ export function GameArenaScreen({
                   >
                     CONTINUE
                   </GameButton>
+                </div>
+
+                <div className="px-result-chars-row px-result-chars-mobile" aria-hidden="true">
+                  <img
+                    src="/images/ui/you-win-bottom-left.png"
+                    alt=""
+                    draggable={false}
+                    className="pixelated px-result-char select-none object-contain"
+                  />
+                  <img
+                    src="/images/ui/you-win-bottom-right.png"
+                    alt=""
+                    draggable={false}
+                    className="pixelated px-result-char select-none object-contain"
+                  />
                 </div>
               </motion.div>
             </div>
