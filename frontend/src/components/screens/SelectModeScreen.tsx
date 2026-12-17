@@ -43,7 +43,7 @@ export function SelectModeScreen({
         <h1 className="font-display text-3xl tracking-wider text-[#f8f7fc] drop-shadow-[4px_4px_0_#04031a]">
           SELECT MODE
         </h1>
-        <p className="mx-auto mt-3 inline-block rounded border-2 border-[#0a0c2e] bg-[#b25cf9] px-4 py-1.5 font-body text-sm font-bold text-[#f8f7fc] shadow-[3px_3px_0_#04031a]">
+        <p className="mx-auto mt-3 inline-block rounded border-2 border-[#0a0c2e] bg-[#7ee0d2] px-4 py-1.5 font-body text-sm font-bold text-[#1d4f4c] shadow-[3px_3px_0_#04031a]">
           Choose a card portal to explore.
         </p>
       </div>
