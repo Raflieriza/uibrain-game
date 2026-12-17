@@ -21,7 +21,7 @@ export function SettingsPanel({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-xs text-[#f8f7fc]">Audio Settings</h2>
+        <h2 className="font-display text-xs text-[#f8f7fc]">Audio Options</h2>
         <button
           type="button"
           onClick={() => {
@@ -44,7 +44,7 @@ export function SettingsPanel({
           <label htmlFor="opt-bgm">Background Music (Menu &amp; In-Game)</label>
           <span className="font-mono-num text-[#99f6e4]">{bgmPct}%</span>
         </div>
-        <div className="relative flex h-8 w-full items-center">
+        <div className="relative flex h-11 w-full items-center">
           <div className="px-slider-track pointer-events-none w-full">
             <div className="px-slider-fill" style={{ width: `${bgmPct}%` }} />
           </div>
@@ -60,7 +60,7 @@ export function SettingsPanel({
                 bgmVolume: Number(e.target.value) / 100,
               })
             }
-            className="px-range absolute inset-0 z-10 h-8 w-full cursor-pointer"
+            className="px-range absolute inset-0 z-10 h-11 w-full cursor-pointer"
           />
         </div>
       </div>
@@ -70,7 +70,7 @@ export function SettingsPanel({
           <label htmlFor="opt-sfx">Sound Effects (SFX)</label>
           <span className="font-mono-num text-[#e8bcf5]">{sfxPct}%</span>
         </div>
-        <div className="relative flex h-8 w-full items-center">
+        <div className="relative flex h-11 w-full items-center">
           <div className="px-slider-track pointer-events-none w-full">
             <div
               className="px-slider-fill px-slider-fill-sfx"
@@ -89,7 +89,7 @@ export function SettingsPanel({
                 sfxVolume: Number(e.target.value) / 100,
               })
             }
-            className="px-range absolute inset-0 z-10 h-8 w-full cursor-pointer"
+            className="px-range absolute inset-0 z-10 h-11 w-full cursor-pointer"
           />
         </div>
       </div>
@@ -105,14 +105,14 @@ export function SettingsPanel({
       </GameButton>
 
       <div className="border-t-[2px] border-[#94a8f3]/35 pt-5">
-        <div className="flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch">
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center sm:gap-4">
           <div className="text-left">
             <h3 className="font-display text-xs text-[#7ee0d2]">
               Seamless Match Mode
             </h3>
             <p className="mt-1 font-body text-xs leading-relaxed text-[#d8d4f2]">
               Skip card explosion and real photo reveals on match so gameplay
-              continues without pauses.
+              continues without interruptions.
             </p>
           </div>
           <button
@@ -122,7 +122,7 @@ export function SettingsPanel({
               onToggleSkipReveal();
             }}
             aria-pressed={skipMatchReveal}
-            className={`px-bevel font-arcade inline-flex min-h-[44px] shrink-0 items-center justify-center px-5 py-1.5 text-[22px] uppercase tracking-[0.08em] [text-shadow:0_2px_0_rgba(255,255,255,0.55)] max-sm:w-full ${
+            className={`px-bevel font-arcade inline-flex min-h-[44px] shrink-0 items-center justify-center px-5 py-1.5 text-[22px] uppercase tracking-[0.08em] [text-shadow:0_2px_0_rgba(255,255,255,0.55)] ${
               skipMatchReveal
                 ? "px-bevel-teal text-[#1d4f4c]"
                 : "px-bevel-lavender text-[#361b61]"

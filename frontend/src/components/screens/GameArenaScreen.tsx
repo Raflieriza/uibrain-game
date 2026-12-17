@@ -97,9 +97,13 @@ export function GameArenaScreen({
   const [revealedMatchCard, setRevealedMatchCard] = useState<CardItem | null>(null);
   const [pendingWinResult, setPendingWinResult] = useState<GameResult | null>(null);
   const [winPopupResult, setWinPopupResult] = useState<GameResult | null>(null);
+  const [floatingPts, setFloatingPts] = useState<{ id: number; points: number; streak: number } | null>(null);
 
   const mismatchTimerRef = useRef<number | null>(null);
   const seamlessWinTimerRef = useRef<number | null>(null);
+  const floatingPtsTimerRef = useRef<number | null>(null);
+  const flippedUidsRef = useRef<string[]>([]);
+  const checkingRef = useRef(false);
   const gridRef = useRef<HTMLDivElement | null>(null);
 
   const deck = useMemo(
@@ -109,22 +113,26 @@ export function GameArenaScreen({
   );
 
   useEffect(() => {
+    const urls = new Set<string>();
+    deck.forEach((card) => {
+      urls.add(card.imageCard || card.imagePixel);
+      if (card.imageReal) urls.add(card.imageReal);
+    });
+    urls.forEach((src) => {
+      const img = new Image();
+      img.decoding = 'sync';
+      img.src = src;
+      img.decode?.().catch(() => {});
+    });
+  }, [deck]);
+
+  useEffect(() => {
     return () => {
       if (mismatchTimerRef.current) window.clearTimeout(mismatchTimerRef.current);
       if (seamlessWinTimerRef.current) window.clearTimeout(seamlessWinTimerRef.current);
+      if (floatingPtsTimerRef.current) window.clearTimeout(floatingPtsTimerRef.current);
     };
   }, []);
-
-  const overlayOpen =
-    paused || showSettings || Boolean(revealedMatchCard) || timeUp || Boolean(winPopupResult);
-
-  useEffect(() => {
-    if (!overlayOpen) return;
-    document.body.classList.add('px-modal-open');
-    return () => {
-      document.body.classList.remove('px-modal-open');
-    };
-  }, [overlayOpen]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -143,7 +151,7 @@ export function GameArenaScreen({
         return;
       }
 
-      if (e.key.toLowerCase() === 'p' && !timeUp && !showSettings) {
+      if (e.key.toLowerCase() === 'p' && !timeUp && !showSettings && !winPopupResult) {
         e.preventDefault();
         playClick();
         setPaused((prev) => !prev);
@@ -156,7 +164,7 @@ export function GameArenaScreen({
         return;
       }
 
-      if (!paused && !showSettings && !timeUp && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+      if (!paused && !showSettings && !timeUp && !winPopupResult && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
         const container = gridRef.current;
         if (!container) return;
         const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('button'));
@@ -179,11 +187,11 @@ export function GameArenaScreen({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [paused, showSettings, timeUp, revealedMatchCard, onToggleMute, difficulty, diffMeta.cols]);
+  }, [paused, showSettings, timeUp, winPopupResult, revealedMatchCard, onToggleMute, difficulty, diffMeta.cols]);
 
   const allMatched = deck.length > 0 && matchedPairKeys.length === diffMeta.pairs;
 
-  // Pause timer whenever paused, adjusting settings, resolving mismatch, or viewing a match reveal.
+  // Pause timer whenever paused, adjusting options, resolving mismatch, or viewing a match reveal.
   const isTimerPaused =
     paused ||
     showSettings ||
@@ -214,11 +222,15 @@ export function GameArenaScreen({
   const handleRestart = useCallback(() => {
     if (mismatchTimerRef.current) window.clearTimeout(mismatchTimerRef.current);
     if (seamlessWinTimerRef.current) window.clearTimeout(seamlessWinTimerRef.current);
+    if (floatingPtsTimerRef.current) window.clearTimeout(floatingPtsTimerRef.current);
     playClick();
+    flippedUidsRef.current = [];
+    checkingRef.current = false;
     setFlippedUids([]);
     setMismatchedUids([]);
     setMatchedPairKeys([]);
     setStreak(0);
+    setFloatingPts(null);
     setIsChecking(false);
     setMoves(0);
     setTimeLeft(diffMeta.timeLimitSec);
@@ -243,21 +255,25 @@ export function GameArenaScreen({
 
   const handleFlipCard = useCallback(
     (card: DeckCard) => {
-      if (paused || showSettings || timeUp || isChecking || allMatched || revealedMatchCard) return;
-      if (flippedUids.includes(card.uid) || matchedPairKeys.includes(card.pairKey)) return;
+      if (paused || showSettings || timeUp || checkingRef.current || isChecking || allMatched || revealedMatchCard) return;
+      if (flippedUidsRef.current.includes(card.uid) || matchedPairKeys.includes(card.pairKey)) return;
 
       playCardFlip();
-      const nextFlipped = [...flippedUids, card.uid];
+      const nextFlipped = [...flippedUidsRef.current, card.uid];
+      flippedUidsRef.current = nextFlipped;
       setFlippedUids(nextFlipped);
 
       if (nextFlipped.length < 2) return;
 
+      checkingRef.current = true;
       setIsChecking(true);
       const nextMoves = moves + 1;
       setMoves(nextMoves);
 
       const firstCard = deck.find((item) => item.uid === nextFlipped[0]);
       if (!firstCard) {
+        flippedUidsRef.current = [];
+        checkingRef.current = false;
         setFlippedUids([]);
         setIsChecking(false);
         return;
@@ -268,10 +284,19 @@ export function GameArenaScreen({
         const nextStreak = streak + 1;
         setMatchedPairKeys(nextMatched);
         setStreak(nextStreak);
+        flippedUidsRef.current = [];
+        checkingRef.current = false;
         setFlippedUids([]);
         setMismatchedUids([]);
         setIsChecking(false);
         playCardMatch();
+
+        const pairShare = Math.round(diffMeta.baseScore / diffMeta.pairs);
+        setFloatingPts({ id: Date.now(), points: pairShare, streak: nextStreak });
+        if (floatingPtsTimerRef.current) window.clearTimeout(floatingPtsTimerRef.current);
+        floatingPtsTimerRef.current = window.setTimeout(() => {
+          setFloatingPts(null);
+        }, 1250);
 
         const isWin = nextMatched.length === diffMeta.pairs;
         const winResult: GameResult | null = isWin
@@ -308,6 +333,8 @@ export function GameArenaScreen({
         setMismatchedUids(nextFlipped);
         mismatchTimerRef.current = window.setTimeout(() => {
           playCardMismatch();
+          flippedUidsRef.current = [];
+          checkingRef.current = false;
           setFlippedUids([]);
           setMismatchedUids([]);
           setIsChecking(false);
@@ -321,12 +348,12 @@ export function GameArenaScreen({
       isChecking,
       allMatched,
       revealedMatchCard,
-      flippedUids,
       matchedPairKeys,
       streak,
       moves,
       deck,
       diffMeta.pairs,
+      diffMeta.baseScore,
       diffMeta.timeLimitSec,
       timeLeft,
       difficulty,
@@ -337,82 +364,73 @@ export function GameArenaScreen({
 
   const timePct = Math.max(0, Math.min(100, (timeLeft / diffMeta.timeLimitSec) * 100));
 
-  const gridDifficultyClass =
+  const gridLayoutClass =
     difficulty === 'EASY'
-      ? 'px-arena-grid-easy'
+      ? 'grid-cols-3 max-w-[min(360px,62vh)] sm:max-w-[min(560px,64vh)] lg:max-w-[min(820px,64vh)]'
       : difficulty === 'MEDIUM'
-        ? 'px-arena-grid-medium'
-        : 'px-arena-grid-hard';
+        ? 'grid-cols-4 max-w-[min(430px,56vh)] sm:max-w-[min(660px,62vh)] lg:max-w-[min(920px,62vh)]'
+        : 'grid-cols-4 max-w-[min(420px,50vh)] sm:max-w-[min(600px,58vh)] lg:max-w-[min(780px,58vh)]';
 
-  const pauseGame = () => {
-    playClick();
-    setPaused(true);
-  };
+  const cardAspectClass = 'aspect-[3/4]';
 
   return (
     <motion.section
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.22 }}
-      aria-label="UIBrain Game Arena"
-      className="px-arena relative mx-auto flex h-[100dvh] h-[100svh] w-full max-w-[1760px] flex-col items-center overflow-x-clip overflow-y-auto px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))] lg:justify-between lg:overflow-hidden lg:px-16 lg:py-5"
+      transition={{ duration: 0.2 }}
+      className="relative mx-auto flex h-full w-full max-w-[1760px] flex-col items-center justify-between overflow-hidden px-3 py-3 sm:px-6 sm:py-4 lg:px-8 lg:py-4 xl:px-16 xl:py-5"
     >
       <h1 className="sr-only">UIBrain Game Arena</h1>
 
-      <div className="px-arena-brand-row flex w-full shrink-0 items-center justify-between gap-3 lg:hidden">
-        <p
-          className="font-arcade text-[28px] leading-none tracking-[0.06em] text-[#f8f7fc]"
-          style={{
-            textShadow:
-              '0 2px 0 #0a0c2e, 0 -1px 0 #0a0c2e, -1px 0 0 #0a0c2e, 1px 0 0 #0a0c2e',
-          }}
-        >
-          UIBrain
-        </p>
-        <button
-          type="button"
-          onClick={pauseGame}
-          aria-label="Pause game (P)"
-          className="px-bevel px-bevel-lavender px-arena-pause font-arcade inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-1.5 px-3.5 py-1.5 text-[20px] uppercase tracking-[0.08em] text-[#361b61] [text-shadow:0_2px_0_rgba(255,255,255,0.42)]"
-        >
-          <svg aria-hidden="true" viewBox="0 0 24 24" width={16} height={16} fill="currentColor">
-            <rect x="6" y="5" width="4" height="14" />
-            <rect x="14" y="5" width="4" height="14" />
-          </svg>
-          PAUSE
-        </button>
-      </div>
+      <header className="flex w-full flex-wrap items-center justify-between gap-2.5 lg:grid lg:grid-cols-[auto_minmax(260px,540px)_auto] lg:gap-5 xl:grid-cols-[minmax(320px,1fr)_minmax(440px,640px)_minmax(240px,1fr)] xl:gap-6">
+        <div className="relative order-1 lg:justify-self-start">
+          <div className="inline-flex items-stretch overflow-hidden border-[2px] border-[#b8c6fa]/85 bg-[#100d38]/95 shadow-[3px_3px_0_#04031a] sm:border-[3px] sm:shadow-[4px_4px_0_#04031a]">
+            <div className="border-r-2 border-white/15 px-2.5 py-1.5 sm:px-4 sm:py-2">
+              <span className="block font-body text-[9px] font-bold tracking-wider text-[#b5cff9] uppercase sm:text-[10px]">
+                Mode
+              </span>
+              <span className="whitespace-nowrap font-pixel-soft text-sm font-bold text-[#7ee0d2] sm:text-lg">
+                {modeMeta.title} · {diffMeta.label}
+              </span>
+            </div>
+            <div className="border-r-2 border-white/15 px-2.5 py-1.5 text-center sm:px-4 sm:py-2">
+              <span className="block font-body text-[9px] font-bold tracking-wider text-[#b5cff9] uppercase sm:text-[10px]">
+                Pairs
+              </span>
+              <span className="font-mono-num text-sm font-extrabold text-[#f8f7fc] sm:text-lg">
+                {matchedPairKeys.length}/{diffMeta.pairs}
+              </span>
+            </div>
+            <div className="px-2.5 py-1.5 text-center sm:px-4 sm:py-2">
+              <span className="block font-body text-[9px] font-bold tracking-wider text-[#b5cff9] uppercase sm:text-[10px]">
+                Moves
+              </span>
+              <span className="font-mono-num text-sm font-extrabold text-[#f8f7fc] sm:text-lg">
+                {moves}
+              </span>
+            </div>
+          </div>
 
-      <header className="px-arena-header grid w-full shrink-0 grid-cols-1 items-center gap-2.5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,640px)_minmax(0,1fr)] lg:gap-6">
-        <div className="px-arena-stats inline-flex min-w-0 w-full items-stretch overflow-hidden border-[3px] border-[#b8c6fa]/85 bg-[#100d38]/95 shadow-[4px_4px_0_#04031a] lg:w-auto lg:justify-self-start">
-          <div className="min-w-0 flex-1 border-r-2 border-white/15 px-2.5 py-2 sm:px-4">
-            <span className="block font-body text-[10px] font-bold tracking-wider text-[#b5cff9] uppercase">
-              Mode
-            </span>
-            <span className="block truncate font-pixel-soft text-[15px] font-bold text-[#7ee0d2] sm:text-lg">
-              {modeMeta.title} · {diffMeta.label}
-            </span>
-          </div>
-          <div className="shrink-0 border-r-2 border-white/15 px-2.5 py-2 text-center sm:px-4">
-            <span className="block font-body text-[10px] font-bold tracking-wider text-[#b5cff9] uppercase">
-              Pairs
-            </span>
-            <span className="font-mono-num text-[15px] font-extrabold text-[#f8f7fc] sm:text-lg">
-              {matchedPairKeys.length}/{diffMeta.pairs}
-            </span>
-          </div>
-          <div className="shrink-0 px-2.5 py-2 text-center sm:px-4">
-            <span className="block font-body text-[10px] font-bold tracking-wider text-[#b5cff9] uppercase">
-              Moves
-            </span>
-            <span className="font-mono-num text-[15px] font-extrabold text-[#f8f7fc] sm:text-lg">
-              {moves}
-            </span>
-          </div>
+          <AnimatePresence>
+            {floatingPts && (
+              <motion.div
+                key={floatingPts.id}
+                initial={{ opacity: 0, y: 12, scale: 0.75 }}
+                animate={{ opacity: [0, 1, 1, 0], y: [12, 0, -4, -10], scale: [0.75, 1.12, 1, 0.95] }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1.15, ease: 'easeOut' }}
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-10 left-1/2 z-[60] -translate-x-1/2 whitespace-nowrap border-2 border-[#0a0c2e] bg-[#7ee0d2] px-2.5 py-0.5 font-arcade text-[20px] leading-none tracking-wider text-[#1d4f4c] shadow-[3px_3px_0_#04031a]"
+              >
+                +{floatingPts.points} PTS
+                {floatingPts.streak >= 2 ? ` · ${floatingPts.streak}x` : ''}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
-        <div className="px-arena-timer w-full">
+        <div className="order-3 w-full lg:order-2">
           <TimerBar
             percent={timePct}
             urgent={timeLeft <= 12}
@@ -422,53 +440,49 @@ export function GameArenaScreen({
           />
         </div>
 
-        <div className="hidden w-full items-center justify-center gap-3 lg:flex lg:w-auto lg:justify-end lg:justify-self-end">
-          <AnimatePresence>
+        <div className="order-2 flex items-center justify-end gap-2 sm:gap-3 lg:order-3 lg:justify-self-end">
+          <AnimatePresence mode="popLayout">
             {streak >= 2 && (
               <motion.span
-                key={streak}
-                initial={{ opacity: 0, scale: 0.85 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.85 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+                key={`streak-${streak}`}
+                initial={{ opacity: 0, scale: 0.7 }}
+                animate={{ opacity: 1, scale: [0.7, 1.18, 1] }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ duration: 0.36, times: [0, 0.45, 1], ease: 'easeOut' }}
+                className="relative hidden sm:inline-flex"
               >
                 <GameBadge tone="gold">{streak}x Streak!</GameBadge>
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+                  <motion.span
+                    initial={{ x: '-140%' }}
+                    animate={{ x: '220%' }}
+                    transition={{ duration: 0.7, ease: 'easeOut' }}
+                    className="block h-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/55 to-transparent"
+                  />
+                </span>
               </motion.span>
             )}
           </AnimatePresence>
 
           <button
             type="button"
-            onClick={pauseGame}
+            onClick={() => {
+              playClick();
+              setPaused(true);
+            }}
             aria-label="Pause game (P)"
-            className="px-bevel px-bevel-blue font-arcade inline-flex min-h-[44px] items-center gap-2 px-5 py-1.5 text-[24px] uppercase tracking-[0.08em] text-[#25326b] [text-shadow:0_2px_0_rgba(221,229,255,0.62)]"
+            className="px-bevel px-bevel-blue font-arcade inline-flex min-h-[44px] items-center gap-1.5 px-3.5 py-1.5 text-[19px] uppercase tracking-[0.08em] text-[#25326b] [text-shadow:0_2px_0_rgba(221,229,255,0.62)] sm:gap-2 sm:px-5 sm:text-[24px]"
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width={18} height={18} fill="currentColor">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width={16} height={16} fill="currentColor" className="sm:h-[18px] sm:w-[18px]">
               <rect x="6" y="5" width="4" height="14" />
               <rect x="14" y="5" width="4" height="14" />
             </svg>
             PAUSE
           </button>
         </div>
-
-        <div className="flex min-h-[1.5rem] w-full justify-center lg:hidden">
-          <AnimatePresence>
-            {streak >= 2 && (
-              <motion.span
-                key={`m-${streak}`}
-                initial={{ opacity: 0, scale: 0.85 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.85 }}
-                transition={{ type: 'spring', stiffness: 320, damping: 20 }}
-              >
-                <GameBadge tone="gold">{streak}x Streak!</GameBadge>
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </div>
       </header>
 
-      <div className="px-arena-board-wrap flex w-full min-h-0 flex-1 items-center justify-center overflow-x-clip overflow-y-auto py-2 lg:overflow-visible">
+      <div className="flex w-full flex-1 items-center justify-center py-2">
         {deck.length === 0 ? (
           <div className="px-panel max-w-md p-6 text-center">
             <p className="font-body text-sm font-bold text-[#f8f7fc]">
@@ -484,13 +498,15 @@ export function GameArenaScreen({
           <div
             ref={gridRef}
             key={roundId}
-            className={`px-arena-grid grid w-full ${gridDifficultyClass}`}
+            className={`grid w-full gap-2 sm:gap-3.5 lg:gap-4 ${gridLayoutClass}`}
           >
             {deck.map((card, index) => (
-              <div key={card.uid} className="px-arena-card-cell min-h-0 min-w-0">
+              <div key={card.uid} className={cardAspectClass}>
                 <MemoryCard
                   card={card}
                   index={index}
+                  cols={diffMeta.cols}
+                  totalCards={deck.length}
                   isFlipped={flippedUids.includes(card.uid)}
                   isMatched={matchedPairKeys.includes(card.pairKey)}
                   isMismatched={mismatchedUids.includes(card.uid)}
@@ -501,10 +517,6 @@ export function GameArenaScreen({
           </div>
         )}
       </div>
-
-      <p className="px-arena-hint shrink-0 text-center font-pixel-soft text-[15px] tracking-wide text-[#2a2658] lg:hidden">
-        Temukan semua pasangan!
-      </p>
 
       <AnimatePresence>
         {revealedMatchCard && (
@@ -535,7 +547,7 @@ export function GameArenaScreen({
               className="px-panel w-full max-w-sm p-6 text-center"
             >
               <h2 id="arena-dialog-title" className="font-display text-base text-[#7ee0d2]">
-                GAME PAUSED
+                GAME MENU
               </h2>
               <p className="mt-2 font-body text-sm text-[#e8e6fa]">
                 Press Resume or Escape to get back into the game.
@@ -576,7 +588,7 @@ export function GameArenaScreen({
         )}
       </AnimatePresence>
 
-      {/* TIME'S UP: mobile vertical stack; desktop keeps absolute character framing */}
+      {/* Fullscreen dark + blurred TIME'S UP overlay with split artwork framing center typography */}
       <AnimatePresence>
         {timeUp && (
           <motion.div
@@ -586,7 +598,7 @@ export function GameArenaScreen({
             role="dialog"
             aria-modal="true"
             aria-labelledby="arena-gameover-title"
-            className="px-result-overlay px-result-lose fixed inset-0 z-50 overflow-x-clip overflow-y-auto bg-[#06041a]/82 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#06041a]/82 p-4 backdrop-blur-md sm:p-8"
           >
             <motion.img
               src="/images/ui/game-over-witch.png"
@@ -600,7 +612,7 @@ export function GameArenaScreen({
                 y: { duration: 3.6, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="px-result-lose-deco-witch pixelated pointer-events-none absolute left-[2%] top-[6%] z-[1] hidden h-[34vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)] sm:block sm:left-[7%] sm:top-[10%]"
+              className="pixelated pointer-events-none absolute left-[1%] top-[2%] z-[2] h-[23vh] w-auto select-none object-contain opacity-90 drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)] sm:left-[4%] sm:top-[8%] sm:h-[26vh] lg:h-[30vh] lg:opacity-100"
             />
             <motion.img
               src="/images/ui/game-over-demon.png"
@@ -614,7 +626,7 @@ export function GameArenaScreen({
                 y: { duration: 4.1, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="px-result-lose-deco-demon pixelated pointer-events-none absolute bottom-[1%] left-[1%] z-[2] hidden h-[76vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)] sm:block sm:left-[5%]"
+              className="pixelated pointer-events-none absolute bottom-[1%] left-[-2%] z-[1] h-[29vh] w-auto select-none object-contain opacity-85 drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)] sm:bottom-[4%] sm:left-[3%] sm:h-[38vh] lg:h-[54vh] lg:opacity-100"
             />
             <motion.img
               src="/images/ui/game-over-elf.png"
@@ -628,80 +640,44 @@ export function GameArenaScreen({
                 y: { duration: 3.8, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="px-result-lose-deco-elf pixelated pointer-events-none absolute right-[2%] top-[8%] z-[1] hidden h-[48vh] w-auto select-none object-contain drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)] sm:block sm:right-[12%] sm:top-[22%]"
+              className="pixelated pointer-events-none absolute right-[-2%] top-[3%] z-[2] h-[26vh] w-auto select-none object-contain opacity-90 drop-shadow-[0_12px_28px_rgba(4,3,26,0.75)] sm:right-[4%] sm:top-1/2 sm:h-[30vh] sm:-translate-y-1/2 lg:h-[38vh] lg:opacity-100"
             />
 
-            <div className="px-result-overlay-inner relative z-10 flex min-h-full w-full items-center justify-center">
-              <motion.div
-                initial={{ scale: 0.9, y: 14, opacity: 0 }}
-                animate={{ scale: 1, y: 0, opacity: 1 }}
-                transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-                className="px-result-stack flex w-full flex-col items-center text-center"
+            <motion.div
+              initial={{ scale: 0.9, y: 14, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 220, damping: 20 }}
+              className="relative z-20 flex w-full max-w-xl flex-col items-center text-center"
+            >
+              <h2
+                id="arena-gameover-title"
+                className="font-arcade text-[52px] uppercase leading-none tracking-[0.08em] text-[#fda4af] sm:text-[76px] lg:text-[96px]"
+                style={{
+                  textShadow:
+                    '0 6px 0 #2b0714, 0 -3px 0 #2b0714, -3px 0 0 #2b0714, 3px 0 0 #2b0714, 0 12px 32px rgba(251,113,133,0.45)',
+                }}
               >
-                <div className="px-result-chars-row px-result-chars-mobile" aria-hidden="true">
-                  <img
-                    src="/images/ui/game-over-witch.png"
-                    alt=""
-                    draggable={false}
-                    className="pixelated px-result-char select-none object-contain"
-                  />
-                  <img
-                    src="/images/ui/game-over-elf.png"
-                    alt=""
-                    draggable={false}
-                    className="pixelated px-result-char select-none object-contain"
-                  />
-                </div>
+                TIME&apos;S UP!
+              </h2>
 
-                <h2
-                  id="arena-gameover-title"
-                  className="px-result-title-lose font-arcade uppercase leading-none tracking-[0.08em] text-[#fda4af]"
-                  style={{
-                    textShadow:
-                      '0 6px 0 #2b0714, 0 -3px 0 #2b0714, -3px 0 0 #2b0714, 3px 0 0 #2b0714, 0 12px 32px rgba(251,113,133,0.45)',
-                  }}
-                >
-                  TIME&apos;S UP!
-                </h2>
+              <p className="mt-4 rounded-sm border-2 border-[#fda4af]/60 bg-[#180b29]/90 px-4 py-2 font-body text-sm font-extrabold text-[#ffe4e8] shadow-[4px_4px_0_#04031a] sm:px-5 sm:text-lg">
+                You matched {matchedPairKeys.length} out of {diffMeta.pairs} pairs. Try again!
+              </p>
 
-                <p className="px-result-message rounded-sm border-2 border-[#fda4af]/60 bg-[#180b29]/90 font-body font-extrabold text-[#ffe4e8] shadow-[4px_4px_0_#04031a]">
-                  You matched {matchedPairKeys.length} out of {diffMeta.pairs} pairs. Try again!
-                </p>
-
-                <div className="px-result-actions px-result-actions-lose flex w-full flex-col items-stretch justify-center sm:flex-row sm:flex-wrap sm:items-center">
-                  <GameButton
-                    variant="blue"
-                    size="lg"
-                    onClick={handleRestart}
-                    className="px-result-btn w-full max-w-none sm:w-auto"
-                  >
-                    RESTART LEVEL
-                  </GameButton>
-                  <GameButton
-                    variant="rose"
-                    size="lg"
-                    onClick={onGoHome}
-                    className="px-result-btn w-full max-w-none sm:w-auto"
-                  >
-                    MAIN MENU
-                  </GameButton>
-                </div>
-
-                <div className="px-result-chars-solo px-result-chars-mobile" aria-hidden="true">
-                  <img
-                    src="/images/ui/game-over-demon.png"
-                    alt=""
-                    draggable={false}
-                    className="pixelated px-result-char px-result-char-demon select-none object-contain"
-                  />
-                </div>
-              </motion.div>
-            </div>
+              <div className="mt-6 flex w-full max-w-xs flex-col items-center justify-center gap-3 sm:mt-8 sm:max-w-none sm:flex-row sm:flex-wrap sm:gap-4">
+                <GameButton variant="blue" size="lg" onClick={handleRestart}>
+                  RESTART LEVEL
+                </GameButton>
+                <GameButton variant="rose" size="lg" onClick={onGoHome}>
+                  MAIN MENU
+                </GameButton>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* YOU WIN: mobile vertical stack; desktop keeps absolute character framing */}
+      {/* Fullscreen dark + blurred YOU WIN popup framing center typography with 4 corner sprites */}
       <AnimatePresence>
         {winPopupResult && (
           <motion.div
@@ -711,12 +687,14 @@ export function GameArenaScreen({
             role="dialog"
             aria-modal="true"
             aria-labelledby="arena-win-popup-title"
-            className="px-result-overlay px-result-win fixed inset-0 z-50 overflow-x-clip overflow-y-auto bg-[#06041a]/82 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#06041a]/82 p-4 backdrop-blur-md sm:p-8"
           >
             <motion.img
               src="/images/ui/you-win-top-left.png"
               alt=""
               aria-hidden="true"
+              width={512}
+              height={512}
               initial={{ opacity: 0, x: -36, y: -12 }}
               animate={{ opacity: 1, x: 0, y: [0, -8, 0] }}
               transition={{
@@ -725,12 +703,14 @@ export function GameArenaScreen({
                 y: { duration: 3.8, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="px-result-win-deco-tl pixelated pointer-events-none absolute left-[-3%] top-[2%] z-[2] hidden h-[62vh] w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:block"
+              className="pixelated pointer-events-none absolute left-[-4%] top-[1%] z-[2] h-[25vh] max-h-[420px] w-auto select-none object-contain opacity-90 drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:left-[-2%] sm:top-[2%] sm:h-[44vh] lg:h-[52vh] lg:opacity-100"
             />
             <motion.img
               src="/images/ui/you-win-bottom-left.png"
               alt=""
               aria-hidden="true"
+              width={512}
+              height={512}
               initial={{ opacity: 0, x: -36, y: 12 }}
               animate={{ opacity: 1, x: 0, y: [0, 7, 0] }}
               transition={{
@@ -739,12 +719,14 @@ export function GameArenaScreen({
                 y: { duration: 4.1, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="px-result-win-deco-bl pixelated pointer-events-none absolute left-[-1%] top-[42%] z-[1] hidden h-[64vh] w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:block"
+              className="pixelated pointer-events-none absolute bottom-[1%] left-[-3%] z-[1] h-[25vh] max-h-[420px] w-auto select-none object-contain opacity-90 drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:bottom-[2%] sm:left-[0%] sm:h-[44vh] lg:h-[52vh] lg:opacity-100"
             />
             <motion.img
               src="/images/ui/you-win-top-right.png"
               alt=""
               aria-hidden="true"
+              width={512}
+              height={512}
               initial={{ opacity: 0, x: 36, y: -12 }}
               animate={{ opacity: 1, x: 0, y: [0, -7, 0] }}
               transition={{
@@ -753,12 +735,14 @@ export function GameArenaScreen({
                 y: { duration: 3.9, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="px-result-win-deco-tr pixelated pointer-events-none absolute right-[-3%] top-[-2%] z-[2] hidden h-[72vh] w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:block"
+              className="pixelated pointer-events-none absolute right-[-4%] top-[0%] z-[2] h-[27vh] max-h-[460px] w-auto select-none object-contain opacity-90 drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:right-[-2%] sm:h-[48vh] lg:h-[56vh] lg:opacity-100"
             />
             <motion.img
               src="/images/ui/you-win-bottom-right.png"
               alt=""
               aria-hidden="true"
+              width={512}
+              height={512}
               initial={{ opacity: 0, x: 36, y: 12 }}
               animate={{ opacity: 1, x: 0, y: [0, 8, 0] }}
               transition={{
@@ -767,110 +751,51 @@ export function GameArenaScreen({
                 y: { duration: 4.0, repeat: Infinity, ease: 'easeInOut' },
               }}
               draggable={false}
-              className="px-result-win-deco-br pixelated pointer-events-none absolute right-[-1%] top-[36%] z-[1] hidden h-[72vh] w-auto select-none object-contain drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:block"
+              className="pixelated pointer-events-none absolute bottom-[0%] right-[-3%] z-[1] h-[27vh] max-h-[460px] w-auto select-none object-contain opacity-90 drop-shadow-[0_14px_30px_rgba(4,3,26,0.72)] sm:right-[0%] sm:h-[48vh] lg:h-[56vh] lg:opacity-100"
             />
 
-            <div className="px-result-overlay-inner relative z-20 flex min-h-full w-full items-center justify-center">
-              <motion.div
-                initial={{ scale: 0.88, y: 16, opacity: 0 }}
-                animate={{ scale: 1, y: 0, opacity: 1 }}
-                transition={{ type: 'spring', stiffness: 230, damping: 18 }}
-                className="px-result-stack flex w-full flex-col items-center text-center sm:ml-6"
+            <motion.div
+              initial={{ scale: 0.88, y: 16, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              transition={{ type: 'spring', stiffness: 230, damping: 18 }}
+              className="relative z-20 flex w-full max-w-lg flex-col items-center text-center"
+            >
+              <GameBadge tone="teal">
+                <span className="uppercase">
+                  {modeMeta.title} · {diffMeta.label} {diffMeta.gridLabel}
+                </span>
+              </GameBadge>
+
+              <h2
+                id="arena-win-popup-title"
+                className="mt-3 font-arcade text-[54px] uppercase leading-none tracking-[0.08em] text-[#7ee0d2] sm:mt-4 sm:text-[82px] lg:text-[104px]"
+                style={{
+                  textShadow:
+                    '0 6px 0 #0a2e2c, 0 -3px 0 #0a2e2c, -3px 0 0 #0a2e2c, 3px 0 0 #0a2e2c, 0 14px 36px rgba(126,224,210,0.48)',
+                }}
               >
-                <div className="px-result-chars-row px-result-chars-mobile" aria-hidden="true">
-                  <img
-                    src="/images/ui/you-win-top-left.png"
-                    alt=""
-                    draggable={false}
-                    className="pixelated px-result-char select-none object-contain"
-                  />
-                  <img
-                    src="/images/ui/you-win-top-right.png"
-                    alt=""
-                    draggable={false}
-                    className="pixelated px-result-char select-none object-contain"
-                  />
-                </div>
+                YOU WIN!
+              </h2>
 
-                <GameBadge tone="teal" className="px-result-badge">
-                  <span className="uppercase">
-                    {modeMeta.title} · {diffMeta.label} {diffMeta.gridLabel}
-                  </span>
-                </GameBadge>
+              <p className="mt-4 rounded-sm border-2 border-[#7ee0d2]/70 bg-[#0b252e]/90 px-4 py-2 font-mono-num text-sm font-extrabold text-[#c8fbf3] shadow-[4px_4px_0_#04031a] sm:px-5 sm:text-base">
+                {formatDuration(winPopupResult.elapsedSeconds)} · {winPopupResult.moves} moves ·{' '}
+                {winPopupResult.estimatedScore} PTS
+              </p>
 
-                <h2
-                  id="arena-win-popup-title"
-                  className="px-result-title-win font-arcade uppercase leading-none tracking-[0.08em] text-[#7ee0d2]"
-                  style={{
-                    textShadow:
-                      '0 6px 0 #0a2e2c, 0 -3px 0 #0a2e2c, -3px 0 0 #0a2e2c, 3px 0 0 #0a2e2c, 0 14px 36px rgba(126,224,210,0.48)',
+              <div className="mt-5 w-full max-w-xs sm:mt-8">
+                <GameButton
+                  variant="teal"
+                  size="lg"
+                  onClick={() => {
+                    const finished = winPopupResult;
+                    setWinPopupResult(null);
+                    onWin(finished);
                   }}
                 >
-                  YOU WIN!
-                </h2>
-
-                <div
-                  className="px-result-stats grid w-full grid-cols-3 rounded-sm border-2 border-[#7ee0d2]/70 bg-[#0b252e]/90 shadow-[4px_4px_0_#04031a]"
-                  role="group"
-                  aria-label="Match results"
-                >
-                  <div className="px-result-stat flex flex-col items-center justify-center border-r border-[#7ee0d2]/35">
-                    <span className="font-pixel text-[8px] uppercase tracking-[0.14em] text-[#a7f3d0] sm:text-[10px]">
-                      TIME
-                    </span>
-                    <span className="mt-1 font-mono-num text-base font-extrabold tabular-nums text-[#c8fbf3] sm:text-lg">
-                      {formatDuration(winPopupResult.elapsedSeconds)}
-                    </span>
-                  </div>
-                  <div className="px-result-stat flex flex-col items-center justify-center border-r border-[#7ee0d2]/35">
-                    <span className="font-pixel text-[8px] uppercase tracking-[0.14em] text-[#a7f3d0] sm:text-[10px]">
-                      MOVES
-                    </span>
-                    <span className="mt-1 font-mono-num text-base font-extrabold tabular-nums text-[#c8fbf3] sm:text-lg">
-                      {winPopupResult.moves}
-                    </span>
-                  </div>
-                  <div className="px-result-stat flex flex-col items-center justify-center">
-                    <span className="font-pixel text-[8px] uppercase tracking-[0.14em] text-[#a7f3d0] sm:text-[10px]">
-                      POINTS
-                    </span>
-                    <span className="mt-1 font-mono-num text-base font-extrabold tabular-nums text-[#c8fbf3] sm:text-lg">
-                      {winPopupResult.estimatedScore}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="px-result-actions flex w-full justify-center">
-                  <GameButton
-                    variant="teal"
-                    size="lg"
-                    className="px-result-btn w-full max-w-none sm:w-auto"
-                    onClick={() => {
-                      const finished = winPopupResult;
-                      setWinPopupResult(null);
-                      onWin(finished);
-                    }}
-                  >
-                    CONTINUE
-                  </GameButton>
-                </div>
-
-                <div className="px-result-chars-row px-result-chars-mobile" aria-hidden="true">
-                  <img
-                    src="/images/ui/you-win-bottom-left.png"
-                    alt=""
-                    draggable={false}
-                    className="pixelated px-result-char select-none object-contain"
-                  />
-                  <img
-                    src="/images/ui/you-win-bottom-right.png"
-                    alt=""
-                    draggable={false}
-                    className="pixelated px-result-char select-none object-contain"
-                  />
-                </div>
-              </motion.div>
-            </div>
+                  CONTINUE
+                </GameButton>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -885,8 +810,8 @@ export function GameArenaScreen({
               onClick={() => setShowSettings(false)}
               role="dialog"
               aria-modal="true"
-              aria-labelledby="arena-settings-title"
-              className="px-overlay-scrim fixed inset-0 z-[80] flex items-end justify-center overflow-y-auto p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-5"
+              aria-labelledby="arena-options-title"
+              className="px-overlay-scrim fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto p-3 sm:p-5"
             >
               <motion.div
                 initial={{ scale: 0.94, y: 10 }}
@@ -894,24 +819,22 @@ export function GameArenaScreen({
                 exit={{ scale: 0.95, y: 8 }}
                 transition={{ type: 'spring', stiffness: 280, damping: 24 }}
                 onClick={(e) => e.stopPropagation()}
-                className="px-panel px-panel-cyan my-auto flex max-h-[min(92dvh,100%)] w-full max-w-xl flex-col overflow-hidden p-4 sm:p-6"
+                className="px-panel px-panel-cyan my-auto w-full max-w-xl p-4 sm:p-6"
               >
-                <RibbonBanner size="sm" className="-mt-2 mb-3 shrink-0 sm:mb-4">
-                  <h2 id="arena-settings-title" className="text-xs text-[#1d4f4c]">
-                    SETTINGS (TIMER PAUSED)
+                <RibbonBanner size="sm" className="-mt-2 mb-4">
+                  <h2 id="arena-options-title" className="text-xs text-[#1d4f4c]">
+                    OPTIONS
                   </h2>
                 </RibbonBanner>
 
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
-                  <SettingsPanel
-                    audio={audio}
-                    skipMatchReveal={skipMatchReveal}
-                    onUpdateAudio={onUpdateAudio}
-                    onToggleSkipReveal={onToggleSkipReveal}
-                  />
-                </div>
+                <SettingsPanel
+                  audio={audio}
+                  skipMatchReveal={skipMatchReveal}
+                  onUpdateAudio={onUpdateAudio}
+                  onToggleSkipReveal={onToggleSkipReveal}
+                />
 
-                <div className="mt-4 flex shrink-0 justify-center sm:mt-6">
+                <div className="mt-6 flex justify-center">
                   <GameButton
                     variant="teal"
                     size="md"

@@ -27,6 +27,14 @@ npm run expo
 
 Open `http://127.0.0.1:8000` in your browser.
 
+To let other devices on the **same Wi-Fi / LAN** open the game:
+
+```powershell
+npm run expo:lan
+```
+
+The terminal prints both `http://127.0.0.1:8000` and `http://<your-local-ip>:8000`. If Windows Firewall prompts, allow access on Private networks.
+
 ### 3. Run in Development Mode (live reload while coding)
 
 ```powershell
@@ -56,13 +64,13 @@ FastAPI (backend/main.py) serves static/dist/index.html
 React boots (frontend/src/main.tsx -> AppBootstrap)
   |-- fetches GET /api/game-data
   |     |-- backend/database.py reads db.sqlite3 (auto-creates & seeds on first run)
-  |     `-- returns 39 cards + 9 isolated leaderboards ("THEME:DIFFICULTY")
+  |     `-- returns 44 cards + 9 isolated leaderboards ("THEME:DIFFICULTY")
   v
 App.tsx mounts persistent <GradientBackground /> + 1x1 stacked screen container
   |
   |-- MainMenuScreen   (Start, Options, Gallery, Hall Of Fame modal, Mute)
   |     |-- OptionsScreen  (Audio volumes, mute, test SFX, Seamless Match Mode)
-  |     `-- GalleryScreen  (Filter + search all 39 cards, Pixel vs Real Image modal)
+  |     `-- GalleryScreen  (Filter + search all 44 cards, Pixel vs Real photo modal)
   |
   `-- START -> LoadingScreen (12-segment bar; preloads next chunks & images)
                 |
@@ -86,7 +94,7 @@ App.tsx mounts persistent <GradientBackground /> + 1x1 stacked screen container
 
 ### Step-by-step walkthrough
 
-1. **Startup:** When the server starts, `backend/main.py` calls `init_db()` in `backend/database.py`. If `db.sqlite3` does not exist yet (or `game_campuscard` has an old layout), it creates the tables and seeds 39 cards (`15` Lecturers, `10` Locations, `14` UKM) from `backend/seed_data.py`.
+1. **Startup:** When the server starts, `backend/main.py` calls `init_db()` in `backend/database.py`. If `db.sqlite3` does not exist yet (or `game_campuscard` has an old layout), it creates the tables and seeds 44 cards (`20` Lecturers, `10` Locations, `14` UKM) from `backend/seed_data.py`. Leaderboards start empty.
 2. **Data load:** `frontend/src/main.tsx` fetches `GET /api/game-data` and passes `cards` and `boards` into `frontend/src/App.tsx`.
 3. **Persistent backdrop & audio:** `App.tsx` renders the WebGL2 `<GradientBackground />` behind every screen so transitions stay smooth with zero white flash or scrollbar flicker. Menu music loops on menus and switches to game music inside `GameArenaScreen`.
 4. **Playing a round:** `GameArenaScreen.tsx` shuffles a deck from the chosen theme, pauses the countdown timer whenever a modal is open (`Pause`, `Options`, `MatchRevealModal`, or mismatch delay), and enforces server-side scoring once you win.
@@ -115,7 +123,7 @@ App.tsx mounts persistent <GradientBackground /> + 1x1 stacked screen container
 | --- | --- |
 | `backend/main.py` | FastAPI app: mounts `/images`, `/fonts`, `/audio`, `/assets`, serves the built SPA, and exposes `GET /health`, `GET /api/game-data`, and `POST /api/scores`. |
 | `backend/database.py` | Plain parameterized `sqlite3` helpers: schema creation, seeding, versioned image URLs (`?v=<mtime>`), scoring (`calculate_score`), duplicate-name checking, and board queries. |
-| `backend/seed_data.py` | The 39 UIB cards (`title`, `theme`, `description`, `sort_order`) and default leaderboard entries. |
+| `backend/seed_data.py` | The 39 UIB cards (`title`, `theme`, `description`, `sort_order`). |
 
 ### Frontend (`frontend/`)
 

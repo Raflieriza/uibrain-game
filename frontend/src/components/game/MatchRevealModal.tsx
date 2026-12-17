@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { MODE_BY_KEY, type CardItem } from "../../types/game";
+import type { CardItem, ThemeKey } from "../../types/game";
 import { GameBadge } from "./GameBadge";
 import { GameButton } from "./GameButton";
 import { RibbonBanner } from "./RibbonBanner";
@@ -13,6 +13,12 @@ interface MatchRevealModalProps {
 }
 
 type RevealStage = "merge" | "hype" | "revealed";
+
+const REAL_SPOTLIGHT_LABEL: Record<ThemeKey, string> = {
+  LECTURER: "LECTURER PROFILE",
+  LOCATION: "UIB LOCATION PHOTO",
+  CLUB: "ORGANIZATION PHOTO",
+};
 
 const BURST_SPARKS = [
   { x: -220, y: -115, color: "#fff8c5", size: 14 },
@@ -45,7 +51,10 @@ export function MatchRevealModal({
     }
 
     setStage("merge");
-    const tHype = window.setTimeout(() => setStage("hype"), 420);
+    const tHype = window.setTimeout(
+      () => setStage((prev) => (prev === "merge" ? "hype" : prev)),
+      420,
+    );
     const tRevealed = window.setTimeout(() => setStage("revealed"), 1120);
 
     return () => {
@@ -69,10 +78,10 @@ export function MatchRevealModal({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [stage, onContinue]);
 
+  const isLecturer = card.theme === "LECTURER";
   const isClub = card.theme === "CLUB";
   const hypeImgSrc = card.imageCard || card.imagePixel;
-  const categoryLabel = MODE_BY_KEY[card.theme].title;
-  const continueLabel = isFinalMatch ? "VIEW RESULTS" : "CONTINUE";
+  const spotlightLabel = REAL_SPOTLIGHT_LABEL[card.theme];
 
   return (
     <motion.div
@@ -83,7 +92,7 @@ export function MatchRevealModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="match-reveal-title"
-      className="px-match-reveal px-overlay-scrim fixed inset-0 z-50 flex items-start justify-center overflow-x-clip overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:items-center sm:p-6"
+      className="px-overlay-scrim fixed inset-0 z-50 flex items-center justify-center overflow-hidden p-3 sm:p-6"
     >
       <motion.img
         src="/images/ui/match-glow-rays.png"
@@ -110,10 +119,10 @@ export function MatchRevealModal({
                 opacity: { duration: 0.25 },
               }
         }
-        className="pixelated pointer-events-none fixed left-1/2 top-1/2 z-0 h-[min(580px,90vw)] w-[min(580px,90vw)] -translate-x-1/2 -translate-y-1/2 object-contain"
+        className="pixelated pointer-events-none fixed left-1/2 top-1/2 z-0 h-[340px] w-[340px] -translate-x-1/2 -translate-y-1/2 object-contain sm:h-[460px] sm:w-[460px] lg:h-[580px] lg:w-[580px]"
       />
 
-      <div className="px-match-reveal-shell relative z-10 my-auto flex w-full max-w-4xl flex-col items-center gap-3 sm:gap-4">
+      <div className="relative z-10 my-auto flex w-full max-w-4xl flex-col items-center gap-3 sm:gap-4">
         <motion.div
           initial={{ y: -8, scale: 0.96, opacity: 0 }}
           animate={{ y: 0, scale: 1, opacity: 1 }}
@@ -129,19 +138,19 @@ export function MatchRevealModal({
             </motion.span>
           )}
 
-          <RibbonBanner size="md" className="px-match-reveal-banner !m-0 shrink-0">
-            <span className="whitespace-nowrap font-display text-sm leading-none tracking-[0.08em] text-[#1d4f4c]">
+          <RibbonBanner size="md" className="!m-0 w-full max-w-[260px] shrink-0 sm:max-w-[360px]">
+            <span className="whitespace-nowrap font-display text-xs leading-none tracking-[0.08em] text-[#1d4f4c] sm:text-sm">
               MATCHED!
             </span>
           </RibbonBanner>
         </motion.div>
 
         {stage !== "revealed" ? (
-          <div className="px-match-reveal-hype relative flex w-full items-center justify-center">
+          <div className="relative flex h-[260px] w-full items-center justify-center sm:h-[360px]">
             {stage === "merge" && (
               <>
                 <motion.div
-                  initial={{ x: -210, scale: 0.92, opacity: 0.75 }}
+                  initial={{ x: -115, scale: 0.92, opacity: 0.75 }}
                   animate={{ x: 0, scale: 1, opacity: 1 }}
                   transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute flex h-48 w-36 items-center justify-center border-[3px] border-[#c4b5fd] bg-[#140e3d] p-3 shadow-[6px_6px_0_#04031a] sm:h-64 sm:w-52 sm:p-4"
@@ -152,14 +161,18 @@ export function MatchRevealModal({
                     aria-hidden="true"
                     width={208}
                     height={256}
-                    className={`pixelated h-full w-full object-contain ${
-                      isClub ? "bg-[#f1efff] p-2" : ""
+                    className={`pixelated h-full w-full ${
+                      card.imageCard
+                        ? "object-cover object-top"
+                        : isClub
+                          ? "bg-[#f1efff] object-contain p-2 sm:p-3"
+                          : "object-cover"
                     }`}
                   />
                 </motion.div>
 
                 <motion.div
-                  initial={{ x: 210, scale: 0.92, opacity: 0.75 }}
+                  initial={{ x: 115, scale: 0.92, opacity: 0.75 }}
                   animate={{ x: 0, scale: 1, opacity: 1 }}
                   transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute flex h-48 w-36 items-center justify-center border-[3px] border-[#5eead4] bg-[#140e3d] p-3 shadow-[6px_6px_0_#04031a] sm:h-64 sm:w-52 sm:p-4"
@@ -170,8 +183,12 @@ export function MatchRevealModal({
                     aria-hidden="true"
                     width={208}
                     height={256}
-                    className={`pixelated h-full w-full object-contain ${
-                      isClub ? "bg-[#f1efff] p-2" : ""
+                    className={`pixelated h-full w-full ${
+                      card.imageCard
+                        ? "object-cover object-top"
+                        : isClub
+                          ? "bg-[#f1efff] object-contain p-2 sm:p-3"
+                          : "object-cover"
                     }`}
                   />
                 </motion.div>
@@ -185,9 +202,10 @@ export function MatchRevealModal({
                   initial={{ scale: 0.85, opacity: 0.25 }}
                   animate={{ scale: [0.9, 1.38], opacity: [0.35, 0.95] }}
                   transition={{ duration: 0.68, ease: "easeOut" }}
-                  className="pointer-events-none absolute h-56 w-44 bg-[#fff8c5]/35 blur-2xl sm:h-72 sm:w-60"
+                  className="pointer-events-none absolute h-52 w-44 bg-[#fff8c5]/35 blur-2xl sm:h-72 sm:w-60"
                 />
 
+                {/* Multi-axis shake and swell before bursting into dual reveal cards. */}
                 <motion.div
                   initial={{ scale: 1 }}
                   animate={{
@@ -204,8 +222,12 @@ export function MatchRevealModal({
                     aria-hidden="true"
                     width={224}
                     height={272}
-                    className={`pixelated h-full w-full object-contain ${
-                      isClub ? "bg-[#f1efff] p-2" : ""
+                    className={`pixelated h-full w-full ${
+                      card.imageCard
+                        ? "object-cover object-top"
+                        : isClub
+                          ? "bg-[#f1efff] object-contain p-3"
+                          : "object-cover"
                     }`}
                   />
                   <motion.div
@@ -224,7 +246,7 @@ export function MatchRevealModal({
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: "spring", stiffness: 260, damping: 19 }}
-            className="px-match-reveal-panel px-panel px-panel-gold relative grid w-full grid-cols-1 items-start gap-4 overflow-x-clip p-4 sm:gap-6 sm:p-6 md:grid-cols-[1.12fr_1fr] md:items-center"
+            className="px-panel px-panel-gold relative grid w-full grid-cols-1 items-center gap-4 overflow-visible p-4 sm:p-5 md:grid-cols-[1.12fr_1fr] md:gap-6 md:p-6"
           >
             {!prefersReduced && (
               <div
@@ -254,18 +276,18 @@ export function MatchRevealModal({
               </div>
             )}
 
-            <div className="px-match-reveal-pair relative grid w-full max-w-full grid-cols-2 gap-2.5 sm:gap-4">
+            <div className="relative mx-auto grid w-full max-w-[320px] grid-cols-2 gap-2.5 sm:max-w-[360px] sm:gap-4 md:max-w-none">
               <motion.figure
                 initial={
                   prefersReduced ? false : { x: 96, scale: 0.45, opacity: 0 }
                 }
                 animate={{ x: 0, scale: 1, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 270, damping: 20 }}
-                className="px-match-reveal-frame flex min-w-0 flex-col overflow-hidden border-[3px] border-[#c4b5fd] bg-[#140e3d] shadow-[5px_5px_0_#04031a]"
+                className="flex flex-col overflow-hidden border-[3px] border-[#c4b5fd] bg-[#140e3d] shadow-[5px_5px_0_#04031a]"
               >
                 <div
-                  className={`px-match-reveal-media aspect-square w-full overflow-hidden ${
-                    isClub ? "bg-[#f1efff]" : "bg-[#0e092b]"
+                  className={`aspect-square w-full overflow-hidden ${
+                    isClub ? "bg-[#f1efff] p-3" : "bg-[#0e092b]"
                   }`}
                 >
                   <img
@@ -273,17 +295,19 @@ export function MatchRevealModal({
                     alt={`${card.title} pixel art`}
                     width={264}
                     height={264}
-                    className="pixelated h-full w-full object-contain p-1.5 sm:p-2"
+                    className={`pixelated h-full w-full ${
+                      isClub ? "object-contain" : "object-cover object-top"
+                    }`}
                   />
                 </div>
-                <figcaption className="border-t-[3px] border-[#6f59c9] bg-[#100c36] px-1.5 py-1.5 text-center font-pixel-soft text-[12px] uppercase tracking-wider text-[#e8bcf5] sm:px-2 sm:text-sm">
+                <figcaption className="border-t-[3px] border-[#6f59c9] bg-[#100c36] px-1.5 py-1 text-center font-pixel-soft text-xs uppercase tracking-wider text-[#e8bcf5] sm:px-2 sm:py-1.5 sm:text-sm">
                   Pixel Art
                 </figcaption>
               </motion.figure>
 
               <span
                 aria-hidden="true"
-                className="px-match-reveal-swap px-bevel px-bevel-gold-dark pointer-events-none absolute left-1/2 top-[42%] z-20 inline-flex -translate-x-1/2 -translate-y-1/2 items-center px-1.5 py-0.5 font-mono-num text-xs font-extrabold text-[#fde68a] sm:px-2"
+                className="px-bevel px-bevel-gold-dark pointer-events-none absolute left-1/2 top-[44%] z-20 inline-flex -translate-x-1/2 -translate-y-1/2 items-center px-2 py-0.5 font-mono-num text-xs font-extrabold text-[#fde68a]"
               >
                 ⇄
               </span>
@@ -294,14 +318,13 @@ export function MatchRevealModal({
                 }
                 animate={{ x: 0, scale: 1, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 270, damping: 20 }}
-                className="px-match-reveal-frame relative flex min-w-0 flex-col overflow-hidden border-[3px] border-[#f6d365] bg-[#140e3d] shadow-[0_0_28px_rgba(246,211,101,0.4),5px_5px_0_#241304] sm:border-[4px]"
+                className={`relative flex flex-col overflow-hidden border-[4px] bg-[#140e3d] ${
+                  isLecturer
+                    ? "border-[#f6d365] shadow-[0_0_28px_rgba(246,211,101,0.52),5px_5px_0_#241304]"
+                    : "border-[#2dd4bf] shadow-[0_0_24px_rgba(45,212,191,0.38),5px_5px_0_#05352f]"
+                }`}
               >
-                <div className="flex shrink-0 justify-end border-b border-[#f6d365]/35 bg-[#100c36] px-1.5 py-1 sm:px-2">
-                  <span className="font-pixel inline-flex items-center border-[2px] border-[#b8f4eb] bg-[#7ee0d2] px-2 py-0.5 text-[8px] uppercase leading-none text-[#1d4f4c] shadow-[2px_2px_0_#04031a] sm:text-[9px]">
-                    REAL IMAGE!
-                  </span>
-                </div>
-                <div className="px-match-reveal-media relative aspect-square w-full overflow-hidden bg-[#0e092b]">
+                <div className="relative aspect-square w-full overflow-hidden bg-[#0e092b]">
                   <motion.img
                     initial={
                       prefersReduced
@@ -314,8 +337,10 @@ export function MatchRevealModal({
                     alt={`${card.title} real image`}
                     width={400}
                     height={400}
-                    className={`h-full w-full object-contain p-1.5 sm:p-2 ${
-                      isClub ? "bg-white" : ""
+                    className={`h-full w-full ${
+                      isClub
+                        ? "bg-white object-contain p-2.5"
+                        : "object-cover object-top"
                     }`}
                   />
 
@@ -333,8 +358,14 @@ export function MatchRevealModal({
                     />
                   )}
                 </div>
-                <figcaption className="border-t-[3px] border-[#f6d365] bg-[#100c36] px-1.5 py-1.5 text-center font-pixel-soft text-[12px] uppercase tracking-wider text-[#fde68a] sm:px-2 sm:text-sm">
-                  Real Photo
+                <figcaption
+                  className={`border-t-[3px] bg-[#100c36] px-1.5 py-1 text-center font-pixel-soft text-xs uppercase tracking-wider sm:px-2 sm:py-1.5 sm:text-sm ${
+                    isLecturer
+                      ? "border-[#f6d365] text-[#fde68a]"
+                      : "border-[#2dd4bf]/70 text-[#99f6e4]"
+                  }`}
+                >
+                  {spotlightLabel}
                 </figcaption>
               </motion.figure>
             </div>
@@ -343,31 +374,22 @@ export function MatchRevealModal({
               initial={prefersReduced ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.08 }}
-              className="px-match-reveal-info flex w-full min-w-0 flex-col items-stretch text-left"
+              className="flex flex-col items-center text-center md:items-start md:text-left"
             >
-              <p className="font-body text-[11px] font-bold uppercase tracking-[0.14em] text-[#c4b5fd] sm:text-xs">
-                {categoryLabel}
-              </p>
-
               <h2
                 id="match-reveal-title"
-                className="px-match-reveal-name mt-1.5 font-body text-[20px] font-extrabold leading-snug text-[#f8f7fc] sm:text-[22px] md:text-lg md:leading-relaxed"
+                className="font-display text-sm leading-relaxed text-[#f8f7fc] sm:text-base lg:text-lg"
               >
                 {card.title}
               </h2>
 
-              <p className="px-match-reveal-desc mt-2.5 font-body text-[15px] leading-relaxed text-[#e8e6fa] sm:mt-3 sm:text-base md:text-sm">
+              <p className="mt-2 font-body text-xs leading-relaxed text-[#e8e6fa] sm:mt-3 sm:text-sm">
                 {card.description}
               </p>
 
-              <div className="mt-4 flex w-full justify-stretch sm:mt-5 md:justify-start">
-                <GameButton
-                  variant="teal"
-                  size="md"
-                  onClick={onContinue}
-                  className="px-match-reveal-btn w-full max-w-none md:w-auto"
-                >
-                  {continueLabel}
+              <div className="mt-4 flex w-full justify-center md:justify-start">
+                <GameButton variant="teal" size="md" onClick={onContinue}>
+                  {isFinalMatch ? "VIEW RESULTS" : "CONTINUE"}
                 </GameButton>
               </div>
             </motion.div>

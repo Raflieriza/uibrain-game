@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Clock, Play } from "lucide-react";
 import {
   DIFFICULTY_OPTIONS,
@@ -43,96 +43,47 @@ export function DifficultyScreen({
     onStartGame();
   };
 
-  const previewCardClass =
-    difficulty === "HARD"
-      ? "h-[30px] w-[24px] sm:h-[34px] sm:w-[27px] lg:h-[52px] lg:w-[42px]"
-      : difficulty === "MEDIUM"
-        ? "h-[36px] w-[28px] sm:h-[40px] sm:w-[32px] lg:h-[64px] lg:w-[50px]"
-        : "h-[44px] w-[34px] sm:h-[48px] sm:w-[38px] lg:h-[78px] lg:w-[62px]";
-
   return (
     <motion.section
-      initial={{ opacity: 0 }}
+      initial={prefersReduced ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.22 }}
-      aria-label="Difficulty Level"
-      className="px-difficulty mx-auto flex h-[100dvh] h-[100svh] w-full max-w-[1760px] flex-col overflow-hidden px-4 py-2.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-5 sm:py-3 lg:px-16 lg:py-6"
+      exit={prefersReduced ? undefined : { opacity: 0 }}
+      transition={{ duration: 0.16 }}
+      className="mx-auto flex min-h-full w-full max-w-[1680px] flex-col justify-between overflow-x-clip px-4 py-5 sm:px-8 sm:py-6 [@media(min-width:768px)_and_(min-height:680px)]:h-full [@media(min-width:768px)_and_(min-height:680px)]:overflow-hidden lg:px-16 lg:py-8"
     >
-      <header className="relative z-10 flex shrink-0 items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
-        <div className="justify-self-start">
-          <GameButton
-            variant="rose"
-            size="sm"
-            onClick={onBack}
-            className="min-h-[40px] px-3 text-[18px] lg:min-h-[44px] lg:px-5 lg:text-[22px]"
-          >
-            CHANGE MODE
-          </GameButton>
-        </div>
-
-        {/* Desktop keeps the title in the top header. */}
-        <h1 className="hidden text-center font-display text-3xl leading-none tracking-wider text-[#f8f7fc] drop-shadow-[3px_3px_0_#04031a] lg:block">
-          DIFFICULTY LEVEL
-        </h1>
-
-        <div aria-hidden="true" className="hidden lg:block" />
+      <header className="flex w-full shrink-0 items-center justify-start gap-4">
+        <GameButton variant="rose" size="sm" onClick={onBack}>
+          Change Mode
+        </GameButton>
       </header>
 
-      <div className="relative z-10 mt-1.5 flex min-h-0 w-full flex-1 flex-col justify-between gap-1.5 lg:mt-0 lg:grid lg:grid-cols-[410px_minmax(0,1fr)_340px] lg:items-center lg:gap-6 lg:justify-normal">
-        {/* Characters */}
-        <motion.div
-          animate={
-            prefersReduced
-              ? undefined
-              : { y: [0, -5, 0], rotate: [-0.5, 0.5, -0.5] }
-          }
-          transition={
-            prefersReduced
-              ? undefined
-              : { duration: 4.2, repeat: Infinity, ease: "easeInOut" }
-          }
-          className="order-1 flex min-h-0 shrink items-end justify-center lg:order-2 lg:self-end lg:-mb-16"
-        >
-          <img
-            src="/images/ui/difficulty-characters.png"
-            alt="UIBrain witch and scholar companions"
-            width={1024}
-            height={749}
-            fetchPriority="high"
-            draggable={false}
-            className="h-[min(112px,13.5svh)] w-auto max-w-full select-none object-contain drop-shadow-[0_8px_16px_rgba(4,3,26,0.4)] sm:h-[min(132px,15svh)] lg:h-[490px] lg:max-h-[52vh]"
-          />
-        </motion.div>
-
-        {/* Mobile: title sits between the companions and the curved difficulty bar. */}
-        <h1 className="order-2 text-center font-display text-[clamp(1.05rem,4.2vw,1.5rem)] leading-none tracking-wider text-[#f8f7fc] drop-shadow-[3px_3px_0_#04031a] lg:hidden">
+      <motion.div
+        initial={prefersReduced ? false : { opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className="mt-3 text-center lg:mt-0"
+      >
+        <h1 className="font-display text-xl tracking-wider text-[#f8f7fc] drop-shadow-[4px_4px_0_#04031a] sm:text-2xl lg:text-3xl">
           DIFFICULTY LEVEL
         </h1>
+      </motion.div>
 
-        {/* Curved drag slider */}
-        <div className="order-3 w-full shrink-0 lg:order-4 lg:col-span-3 lg:-mt-3 lg:pb-1">
-          <DifficultySlider
-            value={difficulty}
-            onChange={onChangeDifficulty}
-          />
-        </div>
-
-        {/* Board preview + stats */}
-        <div className="order-4 mx-auto flex min-h-0 w-full max-w-[410px] flex-col items-center justify-center gap-1.5 lg:order-1 lg:gap-3.5">
-          <div className="flex items-center justify-center gap-2">
+      {/* Symmetric 3-column desktop grid keeps preview centered in the left zone across laptop sizes. */}
+      <div className="my-auto mt-2 flex w-full flex-1 flex-col items-center gap-3 py-2 md:grid md:grid-cols-2 md:items-center md:gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(260px,380px)_minmax(0,1fr)] lg:gap-4 lg:py-2 xl:grid-cols-[minmax(0,1fr)_minmax(320px,440px)_minmax(0,1fr)]">
+        <div className="order-1 flex w-full flex-col items-center justify-self-center gap-2 lg:gap-3">
+          <div className="flex h-[38px] items-center justify-center gap-2.5 sm:h-[44px] sm:gap-3">
             <motion.span
               key={`badge-${difficulty}`}
               initial={prefersReduced ? false : { scale: 0.88 }}
               animate={{ scale: 1 }}
               transition={{ type: "spring", stiffness: 360, damping: 18 }}
-              className="border-[2px] border-[#0a0c2e] px-2.5 py-0.5 font-arcade text-[22px] leading-none tracking-wider text-[#120b2e] shadow-[3px_3px_0_#04031a] sm:border-[3px] sm:px-3 sm:text-[26px] lg:px-4 lg:py-1 lg:text-[34px] lg:shadow-[4px_4px_0_#04031a]"
+              className="border-[3px] border-[#0a0c2e] px-3 py-1 font-arcade text-[24px] leading-none tracking-wider text-[#120b2e] shadow-[4px_4px_0_#04031a] sm:px-3.5 sm:text-[28px]"
               style={{ backgroundColor: diffMeta.accent }}
             >
               {diffMeta.totalCards} CARDS
             </motion.span>
             <span
-              className="font-arcade text-[22px] leading-none tracking-wider text-white sm:text-[26px] lg:text-[34px]"
+              className="font-arcade text-[24px] leading-none tracking-wider text-white sm:text-[28px]"
               style={{
                 textShadow:
                   "0 3px 0 #0a0c2e, 0 -2px 0 #0a0c2e, -2px 0 0 #0a0c2e, 2px 0 0 #0a0c2e",
@@ -142,96 +93,156 @@ export function DifficultyScreen({
             </span>
           </div>
 
-          <div
-            className="grid w-full max-w-[min(280px,78vw)] shrink-0 place-items-center content-center gap-1 rounded-md border-[2px] border-[#c4b5fd]/60 bg-[#0d0a2e]/62 px-2 py-1.5 backdrop-blur-[4px] shadow-[0_8px_18px_rgba(4,3,26,0.32)] sm:max-w-[320px] sm:gap-1.5 sm:border-[3px] sm:px-3 sm:py-2 lg:h-[276px] lg:w-[356px] lg:max-w-[356px] lg:gap-2 lg:px-4 lg:py-3 lg:shadow-[0_12px_28px_rgba(4,3,26,0.38)]"
-            style={{
-              gridTemplateColumns: `repeat(${diffMeta.cols}, minmax(0, 1fr))`,
-            }}
-          >
-            <AnimatePresence mode="popLayout">
-              {Array.from({ length: diffMeta.totalCards }).map((_, idx) => (
-                <motion.div
-                  key={`${difficulty}-card-${idx}`}
-                  initial={
-                    prefersReduced
-                      ? { opacity: 1 }
-                      : {
-                          opacity: 0,
-                          scale: 0.45,
-                          y: -8,
-                          rotate: idx % 2 === 0 ? -8 : 8,
-                        }
-                  }
-                  animate={
-                    prefersReduced
-                      ? { opacity: 1 }
-                      : {
-                          opacity: 1,
-                          scale: 1,
-                          y: [0, -2, 0],
-                          rotate: 0,
-                        }
-                  }
-                  exit={
-                    prefersReduced
-                      ? { opacity: 0 }
-                      : { opacity: 0, scale: 0.45 }
-                  }
-                  transition={{
-                    opacity: { delay: idx * 0.012, duration: 0.12 },
-                    scale: {
-                      delay: idx * 0.012,
-                      type: "spring",
-                      stiffness: 340,
-                      damping: 18,
-                    },
-                    rotate: {
-                      delay: idx * 0.012,
-                      type: "spring",
-                      stiffness: 300,
-                      damping: 18,
-                    },
-                    y: prefersReduced
-                      ? undefined
-                      : {
-                          delay: 0.2 + idx * 0.045,
-                          duration: 2.2,
-                          repeat: Infinity,
-                          ease: "easeInOut",
-                        },
+          {/* Fixed-height slot prevents slider changes from shifting vertical alignment. */}
+          <div className="flex min-h-[188px] w-full items-center justify-center sm:min-h-[228px] lg:min-h-[234px]">
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0, scale: 1.14, x: 42 }}
+              animate={{ opacity: 1, scale: 1, x: 0 }}
+              transition={{ type: "spring", stiffness: 260, damping: 24 }}
+              className="px-panel relative mx-auto w-fit p-1.5 shadow-[5px_6px_0_#04031a] sm:p-2"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-30 transition-colors duration-200"
+                style={{
+                  background: `radial-gradient(circle at center, ${diffMeta.accent} 0%, transparent 72%)`,
+                }}
+              />
+
+              <div className="relative border-2 border-white/12 bg-[#080622]/92 px-3.5 py-2.5 shadow-[inset_0_3px_8px_rgba(0,0,0,0.65)] sm:px-5 sm:py-3.5">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1 top-1 h-1.5 w-1.5 bg-white/35"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-1 top-1 h-1.5 w-1.5 bg-white/35"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 left-1 h-1.5 w-1.5 bg-white/35"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-1 right-1 h-1.5 w-1.5 bg-white/35"
+                />
+
+                {/* Keyed directly by difficulty so old cards unmount immediately with no slow exit linger. */}
+                <div
+                  key={difficulty}
+                  className="relative z-10 mx-auto grid w-fit place-items-center gap-1.5 sm:gap-2"
+                  style={{
+                    gridTemplateColumns: `repeat(${diffMeta.cols}, minmax(0, 1fr))`,
                   }}
-                  className={`flex items-center justify-center overflow-hidden border-[2px] bg-[#16124d] shadow-[2px_2px_0_#04031a] lg:shadow-[3px_3px_0_#04031a] ${previewCardClass}`}
-                  style={{ borderColor: diffMeta.accent }}
                 >
-                  <img
-                    src={cardBackSrc}
-                    alt=""
-                    aria-hidden="true"
-                    draggable={false}
-                    className="pixelated h-[78%] w-[78%] object-contain"
-                  />
-                </motion.div>
-              ))}
-            </AnimatePresence>
+                  {Array.from({ length: diffMeta.totalCards }).map((_, idx) => {
+                    const isClub = theme === "CLUB";
+                    return (
+                      <motion.div
+                        key={`${difficulty}-card-${idx}`}
+                        initial={
+                          prefersReduced
+                            ? false
+                            : {
+                                opacity: 0,
+                                scale: 0.65,
+                                y: -8,
+                                rotate: idx % 2 === 0 ? -6 : 6,
+                              }
+                        }
+                        animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
+                        transition={{
+                          delay: idx * 0.015,
+                          type: "spring",
+                          stiffness: 380,
+                          damping: 20,
+                        }}
+                        className={`flex items-center justify-center overflow-hidden shadow-[2px_3px_0_#04031a] ${
+                          isClub
+                            ? "border-[2px] bg-[#141046]"
+                            : "border border-white/25 bg-[#312878]"
+                        } ${
+                          difficulty === "HARD"
+                            ? "h-[36px] w-[28px] sm:h-[48px] sm:w-[36px] lg:h-[50px] lg:w-[38px]"
+                            : difficulty === "MEDIUM"
+                              ? "h-[46px] w-[35px] sm:h-[58px] sm:w-[44px] lg:h-[62px] lg:w-[47px]"
+                              : "h-[58px] w-[44px] sm:h-[74px] sm:w-[56px] lg:h-[78px] lg:w-[59px]"
+                        }`}
+                        style={
+                          isClub ? { borderColor: diffMeta.accent } : undefined
+                        }
+                      >
+                        <img
+                          src={cardBackSrc}
+                          alt=""
+                          aria-hidden="true"
+                          draggable={false}
+                          className={`pixelated ${
+                            isClub
+                              ? "h-[76%] w-[76%] object-contain"
+                              : "h-full w-full object-contain"
+                          }`}
+                        />
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </div>
+            </motion.div>
           </div>
 
-          <div className="flex items-center justify-center gap-2">
-            <span className="inline-flex min-h-[34px] items-center gap-1 rounded-sm border-2 border-[#0a0c2e] bg-[#120e3d]/90 px-2.5 py-1 font-mono-num text-xs font-extrabold text-[#f8f7fc] shadow-[2px_2px_0_#04031a] sm:min-h-[40px] sm:px-3 sm:text-sm lg:text-base lg:shadow-[3px_3px_0_#04031a]">
+          <div className="flex items-center justify-center gap-2.5 sm:gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-sm border-2 border-[#0a0c2e] bg-[#120e3d]/90 px-3 py-1.5 font-mono-num text-xs font-extrabold text-[#f8f7fc] shadow-[3px_3px_0_#04031a] sm:px-3.5 sm:text-sm">
               <Clock
-                className="h-3 w-3 text-[#94a8f3] sm:h-3.5 sm:w-3.5"
+                className="h-3.5 w-3.5 text-[#94a8f3]"
                 aria-hidden="true"
               />
               {diffMeta.timeLimitSec}s
             </span>
-            <span className="inline-flex min-h-[34px] items-center rounded-sm border-2 border-[#0a0c2e] bg-[#0e2d34]/90 px-2.5 py-1 font-mono-num text-xs font-extrabold text-[#c8fbf3] shadow-[2px_2px_0_#04031a] sm:min-h-[40px] sm:px-3 sm:text-sm lg:text-base lg:shadow-[3px_3px_0_#04031a]">
+            <span className="inline-flex items-center rounded-sm border-2 border-[#0a0c2e] bg-[#0e2d34]/90 px-3 py-1.5 font-mono-num text-xs font-extrabold text-[#c8fbf3] shadow-[3px_3px_0_#04031a] sm:px-3.5 sm:text-sm">
               MAX {baseMaxScore} PTS
             </span>
           </div>
         </div>
 
-        {/* Theme + start */}
-        <div className="order-5 mx-auto flex w-full max-w-[340px] shrink-0 flex-col items-center justify-center gap-2 lg:order-3 lg:gap-3 lg:justify-self-center">
-          <span className="rounded-sm border-2 border-[#0a0c2e] bg-[#120e3d]/90 px-3 py-1 text-center font-pixel-soft text-[18px] leading-none tracking-wider text-[#dbe4ff] uppercase shadow-[2px_2px_0_#04031a] sm:px-4 sm:text-[22px] lg:text-[26px] lg:shadow-[3px_3px_0_#04031a]">
+        {/* Positioned before the slider so companions sit cleanly above the arc across all screen widths. */}
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, scale: 0.94 }}
+          animate={
+            prefersReduced
+              ? { opacity: 1 }
+              : { opacity: 1, y: [0, -7, 0], rotate: [-0.6, 0.6, -0.6] }
+          }
+          transition={
+            prefersReduced
+              ? { duration: 0.2 }
+              : {
+                  opacity: { duration: 0.24 },
+                  scale: { duration: 0.24 },
+                  y: { duration: 4.2, repeat: Infinity, ease: "easeInOut" },
+                  rotate: { duration: 4.2, repeat: Infinity, ease: "easeInOut" },
+                }
+          }
+          className="relative z-10 order-3 -mb-6 flex items-end justify-center self-center md:col-span-2 lg:order-2 lg:col-span-1 lg:-mb-12 lg:self-end"
+        >
+          <img
+            src="/images/ui/difficulty-characters.png"
+            alt="UIBrain witch and scholar companions"
+            width={1024}
+            height={749}
+            fetchPriority="high"
+            draggable={false}
+            className="pointer-events-none h-[180px] w-auto max-w-none select-none object-contain drop-shadow-[0_14px_26px_rgba(4,3,26,0.48)] sm:h-[265px] lg:h-[355px] xl:h-[445px] xl:max-h-[50vh]"
+          />
+        </motion.div>
+
+        <motion.div
+          initial={prefersReduced ? false : { opacity: 0, x: 10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.22 }}
+          className="order-2 flex w-full max-w-[270px] flex-col items-center justify-center gap-2.5 justify-self-center lg:order-3"
+        >
+          <span className="rounded-sm border-2 border-[#0a0c2e] bg-[#120e3d]/90 px-4 py-1.5 font-pixel-soft text-[20px] leading-none tracking-wider text-[#dbe4ff] uppercase shadow-[3px_3px_0_#04031a] sm:text-[24px]">
             {modeMeta.title} · {diffMeta.pairs} Pairs
           </span>
 
@@ -239,15 +250,19 @@ export function DifficultyScreen({
             variant="teal"
             size="lg"
             onClick={handleLaunch}
-            className="!max-w-none min-h-[48px] w-full px-6 py-2 text-[24px] sm:min-h-[56px] sm:text-[28px] lg:min-h-[66px] lg:px-10 lg:py-3 lg:text-[34px]"
+            className="w-full max-w-[250px] min-h-[50px] px-6 py-2 text-[24px] sm:min-h-[56px] sm:text-[28px]"
           >
             <Play
-              className="mr-2 h-5 w-5 fill-current lg:mr-2.5 lg:h-6 lg:w-6"
+              className="mr-1.5 h-5 w-5 fill-current"
               aria-hidden="true"
             />
             START GAME
           </GameButton>
-        </div>
+        </motion.div>
+      </div>
+
+      <div className="relative z-20 -mt-1 flex w-full justify-center pb-2 lg:-mt-2 lg:pb-2">
+        <DifficultySlider value={difficulty} onChange={onChangeDifficulty} />
       </div>
     </motion.section>
   );

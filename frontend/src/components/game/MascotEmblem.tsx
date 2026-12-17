@@ -24,7 +24,7 @@ export function MascotEmblem({ className }: MascotEmblemProps) {
           : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }
       }
       className={cn(
-        "relative flex h-64 w-64 shrink-0 select-none items-center justify-center",
+        "relative flex h-44 w-44 shrink-0 select-none items-center justify-center sm:h-52 sm:w-52 lg:h-64 lg:w-64",
         className,
       )}
     >

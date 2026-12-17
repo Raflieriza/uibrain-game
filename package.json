@@ -6,10 +6,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5173",
+    "dev:lan": "vite --host 0.0.0.0 --port 5173",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "api": ".venv\\Scripts\\python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload",
     "expo": ".venv\\Scripts\\python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000",
+    "expo:lan": ".venv\\Scripts\\python -m backend.main --lan",
     "start": "concurrently -n \"VITE,FASTAPI\" -c \"cyan,green\" \"npm run dev\" \"npm run api\""
   },
   "dependencies": {

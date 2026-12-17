@@ -1,10 +1,12 @@
 """Local SQLite database helpers for UIBrain cards and leaderboards."""
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
 
-from .seed_data import DEFAULT_LEADERBOARD_SCORES, DEFAULT_UIB_CARDS
+from .seed_data import DEFAULT_UIB_CARDS
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DB_PATH = BASE_DIR / "db.sqlite3"
@@ -29,13 +31,18 @@ CARD_TABLE_COLUMNS = [
 ]
 
 
-def get_connection() -> sqlite3.Connection:
-    """Open the local SQLite database with row dict access and WAL mode."""
+@contextmanager
+def get_connection() -> Iterator[sqlite3.Connection]:
+    """Open the local SQLite database in WAL mode and close it automatically on exit."""
     conn = sqlite3.connect(DB_PATH, timeout=5.0)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA busy_timeout=5000")
-    return conn
+    try:
+        with conn:
+            yield conn
+    finally:
+        conn.close()
 
 
 def _versioned_image_url(url_path: str) -> str:
@@ -109,10 +116,16 @@ def _create_score_table(conn: sqlite3.Connection) -> None:
         )
         """
     )
+    conn.execute(
+        """
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_leaderboard_unique_name
+        ON game_leaderboardscore (LOWER(TRIM(player_name)))
+        """
+    )
 
 
 def init_db() -> None:
-    """Create tables and sync seeded cards and starter leaderboard entries."""
+    """Create tables and sync seeded campus cards."""
     now_iso = datetime.now(timezone.utc).isoformat()
     with get_connection() as conn:
         _create_card_table(conn)
@@ -157,30 +170,6 @@ def init_db() -> None:
                         item["sort_order"],
                         pix_img,
                         real_img,
-                        now_iso,
-                    ),
-                )
-
-        score_count = conn.execute("SELECT COUNT(*) FROM game_leaderboardscore").fetchone()[0]
-        if score_count == 0:
-            for entry in DEFAULT_LEADERBOARD_SCORES:
-                points = calculate_score(entry["moves"], entry["time_seconds"], entry["difficulty"])
-                conn.execute(
-                    """
-                    INSERT INTO game_leaderboardscore (
-                        player_name, student_id, study_program, theme, difficulty,
-                        moves, time_seconds, score_points, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        entry["player_name"],
-                        entry["student_id"],
-                        entry["study_program"],
-                        entry["theme"],
-                        entry["difficulty"],
-                        entry["moves"],
-                        entry["time_seconds"],
-                        points,
                         now_iso,
                     ),
                 )

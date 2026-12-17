@@ -1,4 +1,4 @@
-"""Seed data for UIBrain campus cards and initial Hall Of Fame entries."""
+"""Seed data for UIBrain campus cards."""
 
 DEFAULT_UIB_CARDS = [
     # 20 UIB Information Systems and Computer Science lecturers.
@@ -267,35 +267,5 @@ DEFAULT_UIB_CARDS = [
         "theme": "CLUB",
         "description": "Official UIB choir club performing vocal harmonies at graduation ceremonies, campus celebrations, and Mini Livehouse shows.",
         "sort_order": 14,
-    },
-]
-
-DEFAULT_LEADERBOARD_SCORES = [
-    {
-        "player_name": "David",
-        "student_id": "2231xxx",
-        "study_program": "Information Systems",
-        "theme": "LECTURER",
-        "difficulty": "HARD",
-        "moves": 22,
-        "time_seconds": 58,
-    },
-    {
-        "player_name": "Ahmad Pratama",
-        "student_id": "2331042",
-        "study_program": "Information Technology",
-        "theme": "LOCATION",
-        "difficulty": "MEDIUM",
-        "moves": 18,
-        "time_seconds": 49,
-    },
-    {
-        "player_name": "Siti Rahmawati",
-        "student_id": "2331089",
-        "study_program": "Information Systems",
-        "theme": "CLUB",
-        "difficulty": "EASY",
-        "moves": 14,
-        "time_seconds": 36,
     },
 ]

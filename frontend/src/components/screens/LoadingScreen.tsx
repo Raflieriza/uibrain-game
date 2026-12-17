@@ -13,9 +13,7 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
   const [progress, setProgress] = useState(shouldReduceMotion ? 100 : 0);
 
   useEffect(() => {
-    // Warm up the next screen chunks and hero assets in parallel with the loading bar.
-    import("./SelectModeScreen");
-    import("./DifficultyScreen");
+    // Warm up hero assets in parallel with the loading bar.
     [
       "/images/ui/window-lecturers.png",
       "/images/ui/window-locations.png",
@@ -75,10 +73,10 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22 }}
       aria-label="Loading UIBrain"
-      className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-transparent px-6 py-8"
+      className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-transparent px-6 py-8"
     >
-      <div className="relative z-10 flex w-full max-w-full flex-col items-center sm:max-w-xl">
-        <MascotEmblem className="mb-5 max-w-full" />
+      <div className="relative z-10 flex w-full max-w-xl flex-col items-center">
+        <MascotEmblem className="mb-5" />
 
         <p
           className="mb-4 font-pixel text-base tracking-[0.2em] text-white drop-shadow-[0_3px_0_#090722]"

@@ -73,8 +73,6 @@ export interface GameAppProps {
 export interface ModeOption {
   key: ThemeKey;
   title: string;
-  /** Short mobile blurb shown on the Select Mode list panels. */
-  blurb: string;
   folder: "lecturers" | "locations" | "clubs";
   accent: string;
 }
@@ -88,6 +86,7 @@ export interface DifficultyOption {
   cols: number;
   rows: number;
   timeLimitSec: number;
+  baseScore: number;
   sliderT: number;
   accent: string;
 }
@@ -96,21 +95,18 @@ export const MODE_OPTIONS: ModeOption[] = [
   {
     key: "LECTURER",
     title: "Lecturers",
-    blurb: "Kenali dosen UIB",
     folder: "lecturers",
     accent: "#7ee0d2",
   },
   {
     key: "LOCATION",
     title: "Locations",
-    blurb: "Jelajahi kampus UIB",
     folder: "locations",
     accent: "#94a8f3",
   },
   {
     key: "CLUB",
     title: "UKM",
-    blurb: "Kenali organisasi kampus",
     folder: "clubs",
     accent: "#b893ea",
   },
@@ -132,6 +128,7 @@ export const DIFFICULTY_OPTIONS: Record<DifficultyKey, DifficultyOption> = {
     cols: 3,
     rows: 2,
     timeLimitSec: 60,
+    baseScore: 1000,
     sliderT: 0.16,
     accent: "#7ee0d2",
   },
@@ -144,6 +141,7 @@ export const DIFFICULTY_OPTIONS: Record<DifficultyKey, DifficultyOption> = {
     cols: 4,
     rows: 3,
     timeLimitSec: 120,
+    baseScore: 2000,
     sliderT: 0.5,
     accent: "#94a8f3",
   },
@@ -156,6 +154,7 @@ export const DIFFICULTY_OPTIONS: Record<DifficultyKey, DifficultyOption> = {
     cols: 4,
     rows: 4,
     timeLimitSec: 180,
+    baseScore: 3500,
     sliderT: 0.84,
     accent: "#ea90a6",
   },
@@ -166,19 +165,10 @@ export function estimateScore(
   elapsedSeconds: number,
   difficulty: DifficultyKey,
 ): number {
-  const baseMap: Record<DifficultyKey, number> = {
-    EASY: 1000,
-    MEDIUM: 2000,
-    HARD: 3500,
-  };
-  const idealMovesMap: Record<DifficultyKey, number> = {
-    EASY: 3,
-    MEDIUM: 6,
-    HARD: 8,
-  };
-  const movePenalty = Math.max(0, moves - idealMovesMap[difficulty]) * 35;
+  const { baseScore, pairs } = DIFFICULTY_OPTIONS[difficulty];
+  const movePenalty = Math.max(0, moves - pairs) * 35;
   const timePenalty = Math.max(0, elapsedSeconds) * 8;
-  return Math.max(150, baseMap[difficulty] - movePenalty - timePenalty);
+  return Math.max(150, baseScore - movePenalty - timePenalty);
 }
 
 export function formatDuration(totalSeconds: number): string {

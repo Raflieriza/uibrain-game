@@ -8,7 +8,7 @@
 
 - **Backend:** Python 3.12+ with **FastAPI** (`backend/main.py`), raw parameterized **SQLite** queries (`backend/database.py` in WAL mode), and initial dataset seeding (`backend/seed_data.py`).
 - **Frontend:** **React 19** + **TypeScript** + **Vite 8** + **Tailwind CSS v4** + **Framer Motion** + **shadcn/ui** WebGL2 `<Gradient>`.
-- **Database File:** Local `db.sqlite3` storing `game_campuscard` (39 cards: 15 Lecturers, 10 Locations, 14 UKM) and `game_leaderboardscore`.
+- **Database File:** Local `db.sqlite3` storing `game_campuscard` (44 cards: 20 Lecturers, 10 Locations, 14 UKM) and `game_leaderboardscore` (empty by default).
 
 ## 3. Core Game Flow & Functional Rules
 
@@ -29,13 +29,13 @@
    - Symmetrical 3D-flip cards with theme-specific backs (`card-back-*.png`) and custom card fronts (`card-*.png`) on `LECTURER` cards.
    - Mismatched pairs shake and pause input/timer for `800ms` before flipping closed.
    - Fullscreen darkened and blurred Time's Up modal frames large `"TIME'S UP!"` text between split character sprites with pair tally and `RESTART LEVEL` / `MAIN MENU` actions.
-   - **You Win! Popup -> Victory Summary:** Completing all pairs opens a fullscreen darkened/blurred `"YOU WIN!"` celebration modal flanked by split character artwork, with a `CONTINUE` button leading to the summary and Hall Of Fame submission screen (`VictoryScreen`).
-   - **Timer Pause Rule:** Countdown timer automatically pauses whenever the game is paused, checking a pair, showing a match reveal, or whenever the in-game Options modal is open.
+   - **You Win! Popup -> Victory Summary:** Completing all pairs opens a fullscreen darkened/blurred `"YOU WIN!"` celebration modal flanked by 4 corner character sprites (`you-win-*.png`), with a `CONTINUE` button leading to the summary and Hall Of Fame submission screen (`VictoryScreen`).
+   - **Timer Pause Rule:** Countdown timer automatically pauses whenever the game menu, a pair check, a match reveal, or the in-game Options modal is open (never showing a `"PAUSED"` badge).
 6. **Match Reveal (`MatchRevealModal`):**
-   - Triggered on every match unless **Seamless Match Mode** (`skipMatchReveal`) is enabled in Settings.
-   - Banner reads `"MATCHED!"`; two matched cards merge into one white-hot card with multi-axis impact vibration, which explodes immediately into side-by-side `Pixel Art` and `Real Image!` cards with description text and streak badge.
-7. **Settings (`OptionsScreen` & `SettingsPanel`):**
-   - Controls live `AudioSettings` (`muted`, `bgmVolume`, `sfxVolume`, Test SFX) and **Mode Seamless Match** (`skipMatchReveal` toggle to skip match explosion overlays).
+   - Triggered on every match unless **Seamless Match Mode** (`skipMatchReveal`) is enabled in Options.
+   - Banner reads `"MATCHED!"`; two matched cards merge into one white-hot card with multi-axis impact vibration, which explodes immediately into side-by-side `Pixel Art` and real photo cards with description text and streak badge.
+7. **Options (`OptionsScreen` & `SettingsPanel`):**
+   - Controls live `AudioSettings` (`muted`, `bgmVolume`, `sfxVolume`, Test SFX) and **Seamless Match Mode** (`skipMatchReveal` toggle to skip match explosion overlays).
    - Zero player name inputs and zero `localStorage` persistence; every visitor starts fresh.
 8. **Victory & Leaderboard (`VictoryScreen`):**
    - Score is calculated server-side in `backend/database.py` (`calculate_score`) so clients cannot forge points.
@@ -55,6 +55,6 @@
 ## 5. Running Locally
 
 - **EXPO Demo Mode (single FastAPI server on port 8000):**
-  - `npm run build` then `npm run expo` -> open `http://127.0.0.1:8000`.
+  - `npm run build` then `npm run expo` -> open `http://127.0.0.1:8000` (or `npm run expo:lan` for same-Wi-Fi access).
 - **Development Mode (Vite HMR + FastAPI):**
   - `npm run start` -> open `http://127.0.0.1:5173`.

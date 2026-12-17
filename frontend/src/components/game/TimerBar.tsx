@@ -24,9 +24,9 @@ export function TimerBar({
       aria-label={ariaLabel}
       className={`relative flex w-full flex-col items-center gap-1.5 ${className}`}
     >
-      <div className="flex items-center justify-center gap-2.5">
+      <div className="flex items-center justify-center">
         <span
-          className={`font-arcade text-[28px] leading-none tracking-[0.12em] transition-transform duration-150 sm:text-[38px] ${
+          className={`font-arcade text-[28px] leading-none tracking-[0.12em] transition-transform duration-150 sm:text-[34px] lg:text-[38px] ${
             shouldFlash
               ? "animate-timer-bounce text-[#fda4af]"
               : urgent
@@ -40,11 +40,6 @@ export function TimerBar({
         >
           {label}
         </span>
-        {paused && (
-          <span className="border-2 border-[#0a0c2e] bg-[#f6d57a] px-2 py-0.5 font-pixel text-[9px] text-[#4e2f0a] shadow-[2px_2px_0_#0a0c2e]">
-            PAUSED
-          </span>
-        )}
       </div>
 
       <div

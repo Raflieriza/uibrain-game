@@ -1,16 +1,22 @@
 """FastAPI server for UIBrain game data, score submissions, and local SPA delivery."""
 
 from contextlib import asynccontextmanager
+import re
+import socket
+import sqlite3
+import sys
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
+import uvicorn
 
 from .database import (
     BASE_DIR,
+    IDEAL_MOVES_BY_DIFFICULTY,
     PUBLIC_DIR,
     count_scores,
     get_active_cards,
@@ -37,7 +43,7 @@ class ScoreInput(BaseModel):
     @field_validator("playerName")
     @classmethod
     def clean_player_name(cls, value: str) -> str:
-        cleaned = value.strip()
+        cleaned = re.sub(r"[\x00-\x1f\x7f]", "", value).strip()
         if not cleaned:
             raise ValueError("Player name cannot be empty.")
         return cleaned
@@ -45,12 +51,19 @@ class ScoreInput(BaseModel):
     @field_validator("studentId")
     @classmethod
     def clean_student_id(cls, value: str) -> str:
-        return value.strip()
+        return re.sub(r"[\x00-\x1f\x7f]", "", value).strip()
 
     @field_validator("studyProgram")
     @classmethod
     def clean_study_program(cls, value: str) -> str:
-        return value.strip() or "Information Systems"
+        return re.sub(r"[\x00-\x1f\x7f]", "", value).strip() or "Information Systems"
+
+    @model_validator(mode="after")
+    def validate_minimum_moves(self) -> "ScoreInput":
+        min_moves = IDEAL_MOVES_BY_DIFFICULTY[self.difficulty]
+        if self.moves < min_moves:
+            raise ValueError(f"Moves must be at least {min_moves} for {self.difficulty}.")
+        return self
 
 
 @asynccontextmanager
@@ -71,9 +84,12 @@ app.add_middleware(
 
 
 @app.middleware("http")
-async def add_static_cache_headers(request: Request, call_next):
-    """Cache hashed Vite assets long-term while forcing revalidation on mutable local media."""
+async def add_response_headers(request: Request, call_next):
+    """Apply basic security headers and cache rules for static assets."""
     response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
     path = request.url.path
     if path.startswith("/assets/"):
         response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
@@ -107,15 +123,22 @@ def submit_score(payload: ScoreInput):
             detail="Player name is already taken. Please use another name or initials.",
         )
 
-    saved = save_score(
-        player_name=payload.playerName,
-        student_id=payload.studentId,
-        study_program=payload.studyProgram,
-        theme=payload.theme,
-        difficulty=payload.difficulty,
-        moves=payload.moves,
-        time_seconds=payload.timeSeconds,
-    )
+    try:
+        saved = save_score(
+            player_name=payload.playerName,
+            student_id=payload.studentId,
+            study_program=payload.studyProgram,
+            theme=payload.theme,
+            difficulty=payload.difficulty,
+            moves=payload.moves,
+            time_seconds=payload.timeSeconds,
+        )
+    except sqlite3.IntegrityError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Player name is already taken. Please use another name or initials.",
+        ) from exc
+
     return {
         "status": "ok",
         "savedScore": saved,
@@ -142,3 +165,26 @@ def serve_spa_index():
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
         )
     return FileResponse(index_file)
+
+
+def get_lan_ip() -> str | None:
+    """Detect the active local Wi-Fi/LAN IPv4 address without sending network packets."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.connect(("8.8.8.8", 80))
+            return sock.getsockname()[0]
+    except OSError:
+        return None
+
+
+if __name__ == "__main__":
+    lan_mode = "--lan" in sys.argv[1:]
+    host = "0.0.0.0" if lan_mode else "127.0.0.1"
+    print("UIBrain local server: http://127.0.0.1:8000")
+    if lan_mode:
+        lan_ip = get_lan_ip()
+        if lan_ip:
+            print(f"UIBrain LAN URL (same Wi-Fi): http://{lan_ip}:8000")
+        else:
+            print("LAN mode active on 0.0.0.0:8000 (check `ipconfig` for your IPv4 address).")
+    uvicorn.run(app, host=host, port=8000)

@@ -21,9 +21,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "min-h-[44px] w-auto min-w-[128px] px-5 py-1.5 text-[22px]",
-  md: "min-h-[50px] w-full max-w-[280px] px-6 py-2 text-[26px]",
-  lg: "min-h-[56px] w-full max-w-[290px] px-7 py-2.5 text-[30px]",
+  sm: "min-h-[44px] w-auto min-w-[104px] sm:min-w-[128px] px-3.5 sm:px-5 py-1.5 text-[19px] sm:text-[22px]",
+  md: "min-h-[48px] sm:min-h-[50px] w-full max-w-[280px] px-5 sm:px-6 py-2 text-[22px] sm:text-[26px]",
+  lg: "min-h-[50px] sm:min-h-[56px] w-full max-w-[290px] px-5 sm:px-7 py-2 sm:py-2.5 text-[25px] sm:text-[30px]",
   icon: "h-11 w-11 min-h-[44px] min-w-[44px] p-0 text-base",
 };
 
@@ -49,13 +49,7 @@ export function GameButton({
       }}
       onClick={() => {
         if (disabled) return;
-        if (playSoundOnClick) {
-          try {
-            playClick();
-          } catch {
-            // Ignore audio failures so the action still runs.
-          }
-        }
+        if (playSoundOnClick) playClick();
         onClick?.();
       }}
       style={{ textShadow: "0 2px 0 rgba(255, 255, 255, 0.42)" }}

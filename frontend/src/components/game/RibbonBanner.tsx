@@ -7,8 +7,8 @@ interface RibbonBannerProps {
 }
 
 const WIDTH_CLASSES = {
-  sm: "w-full max-w-[300px]",
-  md: "w-full max-w-[380px]",
+  sm: "w-full max-w-[248px] sm:max-w-[300px]",
+  md: "w-full max-w-[290px] sm:max-w-[380px]",
 };
 
 export function RibbonBanner({

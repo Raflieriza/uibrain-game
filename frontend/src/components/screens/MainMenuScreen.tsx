@@ -54,15 +54,11 @@ export function MainMenuScreen({
 
   useEffect(() => {
     if (!showLeaderboard) return;
-    document.body.classList.add("px-modal-open");
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setShowLeaderboard(false);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.classList.remove("px-modal-open");
-      window.removeEventListener("keydown", onKeyDown);
-    };
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, [showLeaderboard]);
 
   return (
@@ -72,10 +68,10 @@ export function MainMenuScreen({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22 }}
       aria-label="UIBrain Main Menu"
-      className="px-home-screen flex min-h-[100svh] w-full flex-col overflow-x-clip overflow-y-auto lg:grid lg:h-full lg:min-h-[100svh] lg:grid-cols-[minmax(0,1fr)_min(440px,38vw)] lg:overflow-hidden"
+      className="flex min-h-full w-full flex-col overflow-x-clip md:grid md:h-full md:grid-cols-[minmax(0,1fr)_360px] md:overflow-hidden lg:grid-cols-[minmax(0,1fr)_440px]"
     >
-      {/* Mobile: natural-height art. Desktop: fills the left pane. */}
-      <div className="px-home-art relative w-full shrink-0 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] lg:flex lg:h-full lg:min-h-0 lg:items-end lg:justify-center lg:overflow-hidden lg:px-0 lg:pt-0">
+      {/* Top character peek on phones, full left viewport showcase on tablet and desktop. */}
+      <div className="relative h-[190px] w-full shrink-0 overflow-hidden border-b-[4px] border-[#0a0c2e] sm:h-[230px] md:flex md:h-full md:items-end md:justify-center md:border-b-0">
         <img
           src="/images/ui/home-characters.png"
           alt="UIBrain characters gathered around a memory card table"
@@ -83,23 +79,23 @@ export function MainMenuScreen({
           height={768}
           fetchPriority="high"
           draggable={false}
-          className="h-auto w-full object-contain lg:h-full lg:object-cover lg:object-bottom"
+          className="h-full w-full object-cover object-[50%_22%] md:object-bottom"
         />
       </div>
 
-      <aside className="px-home-menu relative z-10 flex w-full flex-col items-center px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 lg:h-full lg:justify-between lg:overflow-hidden lg:border-l-[4px] lg:border-[#0a0c2e] lg:bg-[#0e1142]/24 lg:px-8 lg:py-8 lg:pb-8 lg:pt-8 lg:shadow-[inset_3px_0_0_rgba(255,255,255,0.58),-6px_0_24px_rgba(4,3,26,0.28)] lg:backdrop-blur-[3px]">
-        <div className="relative z-10 flex w-full max-w-[340px] flex-col items-center lg:max-w-[300px] lg:flex-1 lg:justify-center">
-          <MascotEmblem className="mb-3 h-[120px] w-[120px] lg:mb-3 lg:h-64 lg:w-64" />
+      <aside className="relative flex flex-1 flex-col items-center justify-between overflow-hidden bg-[#0e1142]/32 px-5 py-6 backdrop-blur-[3px] shadow-[inset_0_3px_0_rgba(255,255,255,0.45)] sm:px-8 sm:py-8 md:border-l-[4px] md:border-[#0a0c2e] md:bg-[#0e1142]/24 md:shadow-[inset_3px_0_0_rgba(255,255,255,0.58),-6px_0_24px_rgba(4,3,26,0.28)]">
+        <div className="relative z-10 flex w-full max-w-[300px] flex-1 flex-col items-center justify-center">
+          <MascotEmblem className="mb-3" />
 
           <nav
             aria-label="Main game menu"
-            className="flex w-full flex-col gap-[14px]"
+            className="flex w-full flex-col gap-3.5"
           >
             <GameButton
               variant="teal"
               size="lg"
               onClick={onStart}
-              className="px-home-menu-btn w-full"
+              className="w-full"
             >
               <Play className="h-5 w-5 fill-current" aria-hidden="true" />
               START
@@ -109,7 +105,7 @@ export function MainMenuScreen({
               variant="blue"
               size="lg"
               onClick={onOptions}
-              className="px-home-menu-btn w-full"
+              className="w-full"
             >
               <Settings className="h-5 w-5" aria-hidden="true" />
               OPTIONS
@@ -119,46 +115,20 @@ export function MainMenuScreen({
               variant="lavender"
               size="lg"
               onClick={onGallery}
-              className="px-home-menu-btn w-full"
+              className="w-full"
             >
               <BookOpen className="h-5 w-5" aria-hidden="true" />
               GALLERY
             </GameButton>
           </nav>
-
-          <div className="mt-4 flex w-full items-center gap-3 max-lg:gap-[12px] lg:hidden">
-            <GameButton
-              variant="teal"
-              size="sm"
-              onClick={() => setShowLeaderboard(true)}
-              className="min-w-0 flex-1"
-            >
-              <Trophy className="h-4 w-4" aria-hidden="true" />
-              HALL OF FAME
-            </GameButton>
-
-            <GameButton
-              variant={audio.muted ? "rose" : "teal"}
-              size="icon"
-              onClick={onToggleMute}
-              aria-label={audio.muted ? "Unmute audio" : "Mute audio"}
-              aria-pressed={audio.muted}
-            >
-              {audio.muted ? (
-                <VolumeX className="h-5 w-5" aria-hidden="true" />
-              ) : (
-                <Volume2 className="h-5 w-5" aria-hidden="true" />
-              )}
-            </GameButton>
-          </div>
         </div>
 
-        <div className="relative z-10 mt-5 hidden w-full max-w-[288px] items-center justify-between gap-3 lg:flex">
+        <div className="relative z-10 mt-5 flex w-full max-w-[288px] items-center justify-between gap-3">
           <GameButton
             variant="teal"
             size="sm"
             onClick={() => setShowLeaderboard(true)}
-            className="min-w-0 flex-1"
+            className="flex-1"
           >
             <Trophy className="h-4 w-4" aria-hidden="true" />
             HALL OF FAME
@@ -191,7 +161,7 @@ export function MainMenuScreen({
               role="dialog"
               aria-modal="true"
               aria-labelledby="menu-lb-title"
-              className="px-overlay-scrim fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto p-4"
+              className="px-overlay-scrim fixed inset-0 z-[80] flex items-center justify-center overflow-y-auto p-3 sm:p-4"
             >
               <motion.div
                 initial={{ scale: 0.95, y: 10 }}
@@ -199,7 +169,7 @@ export function MainMenuScreen({
                 exit={{ scale: 0.96, y: 8 }}
                 transition={{ type: "spring", stiffness: 280, damping: 24 }}
                 onClick={(e) => e.stopPropagation()}
-                className="px-panel px-panel-cyan mx-auto w-full max-w-xl p-4 max-md:p-5 sm:p-6"
+                className="px-panel px-panel-cyan my-auto w-full max-w-xl p-4 sm:p-6"
               >
                 <RibbonBanner size="sm" className="-mt-2 mb-4">
                   <h2 id="menu-lb-title" className="text-xs text-[#1d4f4c]">
@@ -209,7 +179,7 @@ export function MainMenuScreen({
 
                 <div className="mb-3 flex flex-col gap-2">
                   <div
-                    className="grid grid-cols-3 gap-2 max-md:grid-cols-1 max-md:gap-1.5"
+                    className="grid grid-cols-3 gap-1.5 sm:gap-2"
                     role="tablist"
                     aria-label="Filter Hall of Fame category"
                   >
@@ -225,7 +195,7 @@ export function MainMenuScreen({
                             playClick();
                             setLbTheme(mode.key);
                           }}
-                          className={`border-[2px] px-2.5 py-2 font-body text-xs font-extrabold transition-colors ${
+                          className={`min-h-[44px] border-[2px] px-1.5 py-2 font-body text-[11px] font-extrabold transition-colors sm:px-2.5 sm:text-xs ${
                             active
                               ? "border-[#b8f4eb] bg-[#7ee0d2] text-[#1d4f4c] shadow-[3px_3px_0_#04031a]"
                               : "border-[#5a66c9]/50 bg-[#0d1245] text-[#c9c3e6] hover:border-[#7ee0d2]"
@@ -238,7 +208,7 @@ export function MainMenuScreen({
                   </div>
 
                   <div
-                    className="grid grid-cols-3 gap-2 max-md:grid-cols-1 max-md:gap-1.5"
+                    className="grid grid-cols-3 gap-1.5 sm:gap-2"
                     role="tablist"
                     aria-label="Filter Hall of Fame difficulty"
                   >
@@ -256,13 +226,16 @@ export function MainMenuScreen({
                               playClick();
                               setLbDiff(diffKey);
                             }}
-                            className={`border-[2px] px-2.5 py-1.5 font-pixel-soft text-sm tracking-wide transition-colors ${
+                            className={`min-h-[44px] border-[2px] px-1 py-1.5 font-pixel-soft text-xs leading-tight tracking-wide transition-colors sm:px-2.5 sm:text-sm ${
                               active
                                 ? "border-[#b8c6fa] bg-[#94a8f3] text-[#25326b] shadow-[3px_3px_0_#04031a]"
                                 : "border-[#5a66c9]/40 bg-[#0b1038] text-[#b5cff9] hover:border-[#94a8f3]"
                             }`}
                           >
-                            {diff.label} ({diff.gridLabel})
+                            <span className="block sm:inline">{diff.label}</span>{" "}
+                            <span className="text-[11px] opacity-90 sm:text-sm">
+                              ({diff.gridLabel})
+                            </span>
                           </button>
                         );
                       },
