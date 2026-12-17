@@ -24,7 +24,7 @@ export function OptionsScreen({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="mx-auto flex min-h-[100dvh] w-full max-w-[1760px] flex-col px-16 py-10"
+      className="mx-auto flex min-h-[100dvh] w-full max-w-[1760px] flex-col px-4 py-6 lg:px-16 lg:py-10"
     >
       <header className="flex items-center justify-between gap-4">
         <GameButton variant="rose" size="sm" onClick={onBack}>
@@ -39,7 +39,7 @@ export function OptionsScreen({
       </div>
 
       <div className="my-auto mx-auto w-full max-w-xl py-6">
-        <div className="px-panel px-panel-cyan p-7">
+        <div className="px-panel px-panel-cyan p-4 sm:p-6 lg:p-7">
           <SettingsPanel
             audio={audio}
             skipMatchReveal={skipMatchReveal}

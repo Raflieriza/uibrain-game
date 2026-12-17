@@ -73,6 +73,8 @@ export interface GameAppProps {
 export interface ModeOption {
   key: ThemeKey;
   title: string;
+  /** Short mobile blurb shown on the Select Mode list panels. */
+  blurb: string;
   folder: "lecturers" | "locations" | "clubs";
   accent: string;
 }
@@ -94,18 +96,21 @@ export const MODE_OPTIONS: ModeOption[] = [
   {
     key: "LECTURER",
     title: "Lecturers",
+    blurb: "Kenali dosen UIB",
     folder: "lecturers",
     accent: "#7ee0d2",
   },
   {
     key: "LOCATION",
     title: "Locations",
+    blurb: "Jelajahi kampus UIB",
     folder: "locations",
     accent: "#94a8f3",
   },
   {
     key: "CLUB",
     title: "UKM",
+    blurb: "Kenali organisasi kampus",
     folder: "clubs",
     accent: "#b893ea",
   },

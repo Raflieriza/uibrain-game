@@ -26,7 +26,7 @@ export function TimerBar({
     >
       <div className="flex items-center justify-center gap-2.5">
         <span
-          className={`font-arcade text-[38px] leading-none tracking-[0.12em] transition-transform duration-150 ${
+          className={`font-arcade text-[28px] leading-none tracking-[0.12em] transition-transform duration-150 sm:text-[38px] ${
             shouldFlash
               ? "animate-timer-bounce text-[#fda4af]"
               : urgent

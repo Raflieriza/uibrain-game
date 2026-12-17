@@ -1,7 +1,7 @@
 """Seed data for UIBrain campus cards and initial Hall Of Fame entries."""
 
 DEFAULT_UIB_CARDS = [
-    # 15 UIB Information Systems and Computer Science lecturers.
+    # 20 UIB Information Systems and Computer Science lecturers.
     {
         "title": "Dr. Hendi Sama, S.Kom., M.M.e-Business",
         "theme": "LECTURER",
@@ -91,6 +91,36 @@ DEFAULT_UIB_CARDS = [
         "theme": "LECTURER",
         "description": "Faculty lecturer at Universitas Internasional Batam contributing to digital art, educational game asset research, and community outreach.",
         "sort_order": 15,
+    },
+    {
+        "title": "Tony Wibowo, Ph.D.",
+        "theme": "LECTURER",
+        "description": "Information Systems lecturer at UIB specializing in game technology and serving as Dean of the Faculty of Computer Science.",
+        "sort_order": 16,
+    },
+    {
+        "title": "Yefta Christian, S.Kom., M.Kom.",
+        "theme": "LECTURER",
+        "description": "Information Systems lecturer at UIB specializing in artificial intelligence and serving as Head of the Information Systems Study Program.",
+        "sort_order": 17,
+    },
+    {
+        "title": "Bayu Syahputra, S.Kom., M.A.",
+        "theme": "LECTURER",
+        "description": "Information Systems lecturer at UIB specializing in Graphic Multimedia Engineering Technology.",
+        "sort_order": 18,
+    },
+    {
+        "title": "Dr.-Ing. Sabariman, S.T., M.Sc.",
+        "theme": "LECTURER",
+        "description": "Information Systems lecturer at UIB specializing in materials technology, with master's and doctoral degrees from Otto von Guericke University Magdeburg, Germany.",
+        "sort_order": 19,
+    },
+    {
+        "title": "Genta Victory Yusera",
+        "theme": "LECTURER",
+        "description": "Lecturer at UIB specializing in design, user interface (UI), and user experience (UX).",
+        "sort_order": 20,
     },
     # 10 verified UIB campus locations.
     {

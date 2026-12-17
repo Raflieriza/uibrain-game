@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
   motion,
@@ -25,6 +26,10 @@ const P1 = { x: 300, y: 162 };
 const P2 = { x: 536, y: 58 };
 const ORDER: DifficultyKey[] = ["EASY", "MEDIUM", "HARD"];
 const STOPS = ORDER.map((key) => ({ key, t: DIFFICULTY_OPTIONS[key].sliderT }));
+const T_MIN = 0.16;
+const T_MAX = 0.84;
+/** ~44px touch target mapped into the 600-wide viewBox at typical mobile widths. */
+const THUMB_HIT_R = 38;
 
 const SLIDER_SPARKS = Array.from({ length: 12 }, (_, idx) => {
   const angle = (idx / 12) * Math.PI * 2;
@@ -66,13 +71,19 @@ function getNearestDifficulty(t: number): DifficultyKey {
   return best.key;
 }
 
+function clampT(t: number): number {
+  return Math.min(T_MAX, Math.max(T_MIN, t));
+}
+
 export function DifficultySlider({ value, onChange }: DifficultySliderProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const activePointerRef = useRef<number | null>(null);
   const prefersReduced = useReducedMotion();
   const [isDragging, setIsDragging] = useState(false);
   const lastSnapRef = useRef<DifficultyKey>(value);
   const prevValueRef = useRef<DifficultyKey>(value);
   const [burstSeq, setBurstSeq] = useState(0);
+  const [, setLayoutTick] = useState(0);
 
   const initialT = DIFFICULTY_OPTIONS[value].sliderT;
   const targetT = useMotionValue(initialT);
@@ -107,6 +118,17 @@ export function DifficultySlider({ value, onChange }: DifficultySliderProps) {
     }
   }, [value, isDragging, prefersReduced, targetT, springT]);
 
+  // Re-measure when the rendered SVG size changes so drag mapping stays accurate.
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      setLayoutTick((tick) => tick + 1);
+    });
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, []);
+
   const thumbPos = getPointOnCurve(renderT);
   const activeMeta = DIFFICULTY_OPTIONS[value];
   const activeStopPos = getPointOnCurve(activeMeta.sliderT);
@@ -115,50 +137,96 @@ export function DifficultySlider({ value, onChange }: DifficultySliderProps) {
     const svg = svgRef.current;
     if (!svg) return 0.5;
     const rect = svg.getBoundingClientRect();
+    if (rect.width <= 0) return 0.5;
     const viewX = ((clientX - rect.left) / rect.width) * 600;
     const rawT = (viewX - P0.x) / (P2.x - P0.x);
-    return Math.min(0.84, Math.max(0.16, rawT));
+    return clampT(rawT);
   }, []);
 
-  const updateDragPosition = (clientX: number) => {
-    const nextT = clientXToT(clientX);
-    targetT.jump(nextT);
-    springT.jump(nextT);
-    setRenderT(nextT);
-    const snapped = getNearestDifficulty(nextT);
-    if (snapped !== lastSnapRef.current) {
-      lastSnapRef.current = snapped;
-      playSliderTick();
-      onChange(snapped);
-    }
-  };
+  const updateDragPosition = useCallback(
+    (clientX: number) => {
+      const nextT = clientXToT(clientX);
+      targetT.jump(nextT);
+      springT.jump(nextT);
+      setRenderT(nextT);
+      const snapped = getNearestDifficulty(nextT);
+      if (snapped !== lastSnapRef.current) {
+        lastSnapRef.current = snapped;
+        playSliderTick();
+        onChange(snapped);
+      }
+    },
+    [clientXToT, onChange, springT, targetT],
+  );
 
-  const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+  const endDrag = useCallback(
+    (clientX?: number) => {
+      if (activePointerRef.current === null && !isDragging) return;
+      const nextT =
+        typeof clientX === "number" ? clientXToT(clientX) : clampT(renderT);
+      const snapped = getNearestDifficulty(nextT);
+      activePointerRef.current = null;
+      setIsDragging(false);
+      lastSnapRef.current = snapped;
+      const snapT = DIFFICULTY_OPTIONS[snapped].sliderT;
+      if (prefersReduced) {
+        targetT.jump(snapT);
+        springT.jump(snapT);
+        setRenderT(snapT);
+      } else {
+        targetT.set(snapT);
+      }
+      onChange(snapped);
+    },
+    [
+      clientXToT,
+      isDragging,
+      onChange,
+      prefersReduced,
+      renderT,
+      springT,
+      targetT,
+    ],
+  );
+
+  const handlePointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
     e.preventDefault();
+    activePointerRef.current = e.pointerId;
     e.currentTarget.setPointerCapture(e.pointerId);
     setIsDragging(true);
     updateDragPosition(e.clientX);
   };
 
-  const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (!isDragging) return;
+  const handlePointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (activePointerRef.current !== e.pointerId) return;
+    e.preventDefault();
     updateDragPosition(e.clientX);
   };
 
-  const handlePointerUp = () => {
-    if (!isDragging) return;
-    const snapped = getNearestDifficulty(renderT);
-    setIsDragging(false);
-    lastSnapRef.current = snapped;
-    const snapT = DIFFICULTY_OPTIONS[snapped].sliderT;
-    if (prefersReduced) {
-      targetT.jump(snapT);
-      springT.jump(snapT);
-      setRenderT(snapT);
-    } else {
-      targetT.set(snapT);
+  const handlePointerUp = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (activePointerRef.current !== e.pointerId) return;
+    e.preventDefault();
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Pointer may already be released by the browser.
     }
-    onChange(snapped);
+    endDrag(e.clientX);
+  };
+
+  const handlePointerCancel = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (activePointerRef.current !== e.pointerId) return;
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // ignore
+    }
+    endDrag(e.clientX);
   };
 
   const selectStop = (key: DifficultyKey) => {
@@ -166,6 +234,7 @@ export function DifficultySlider({ value, onChange }: DifficultySliderProps) {
       playSliderTick();
     }
     lastSnapRef.current = key;
+    activePointerRef.current = null;
     setIsDragging(false);
     onChange(key);
   };
@@ -188,18 +257,18 @@ export function DifficultySlider({ value, onChange }: DifficultySliderProps) {
   };
 
   return (
-    <div className="flex w-full max-w-3xl select-none flex-col items-center">
+    <div className="px-difficulty-slider flex w-full max-w-3xl select-none flex-col items-center">
       <svg
         ref={svgRef}
         tabIndex={0}
         viewBox="0 0 600 205"
-        className={`h-auto w-full touch-none select-none overflow-visible outline-none focus:outline-none focus-visible:outline-none ${
+        className={`h-auto w-full touch-none select-none overflow-visible outline-none focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7ee0d2] ${
           isDragging ? "cursor-grabbing" : "cursor-grab"
         }`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
         onKeyDown={handleKeyDown}
         role="slider"
         aria-label="Select game difficulty"
@@ -219,6 +288,15 @@ export function DifficultySlider({ value, onChange }: DifficultySliderProps) {
             <stop offset="100%" stopColor="#120c36" />
           </linearGradient>
         </defs>
+
+        {/* Wide invisible stroke keeps the arc easy to grab on touch devices. */}
+        <path
+          d={`M ${P0.x} ${P0.y} Q ${P1.x} ${P1.y} ${P2.x} ${P2.y}`}
+          fill="none"
+          stroke="transparent"
+          strokeWidth="56"
+          strokeLinecap="round"
+        />
 
         <path
           d={`M ${P0.x} ${P0.y} Q ${P1.x} ${P1.y} ${P2.x} ${P2.y}`}
@@ -289,7 +367,7 @@ export function DifficultySlider({ value, onChange }: DifficultySliderProps) {
               }}
               className="cursor-pointer"
             >
-              <circle cx={pos.x} cy={pos.y} r="32" fill="transparent" />
+              <circle cx={pos.x} cy={pos.y} r="34" fill="transparent" />
 
               <polygon
                 points={`${pos.x},${pos.y - (isCurrent ? 10 : 7)} ${pos.x + (isCurrent ? 10 : 7)},${pos.y} ${pos.x},${pos.y + (isCurrent ? 10 : 7)} ${pos.x - (isCurrent ? 10 : 7)},${pos.y}`}
@@ -355,6 +433,7 @@ export function DifficultySlider({ value, onChange }: DifficultySliderProps) {
         )}
 
         <g transform={`translate(${thumbPos.x}, ${thumbPos.y})`}>
+          <circle r={THUMB_HIT_R} fill="transparent" />
           <motion.g
             key={`thumb-${burstSeq}`}
             initial={
@@ -392,7 +471,11 @@ export function DifficultySlider({ value, onChange }: DifficultySliderProps) {
               stroke="#f8f7fc"
               strokeWidth="2.5"
             />
-            <polygon points="0,-11 8,0 0,11 -8,0" fill="#f8f7fc" opacity="0.48" />
+            <polygon
+              points="0,-11 8,0 0,11 -8,0"
+              fill="#f8f7fc"
+              opacity="0.48"
+            />
             <rect x="-2" y="-2" width="4" height="4" fill="#ffffff" />
           </motion.g>
         </g>

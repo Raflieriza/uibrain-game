@@ -77,8 +77,8 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
       aria-label="Loading UIBrain"
       className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-hidden bg-transparent px-6 py-8"
     >
-      <div className="relative z-10 flex w-full max-w-xl flex-col items-center">
-        <MascotEmblem className="mb-5" />
+      <div className="relative z-10 flex w-full max-w-full flex-col items-center sm:max-w-xl">
+        <MascotEmblem className="mb-5 max-w-full" />
 
         <p
           className="mb-4 font-pixel text-base tracking-[0.2em] text-white drop-shadow-[0_3px_0_#090722]"
@@ -94,7 +94,7 @@ export function LoadingScreen({ onComplete }: LoadingScreenProps) {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(pct)}
-          className="relative aspect-[720/66] w-[460px] select-none drop-shadow-[0_4px_0_rgba(4,3,26,0.45)]"
+          className="relative aspect-[720/66] w-full max-w-[460px] select-none drop-shadow-[0_4px_0_rgba(4,3,26,0.45)]"
         >
           {/* Interior track clipped cleanly inside the thin rounded pixel capsule shell. */}
           <div className="absolute bottom-[16%] left-[2.8%] right-[2.8%] top-[16%] grid grid-cols-12 gap-1 overflow-hidden rounded-full bg-[#13194e]/95 p-1">

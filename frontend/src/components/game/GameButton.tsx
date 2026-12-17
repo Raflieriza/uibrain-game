@@ -49,7 +49,13 @@ export function GameButton({
       }}
       onClick={() => {
         if (disabled) return;
-        if (playSoundOnClick) playClick();
+        if (playSoundOnClick) {
+          try {
+            playClick();
+          } catch {
+            // Ignore audio failures so the action still runs.
+          }
+        }
         onClick?.();
       }}
       style={{ textShadow: "0 2px 0 rgba(255, 255, 255, 0.42)" }}

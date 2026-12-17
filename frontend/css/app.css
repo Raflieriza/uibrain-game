@@ -90,8 +90,14 @@
     font-size: 16px;
     line-height: 1.5;
     min-height: 100dvh;
+    min-height: 100svh;
     overflow-x: clip;
     image-rendering: auto;
+  }
+
+  #root {
+    min-height: 100dvh;
+    min-height: 100svh;
   }
 
   ::selection {
@@ -603,6 +609,101 @@
   .animate-timer-bounce,
   .px-progress-shell.is-urgent-flash {
     animation: none;
+  }
+}
+
+/* Shared page shell + safe-area padding for phones and notched devices */
+.px-page {
+  width: 100%;
+  max-width: 1760px;
+  margin-inline: auto;
+  padding-inline: max(1rem, env(safe-area-inset-left, 0px))
+    max(1rem, env(safe-area-inset-right, 0px));
+  padding-block: max(0.75rem, env(safe-area-inset-top, 0px))
+    max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+  .px-page {
+    padding-inline: max(4rem, env(safe-area-inset-left, 0px))
+      max(4rem, env(safe-area-inset-right, 0px));
+    padding-block: max(1.25rem, env(safe-area-inset-top, 0px))
+      max(1.25rem, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.px-screen {
+  min-height: 100dvh;
+  min-height: 100svh;
+}
+
+.px-modal-sheet {
+  width: min(100%, 36rem);
+  max-height: min(90dvh, 90svh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+}
+
+body.px-modal-open {
+  overflow: hidden;
+}
+
+/* Homescreen mobile stack: art → logo → menu → utilities (desktop unchanged via lg:) */
+@media (max-width: 1023px) {
+  .px-home-screen {
+    min-height: 100svh;
+    min-height: 100dvh;
+  }
+
+  .px-home-art img {
+    width: 100%;
+    height: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .px-home-menu-btn {
+    min-height: 54px;
+    max-width: 340px;
+    width: 100%;
+  }
+
+  /* Cancel bevel vertical margin so nav gap stays 12–16px visually. */
+  .px-home-menu .px-home-menu-btn.px-bevel {
+    margin-block: 0;
+  }
+
+  .px-select-mode .px-mode-row {
+    min-height: 148px;
+    gap: 0.75rem;
+  }
+
+  .px-select-mode .px-mode-row img {
+    object-fit: contain;
+  }
+
+  .px-difficulty-slider {
+    width: min(100%, 340px);
+    margin-inline: auto;
+  }
+
+  .px-difficulty-slider svg {
+    touch-action: none;
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .px-difficulty {
+    /* Beat App shell [&>*]:overflow-y-auto so this screen never scrolls on phones. */
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+
+  .px-gallery-search {
+    min-height: 48px;
+    font-size: 16px;
   }
 }
 

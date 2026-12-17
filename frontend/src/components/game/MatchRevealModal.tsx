@@ -89,7 +89,7 @@ export function MatchRevealModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="match-reveal-title"
-      className="px-overlay-scrim fixed inset-0 z-50 flex items-center justify-center p-6"
+      className="px-overlay-scrim fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-6"
     >
       <motion.img
         src="/images/ui/match-glow-rays.png"
@@ -116,10 +116,10 @@ export function MatchRevealModal({
                 opacity: { duration: 0.25 },
               }
         }
-        className="pixelated pointer-events-none fixed left-1/2 top-1/2 z-0 h-[580px] w-[580px] -translate-x-1/2 -translate-y-1/2 object-contain"
+        className="pixelated pointer-events-none fixed left-1/2 top-1/2 z-0 h-[min(580px,90vw)] w-[min(580px,90vw)] -translate-x-1/2 -translate-y-1/2 object-contain"
       />
 
-      <div className="relative z-10 my-auto flex w-full max-w-4xl flex-col items-center gap-4">
+      <div className="relative z-10 my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-4xl flex-col items-center gap-4 overflow-y-auto sm:max-h-[calc(100dvh-3rem)]">
         <motion.div
           initial={{ y: -8, scale: 0.96, opacity: 0 }}
           animate={{ y: 0, scale: 1, opacity: 1 }}
@@ -135,7 +135,7 @@ export function MatchRevealModal({
             </motion.span>
           )}
 
-          <RibbonBanner size="md" className="!m-0 !w-[360px] shrink-0">
+          <RibbonBanner size="md" className="!m-0 !w-[min(360px,92vw)] shrink-0">
             <span className="whitespace-nowrap font-display text-sm leading-none tracking-[0.08em] text-[#1d4f4c]">
               MATCHED!
             </span>
@@ -243,7 +243,7 @@ export function MatchRevealModal({
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ type: "spring", stiffness: 260, damping: 19 }}
-            className="px-panel px-panel-gold relative grid w-full grid-cols-[1.12fr_1fr] items-center gap-6 overflow-visible p-6"
+            className="px-panel px-panel-gold relative grid w-full grid-cols-1 items-center gap-6 overflow-visible p-4 sm:p-6 md:grid-cols-[1.12fr_1fr]"
           >
             {!prefersReduced && (
               <div
@@ -273,7 +273,7 @@ export function MatchRevealModal({
               </div>
             )}
 
-            <div className="relative grid w-full grid-cols-2 gap-4">
+            <div className="relative grid w-full max-w-full grid-cols-2 gap-4">
               <motion.figure
                 initial={
                   prefersReduced ? false : { x: 96, scale: 0.45, opacity: 0 }

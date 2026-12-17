@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { CardItem, ThemeKey } from "../../types/game";
 import { playClick } from "../../utils/sound";
@@ -52,6 +53,7 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
 
   useEffect(() => {
     if (!activeCard) return;
+    document.body.classList.add("px-modal-open");
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setActiveCard(null);
@@ -75,7 +77,10 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
       }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.classList.remove("px-modal-open");
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [activeCard, activeIndex, visibleCards]);
 
   const getTabCount = (tabKey: FilterKey) => {
@@ -90,85 +95,82 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="mx-auto flex min-h-[100dvh] w-full max-w-[1760px] flex-col px-16 py-8"
+      aria-label="Card Gallery"
+      className="px-gallery mx-auto flex min-h-[100svh] w-full max-w-[1760px] flex-col overflow-x-clip px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5 lg:px-16 lg:pb-8 lg:pt-8"
     >
-      <header className="flex items-center justify-between gap-4">
-        <GameButton variant="rose" size="sm" onClick={onBack}>
-          Menu
+      <header className="relative z-10 grid shrink-0 grid-cols-[auto_1fr_auto] items-center gap-2">
+        <GameButton
+          variant="rose"
+          size="sm"
+          onClick={onBack}
+          className="min-h-[44px]"
+        >
+          MENU
         </GameButton>
 
-        <div aria-hidden="true" className="w-[128px]" />
-      </header>
-
-      <div className="mt-3 text-center">
-        <h1 className="font-display text-3xl text-[#f8f7fc] drop-shadow-[3px_3px_0_#04031a]">
+        <h1 className="text-center font-display text-[clamp(1.25rem,5vw,1.875rem)] leading-none tracking-wide text-[#f8f7fc] drop-shadow-[3px_3px_0_#04031a] lg:text-3xl">
           Card Gallery
         </h1>
-        <p className="mx-auto mt-3 inline-block rounded border-2 border-[#0a0c2e] bg-[#0e1042]/85 px-4 py-1 font-body text-sm font-bold text-[#f8f7fc] shadow-[3px_3px_0_#04031a]">
-          Browse UIB lecturers, campus locations, and student clubs in pixel art
-          and real photos.
+
+        <div aria-hidden="true" className="w-[min(7.5rem,22vw)]" />
+      </header>
+
+      <div className="relative z-10 mx-auto mt-4 w-full max-w-3xl text-center lg:mt-5 lg:max-w-4xl">
+        <p className="rounded-md border-2 border-[#0a0c2e] bg-[#0e1042]/90 px-3.5 py-2.5 font-body text-[13px] font-bold leading-snug text-[#f8f7fc] shadow-[3px_3px_0_#04031a] sm:px-4 sm:text-sm">
+          Explore UIB lecturers, locations, and student clubs.
         </p>
 
-        <div className="mt-5 flex flex-col items-center gap-3">
-          <div
-            role="tablist"
-            aria-label="Filter card category"
-            className="px-bevel px-bevel-indigo inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5"
-          >
-            {FILTERS.map((item) => {
-              const active = filter === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    playClick();
-                    setFilter(item.key);
-                  }}
-                  className={`relative z-10 min-h-[44px] px-4 py-2 font-body text-xs font-extrabold transition-colors ${
-                    active
-                      ? "text-[#1d4f4c]"
-                      : "text-[#d8d4f2] hover:text-white"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="gallery-active-tab"
-                      transition={{
-                        type: "spring",
-                        stiffness: 360,
-                        damping: 28,
-                      }}
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 border-2 border-[#b8f4eb] bg-[#7ee0d2] shadow-[inset_0_2px_0_rgba(255,255,255,0.45)]"
-                    />
-                  )}
-                  <span className="relative z-10">
-                    {item.label}{" "}
-                    <span className="font-mono-num text-[11px] opacity-85">
-                      ({getTabCount(item.key)})
-                    </span>
+        <div
+          role="tablist"
+          aria-label="Filter card category"
+          className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 lg:mx-auto lg:inline-grid lg:max-w-xl"
+        >
+          {FILTERS.map((item) => {
+            const active = filter === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  playClick();
+                  setFilter(item.key);
+                }}
+                className={`flex min-h-[44px] items-center justify-center rounded-md border-2 px-2.5 py-2 font-body text-[13px] font-extrabold transition-colors sm:text-sm ${
+                  active
+                    ? "border-[#b8f4eb] bg-[#7ee0d2] text-[#1d4f4c] shadow-[3px_3px_0_#04031a]"
+                    : "border-[#6f59c9]/70 bg-[#16124a]/90 text-[#f0eefc] shadow-[3px_3px_0_#04031a] hover:border-[#94a8f3]"
+                }`}
+              >
+                <span className="text-center leading-tight">
+                  {item.label}{" "}
+                  <span className="font-mono-num text-[12px] opacity-90">
+                    ({getTabCount(item.key)})
                   </span>
-                </button>
-              );
-            })}
-          </div>
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
-          <div className="w-full max-w-sm">
-            <label htmlFor="gallery-search" className="sr-only">
-              Search lecturer, location, or club name
-            </label>
-            <input
-              id="gallery-search"
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search lecturer, location, or club..."
-              className="px-input text-sm"
-            />
-          </div>
+        <div className="relative mt-3.5 w-full">
+          <label htmlFor="gallery-search" className="sr-only">
+            Search lecturer, location, or club name
+          </label>
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#c4b5fd]"
+          />
+          <input
+            id="gallery-search"
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search cards..."
+            enterKeyHint="search"
+            className="px-gallery-search w-full rounded-md border-2 border-[#6f59c9] bg-[#0e1042]/95 py-3 pl-10 pr-3 font-body text-base font-semibold text-[#f8f7fc] shadow-[3px_3px_0_#04031a] outline-none placeholder:text-[#9b93c9] focus:border-[#7ee0d2]"
+          />
         </div>
       </div>
 
@@ -192,7 +194,7 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
           )}
         </div>
       ) : (
-        <div className="mt-6 grid grid-cols-5 gap-5 pb-10">
+        <div className="relative z-10 mt-5 grid grid-cols-1 gap-3 pb-6 min-[360px]:grid-cols-2 min-[360px]:gap-3 sm:grid-cols-3 sm:gap-4 lg:mt-6 lg:grid-cols-5 lg:gap-5">
           {visibleCards.map((card, idx) => {
             const isClub = card.theme === "CLUB";
 
@@ -210,11 +212,11 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
                   playClick();
                   setActiveCard(card);
                 }}
-                className="group flex flex-col overflow-hidden border-[3px] border-[#94a8f3] bg-[#100c36] text-left shadow-[3px_3px_0_#04031a] transition-transform hover:-translate-y-1 hover:border-[#7ee0d2] px-corners-sm"
+                className="group flex h-full min-w-0 flex-col overflow-hidden border-[3px] border-[#94a8f3] bg-[#f1efff] text-left shadow-[3px_3px_0_#04031a] transition-transform hover:-translate-y-1 hover:border-[#7ee0d2]"
               >
                 <div
-                  className={`aspect-square w-full overflow-hidden ${
-                    isClub ? "bg-[#f1efff] p-3" : "bg-[#100c36]"
+                  className={`aspect-square w-full overflow-hidden p-2.5 sm:p-3 ${
+                    isClub ? "bg-[#f1efff]" : "bg-[#f1efff]"
                   }`}
                 >
                   <img
@@ -222,14 +224,12 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
                     alt={card.title}
                     width={264}
                     height={264}
-                    className={`pixelated h-full w-full transition-transform duration-200 group-hover:scale-105 ${
-                      isClub ? "object-contain" : "object-cover object-top"
-                    }`}
+                    className="pixelated h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.03]"
                   />
                 </div>
 
-                <div className="w-full border-t-[3px] border-[#6f59c9]/50 bg-[#12103a] px-3 py-2.5">
-                  <p className="truncate font-body text-xs font-extrabold text-[#f8f7fc]">
+                <div className="mt-auto w-full border-t-[3px] border-[#6f59c9]/50 bg-[#12103a] px-2.5 py-2.5 sm:px-3">
+                  <p className="font-body text-[12px] font-extrabold leading-snug break-words text-[#f8f7fc] uppercase sm:text-[13px]">
                     {card.title}
                   </p>
                 </div>
@@ -249,7 +249,7 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="gallery-detail-title"
-            className="px-overlay-scrim fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-6"
+            className="px-overlay-scrim fixed inset-0 z-50 flex items-end justify-center overflow-y-auto p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-center sm:p-6"
           >
             <motion.div
               initial={{ scale: 0.95, y: 10 }}
@@ -257,13 +257,13 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
               exit={{ scale: 0.95, y: 10 }}
               transition={{ type: "spring", stiffness: 260, damping: 24 }}
               onClick={(e) => e.stopPropagation()}
-              className="px-panel relative my-auto w-full max-w-xl p-6"
+              className="px-panel relative my-auto flex max-h-[min(92dvh,100%)] w-full max-w-xl flex-col overflow-hidden p-4 pt-12 sm:p-6 sm:pt-6"
             >
               <button
                 type="button"
                 onClick={() => setActiveCard(null)}
                 aria-label="Close card detail"
-                className="px-icon-btn !bg-[#ea90a6] !text-[#591a2b] absolute right-3 top-3"
+                className="px-icon-btn !bg-[#ea90a6] !text-[#591a2b] absolute right-3 top-3 z-10 min-h-[44px] min-w-[44px]"
               >
                 <svg
                   aria-hidden="true"
@@ -281,64 +281,56 @@ export function GalleryScreen({ cards, onBack }: GalleryScreenProps) {
                 </svg>
               </button>
 
-              <div className="mx-auto grid max-w-[440px] grid-cols-2 gap-5 pt-2">
-                <figure className="overflow-hidden border-[3px] border-[#94a8f3] bg-[#100c36] shadow-[3px_3px_0_#04031a]">
-                  <div
-                    className={`aspect-square w-full overflow-hidden ${
-                      activeCard.theme === "CLUB" ? "bg-[#f1efff] p-2.5" : ""
-                    }`}
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-0.5">
+                <div className="mx-auto grid max-w-[440px] grid-cols-1 gap-4 pt-1 sm:gap-5 md:grid-cols-2">
+                  <figure className="overflow-hidden border-[3px] border-[#94a8f3] bg-[#100c36] shadow-[3px_3px_0_#04031a]">
+                    <div className="aspect-square w-full overflow-hidden bg-[#f1efff] p-2.5">
+                      <img
+                        src={activeCard.imagePixel}
+                        alt={`${activeCard.title} pixel art`}
+                        width={264}
+                        height={264}
+                        className="pixelated h-full w-full object-contain"
+                      />
+                    </div>
+                    <figcaption className="py-1.5 text-center font-pixel-soft text-sm text-[#b8c6fa] uppercase">
+                      Pixel Art
+                    </figcaption>
+                  </figure>
+
+                  <figure className="overflow-hidden border-[3px] border-[#7ee0d2] bg-[#100c36] shadow-[3px_3px_0_#05352f]">
+                    <div className="aspect-square w-full overflow-hidden bg-white p-2">
+                      <img
+                        src={activeCard.imageReal}
+                        alt={`${activeCard.title} real image`}
+                        width={400}
+                        height={400}
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                    <figcaption className="py-1.5 text-center font-pixel-soft text-sm text-[#c8fbf3] uppercase">
+                      Real Image!
+                    </figcaption>
+                  </figure>
+                </div>
+
+                <div className="mt-4 space-y-2 text-center">
+                  <h2
+                    id="gallery-detail-title"
+                    className="font-display text-base break-words text-[#f8f7fc] sm:text-lg"
                   >
-                    <img
-                      src={activeCard.imagePixel}
-                      alt={`${activeCard.title} pixel art`}
-                      width={264}
-                      height={264}
-                      className={`pixelated h-full w-full ${
-                        activeCard.theme === "CLUB"
-                          ? "object-contain"
-                          : "object-cover object-top"
-                      }`}
-                    />
-                  </div>
-                  <figcaption className="py-1.5 text-center font-pixel-soft text-sm text-[#b8c6fa] uppercase">
-                    Pixel Art
-                  </figcaption>
-                </figure>
-
-                <figure className="overflow-hidden border-[3px] border-[#7ee0d2] bg-[#100c36] shadow-[3px_3px_0_#05352f]">
-                  <img
-                    src={activeCard.imageReal}
-                    alt={`${activeCard.title} real image`}
-                    width={400}
-                    height={400}
-                    className={`aspect-square w-full ${
-                      activeCard.theme === "CLUB"
-                        ? "bg-white object-contain p-2"
-                        : "object-cover object-top"
-                    }`}
-                  />
-                  <figcaption className="py-1.5 text-center font-pixel-soft text-sm text-[#c8fbf3] uppercase">
-                    Real Image!
-                  </figcaption>
-                </figure>
-              </div>
-
-              <div className="mt-4 space-y-2 text-center">
-                <h2
-                  id="gallery-detail-title"
-                  className="font-display text-base text-[#f8f7fc]"
-                >
-                  {activeCard.title}
-                </h2>
-                {activeCard.description && (
-                  <p className="font-body text-sm leading-relaxed text-[#e8e6fa]">
-                    {activeCard.description}
-                  </p>
-                )}
+                    {activeCard.title}
+                  </h2>
+                  {activeCard.description && (
+                    <p className="font-body text-sm leading-relaxed break-words text-[#e8e6fa]">
+                      {activeCard.description}
+                    </p>
+                  )}
+                </div>
               </div>
 
               {canStepCards && (
-                <div className="mt-5 flex items-center justify-between gap-3">
+                <div className="mt-4 flex shrink-0 items-center justify-between gap-3 sm:mt-5">
                   <button
                     type="button"
                     onClick={() => handleStepCard(-1)}

@@ -107,13 +107,13 @@ export default function App({
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="relative isolate min-h-[100dvh] w-full overflow-x-clip text-[#f8f7fc]">
+      <main className="relative isolate min-h-[100dvh] min-h-[100svh] w-full overflow-x-clip text-[#f8f7fc]">
         <GradientBackground />
 
-        {/* 1x1 grid prevents two transitioning screens from stacking vertically and flashing scrollbars. */}
-        <div className="relative z-10 grid min-h-[100dvh] w-full grid-cols-1 grid-rows-1 [&>*]:col-start-1 [&>*]:row-start-1">
+        {/* Absolute layers keep transitions overlaid so tall mobile screens never stack and flash scrollbars. */}
+        <div className="relative z-10 min-h-[100dvh] min-h-[100svh] w-full [&>*]:absolute [&>*]:inset-0 [&>*]:overflow-x-clip [&>*]:overflow-y-auto">
           <Suspense fallback={null}>
-            <AnimatePresence mode="sync">
+            <AnimatePresence mode="wait" initial={false}>
               {screen === "menu" && (
                 <MainMenuScreen
                   key="menu"

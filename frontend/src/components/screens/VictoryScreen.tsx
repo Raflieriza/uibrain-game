@@ -145,7 +145,7 @@ export function VictoryScreen({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22 }}
-      className="mx-auto flex min-h-[100dvh] w-full max-w-[1760px] flex-col items-center justify-center px-16 py-6"
+      className="mx-auto flex h-full min-h-[100svh] w-full max-w-[1760px] flex-col items-center justify-start overflow-y-auto overscroll-contain px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:justify-center sm:px-8 lg:px-16"
     >
       <div className="relative flex w-full flex-col items-center text-center">
         {!prefersReduced && (
@@ -194,7 +194,7 @@ export function VictoryScreen({
         </motion.div>
       </div>
 
-      <div className="mt-4 grid w-full max-w-4xl grid-cols-3 gap-5">
+      <div className="mt-4 grid w-full max-w-4xl grid-cols-1 gap-5 sm:grid-cols-3">
         {[
           {
             label: "TIME",
@@ -255,7 +255,7 @@ export function VictoryScreen({
         ))}
       </div>
 
-      <div className="mt-5 grid w-full max-w-6xl grid-cols-2 gap-6">
+      <div className="mt-5 grid w-full max-w-6xl grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="px-panel p-6">
           <h2 className="font-display text-xs text-[#f8f7fc]">
             Save Score to UIB Leaderboard
@@ -311,7 +311,7 @@ export function VictoryScreen({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor="victory-student-id"
@@ -486,12 +486,12 @@ export function VictoryScreen({
         </div>
       </div>
 
-      <div className="mt-6 flex items-center justify-center gap-5 pb-2">
+      <div className="mt-6 flex w-full flex-col items-stretch justify-center gap-5 pb-2 sm:w-auto sm:flex-row sm:items-center">
         <GameButton
           variant="teal"
           size="lg"
           onClick={onPlayAgain}
-          className="!w-auto min-w-[240px]"
+          className="w-full sm:w-auto sm:min-w-[240px]"
         >
           PLAY AGAIN
         </GameButton>
@@ -499,7 +499,7 @@ export function VictoryScreen({
           variant="blue"
           size="lg"
           onClick={onGoHome}
-          className="!w-auto min-w-[220px]"
+          className="w-full sm:w-auto sm:min-w-[220px]"
         >
           HOME
         </GameButton>

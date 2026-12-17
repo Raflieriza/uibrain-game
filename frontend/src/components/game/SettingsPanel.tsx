@@ -105,7 +105,7 @@ export function SettingsPanel({
       </GameButton>
 
       <div className="border-t-[2px] border-[#94a8f3]/35 pt-5">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch">
           <div className="text-left">
             <h3 className="font-display text-xs text-[#7ee0d2]">
               Seamless Match Mode
@@ -122,7 +122,7 @@ export function SettingsPanel({
               onToggleSkipReveal();
             }}
             aria-pressed={skipMatchReveal}
-            className={`px-bevel font-arcade inline-flex min-h-[44px] shrink-0 items-center justify-center px-5 py-1.5 text-[22px] uppercase tracking-[0.08em] [text-shadow:0_2px_0_rgba(255,255,255,0.55)] ${
+            className={`px-bevel font-arcade inline-flex min-h-[44px] shrink-0 items-center justify-center px-5 py-1.5 text-[22px] uppercase tracking-[0.08em] [text-shadow:0_2px_0_rgba(255,255,255,0.55)] max-sm:w-full ${
               skipMatchReveal
                 ? "px-bevel-teal text-[#1d4f4c]"
                 : "px-bevel-lavender text-[#361b61]"
